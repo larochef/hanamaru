@@ -10,10 +10,12 @@ import com.raquo.laminar.api.L.*
   * (`available`) left in their place, faded, so that nothing moves from one
   * exercise to the next. Beside the box written in (`layout`, a column), or
   * under the field typed in (a row), where kanji are said to be written with
-  * the stylus.
+  * the stylus. The one filled is `shown`: what is recognised now, which a word
+  * written in kanji changes with its characters (友 then だち).
   */
 class ScriptModes(
     mode: Var[Mode],
+    shown: Signal[Mode],
     available: Set[Mode],
     layout: ScriptModes.Layout,
     picked: () => Unit = () => ()
@@ -25,8 +27,8 @@ class ScriptModes(
       typ := "button",
       cls := "script-mode",
       cls := Mode.className(each),
-      cls("is-chosen") <-- mode.signal.map(_ == each),
-      aria.pressed <-- mode.signal.map(now => (now == each).toString),
+      cls("is-chosen") <-- shown.map(_ == each),
+      aria.pressed <-- shown.map(now => (now == each).toString),
       disabled := !usable,
       onMouseDown.preventDefault --> (_ => ()),
       onClick --> { _ =>

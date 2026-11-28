@@ -161,7 +161,7 @@ class AnswerPanel(
           character.candidates.headOption.foreach(field.append)
           others.set(character.candidates.drop(1))
         },
-        WritingBox(pad, mode, available).node
+        WritingBox(pad, mode, mode.signal, available).node
       )
     }
   ).node
@@ -187,6 +187,7 @@ class AnswerPanel(
       else
         ScriptModes(
           mode,
+          mode.signal,
           available - Mode.Kanji,
           ScriptModes.Layout.Row,
           () => field.focus()

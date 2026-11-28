@@ -111,7 +111,9 @@ is every kyōiku kanji.
   in its place, one place for each character expected; the learner may take
   the last one away, and says when the word is written; the script is
   theirs to choose, in kana each character recognised in the one chosen, so
-  that a word written in the other is wrong; its dakuten and small kana are
+  that a word written in the other is wrong; in kanji, the box and the
+  script filled beside it follow the character to write (友 in kanji, then だち
+  in hiragana); its dakuten and small kana are
   drawn, being what is corrected; no correction in between, all are corrected together then
   against the characters expected. A kanji's place is a larger box; a kanji
   is taken when the pen rests only once all its strokes are drawn: the pen

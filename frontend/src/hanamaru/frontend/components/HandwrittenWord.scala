@@ -15,13 +15,14 @@ import com.raquo.laminar.api.L.*
   * learner chooses what they write it in (`forms`: the word as written in each
   * script offered), in the box's frame ([[WritingBox]]): in kana, the script is
   * theirs to know, each character recognised in the one chosen; in kanji, its
-  * kana as they are. The answer keeps the characters as drawn, one place for
-  * each of the word's: the drawing is what is corrected, so its dakuten and its
-  * small kana are drawn too. The characters come out of `written` with the word
-  * they were written for, to be corrected together: a kana whose box looks like
-  * others rather than itself (not among the closest three) is another
-  * character, which makes it another word. With `stylus`, the learner may turn
-  * to the keyboard instead.
+  * kana as they are, the box taking the script of the character to write. The
+  * answer keeps the characters as drawn, one place for each of the word's: the
+  * drawing is what is corrected, so its dakuten and its small kana are drawn
+  * too. The characters come out of `written` with the word they were written
+  * for, to be corrected together: a kana whose box looks like others rather
+  * than itself (not among the closest three) is another character, which makes
+  * it another word. With `stylus`, the learner may turn to the keyboard
+  * instead.
   */
 class HandwrittenWord(
     bus: AppBus,
@@ -43,23 +44,36 @@ class HandwrittenWord(
   private def charactersOf(word: String): List[String] =
     word.toList.map(_.toString)
 
-  // what the character to write is recognised among: in kana, the script
-  // chosen; in kanji, a kanji as itself, a kana in its script
+  // the script of the character at `index`: in kana, the one chosen; in
+  // kanji, a kanji's, or its kana's own (友 then だち)
+  private def scriptAt(now: Mode, index: Int): Mode =
+    now match {
+      case Mode.Kanji =>
+        charactersOf(forms.getOrElse(now, "")).lift(index) match {
+          case Some(character) if !isKanji(character) =>
+            Kana.find(character).map(_.script) match {
+              case Some(Script.Hiragana) => Mode.Hiragana
+              case _                     => Mode.Katakana
+            }
+          case _ => Mode.Kanji
+        }
+      case kana => kana
+    }
+
+  // what the character to write is recognised among
   private def askedAt(index: Int): KanaPad.Asked =
-    mode.now() match {
+    scriptAt(mode.now(), index) match {
       case Mode.Hiragana => KanaPad.Asked.KanaOf(Script.Hiragana)
       case Mode.Katakana => KanaPad.Asked.KanaOf(Script.Katakana)
       case Mode.Kanji    =>
-        charactersOf(word).lift(index) match {
-          case Some(character)
-              if Kana.find(character).isEmpty && character != "ー" =>
-            KanaPad.Asked.Kanji(List(character))
-          case character =>
-            KanaPad.Asked.KanaOf(
-              character.flatMap(Kana.find).fold(Script.Katakana)(_.script)
-            )
-        }
+        KanaPad.Asked.Kanji(charactersOf(word).lift(index).toList)
     }
+
+  // what the box recognises now, for the character to write next
+  private val recognised: Signal[Mode] =
+    mode.signal
+      .combineWith(done.signal)
+      .map((now, written) => scriptAt(now, written.size))
 
   private def isKanji(character: String): Boolean =
     Kana.find(character).isEmpty && character != "ー"
@@ -187,7 +201,7 @@ class HandwrittenWord(
               "Tenten, maru et petits kana se tracent ici : ils font partie de ce qui est corrigé."
             )
           ),
-          WritingBox(pad, mode, forms.keySet).node
+          WritingBox(pad, mode, recognised, forms.keySet).node
         ),
         AnswerActions(
           dontKnow,

@@ -8,18 +8,24 @@ import com.raquo.laminar.api.L.*
 /** The box written in with the stylus, in one frame with what acts on what is
   * drawn there, and nothing else: the last stroke taken away, the whole drawing
   * rubbed out, the drawing taken as it is (on to the next character); and,
-  * beside it, what it recognises (`mode`, among `available`), the frame in its
-  * colour. What acts on the answer is the answer's, not the box's.
+  * beside it, what it is written in (`mode`, among `available`), and what it
+  * recognises now (`recognised`: in a word written in kanji, its kana are
+  * kana), the frame in its colour. What acts on the answer is the answer's, not
+  * the box's.
   */
-class WritingBox(pad: KanaPad, mode: Var[Mode], available: Set[Mode])
-    extends ReactiveElement {
+class WritingBox(
+    pad: KanaPad,
+    mode: Var[Mode],
+    recognised: Signal[Mode],
+    available: Set[Mode]
+) extends ReactiveElement {
 
   override lazy val node: HtmlElement = div(
     cls := "writing-box-block",
     p(cls := "frame-label", Tr("Writing box", "Case d'écriture")),
     div(
       cls := "writing-box-frame",
-      cls <-- mode.signal.map(Mode.className),
+      cls <-- recognised.map(Mode.className),
       div(
         cls := "writing-box-main",
         pad.node,
@@ -43,7 +49,7 @@ class WritingBox(pad: KanaPad, mode: Var[Mode], available: Set[Mode])
           span(
             cls := "writing-box-mode",
             lang := "ja",
-            child.text <-- mode.signal.map(now => s"${now.sign} ${now.name}")
+            child.text <-- recognised.map(now => s"${now.sign} ${now.name}")
           ),
           button(
             typ := "button",
@@ -62,6 +68,7 @@ class WritingBox(pad: KanaPad, mode: Var[Mode], available: Set[Mode])
       ),
       ScriptModes(
         mode,
+        recognised,
         available,
         ScriptModes.Layout.Column,
         () => pad.clear()
