@@ -2288,3 +2288,26 @@ button.answer-submit {
   align-items: center;
   gap: 0.4rem;
 }
+
+/* Settings: the tutor's model, and the llama.cpp build serving it */
+.settings-section {
+  margin-block: 1.5rem;
+}
+.settings-section dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+}
+.settings-section dt {
+  color: var(--muted, #666);
+}
+.settings-section dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}

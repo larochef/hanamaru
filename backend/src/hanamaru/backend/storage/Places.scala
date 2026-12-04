@@ -22,6 +22,9 @@ final case class Places(data: Path, cache: Path, config: Path) {
   /** The open datasets, as downloaded. */
   def reference: Path = cache.resolve("reference")
 
+  /** The builds of the model servers fetched for this machine. */
+  def runtimes: Path = cache.resolve("runtimes")
+
   /** What the model servers write as they run. */
   def logs: Path = cache.resolve("logs")
 

@@ -2,7 +2,7 @@ package hanamaru.backend.lessons
 
 import hanamaru.backend.learner.LearnerStore
 import hanamaru.backend.models.*
-import hanamaru.backend.reference.{Analyser, Dictionary}
+import hanamaru.backend.reference.{Analyser, Dictionary, Download}
 import hanamaru.backend.storage.{Database, Places}
 import hanamaru.shared.lessons.*
 
@@ -33,8 +33,9 @@ object LessonExercisesTests extends TestSuite {
     val http = HttpClient.newHttpClient()
     val tutor = LlamaServer(
       LocalSettings(Map.empty),
-      Path.of("/none"),
+      directory.resolve("hanamaru.properties"),
       HuggingFaceCache(directory),
+      LlamaBuilds(directory, http, Download(http)),
       directory,
       http
     )

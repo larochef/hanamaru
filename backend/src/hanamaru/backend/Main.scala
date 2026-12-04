@@ -9,6 +9,7 @@ import hanamaru.backend.placement.*
 import hanamaru.backend.questions.{QuestionApi, TutorQuestions}
 import hanamaru.backend.reference.*
 import hanamaru.backend.session.*
+import hanamaru.backend.settings.SettingsApi
 import hanamaru.backend.status.StatusApi
 import hanamaru.backend.storage.{Database, Places}
 import hanamaru.backend.vocabulary.*
@@ -40,12 +41,14 @@ object Main extends OxApp {
       .newBuilder()
       .followRedirects(HttpClient.Redirect.NORMAL)
       .build()
-    val reference = ReferenceData(places.reference, Download(http))
+    val download = Download(http)
+    val reference = ReferenceData(places.reference, download)
     forkUnsupervised(reference.prepare()).discard
     val model = LlamaServer(
       LocalSettings.read(places.settings),
       places.settings,
       HuggingFaceCache(HuggingFaceCache.rootOf(sys.env, home)),
+      LlamaBuilds(places.runtimes.resolve("llama-cpp"), http, download),
       places.logs,
       http
     )
@@ -127,6 +130,7 @@ object Main extends OxApp {
       .host("localhost")
       .port(port)
       .addEndpoints(StatusApi(reference, model).endpoints)
+      .addEndpoints(SettingsApi(model).endpoints)
       .addEndpoints(
         WritingApi(
           reference,

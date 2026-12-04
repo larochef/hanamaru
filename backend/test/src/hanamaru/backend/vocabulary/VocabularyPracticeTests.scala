@@ -1,5 +1,6 @@
 package hanamaru.backend.vocabulary
 
+import hanamaru.backend.reference.Download
 import hanamaru.backend.kanji.KanjiHand
 
 import hanamaru.backend.lessons.Units
@@ -13,7 +14,7 @@ import hanamaru.shared.learner.Grade
 import hanamaru.shared.vocabulary.*
 
 import java.net.http.HttpClient
-import java.nio.file.{Files, Path}
+import java.nio.file.Files
 import java.time.{Duration, Instant}
 
 import utest.*
@@ -34,8 +35,9 @@ object VocabularyPracticeTests extends TestSuite {
     val dictionary = SampleJmdict.dictionaryIn(directory)
     val tutor = LlamaServer(
       LocalSettings(Map.empty),
-      Path.of("/none"),
+      directory.resolve("hanamaru.properties"),
       HuggingFaceCache(directory),
+      LlamaBuilds(directory, http, Download(http)),
       directory,
       http
     )

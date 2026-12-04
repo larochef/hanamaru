@@ -9,6 +9,7 @@ import hanamaru.shared.lessons.*
 import hanamaru.shared.placement.*
 import hanamaru.shared.questions.*
 import hanamaru.shared.session.*
+import hanamaru.shared.settings.*
 import hanamaru.shared.vocabulary.*
 import hanamaru.shared.writing.{CharacterStrokes, WritingAttempt}
 
@@ -158,6 +159,12 @@ object AppEvent {
 
   final case class QuestionsLoaded(questions: List[AskedQuestion])
       extends AppEvent
+
+  final case class SettingsLoaded(settings: Settings) extends AppEvent
+
+  final case class LlamaCppChecked(release: LlamaRelease) extends AppEvent
+
+  final case class LlamaCppUpdated(update: LlamaUpdate) extends AppEvent
 
   /** What the learner has before them now, for the tutor: shown by a screen as
     * it changes, until it is left.

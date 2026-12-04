@@ -1,5 +1,6 @@
 package hanamaru.backend.questions
 
+import hanamaru.backend.reference.Download
 import hanamaru.backend.learner.LearnerStore
 import hanamaru.backend.lessons.{Curriculum, Units}
 import hanamaru.backend.models.*
@@ -7,7 +8,7 @@ import hanamaru.backend.storage.Database
 import hanamaru.shared.questions.*
 
 import java.net.http.HttpClient
-import java.nio.file.{Files, Path}
+import java.nio.file.Files
 import java.time.Instant
 
 import utest.*
@@ -20,8 +21,9 @@ object TutorQuestionsTests extends TestSuite {
     val http = HttpClient.newHttpClient()
     val tutor = LlamaServer(
       LocalSettings(Map.empty),
-      Path.of("/none"),
+      directory.resolve("hanamaru.properties"),
       HuggingFaceCache(directory),
+      LlamaBuilds(directory, http, Download(http)),
       directory,
       http
     )

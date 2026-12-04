@@ -161,4 +161,13 @@ object AppCommand {
 
   /** Asks for every question asked. */
   case object LoadQuestions extends AppCommand
+
+  /** Asks for the tutor's server and model, for the settings page. */
+  case object LoadSettings extends AppCommand
+
+  /** Asks for the newest llama.cpp build published. */
+  case object CheckLlamaCpp extends AppCommand
+
+  /** Asks for the newest llama.cpp build to be fetched and to serve. */
+  case object UpdateLlamaCpp extends AppCommand
 }

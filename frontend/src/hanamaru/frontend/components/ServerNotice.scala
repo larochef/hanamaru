@@ -40,21 +40,8 @@ class ServerNotice(bus: AppBus) extends ReactiveElement {
     }
 
   private def model(state: ModelState): Option[HtmlElement] = state match {
-    case ModelState.Starting | ModelState.Ready  => None
-    case ModelState.NotConfigured(setting, file) =>
-      Some(
-        p(
-          Tr(
-            "The tutor is not set up on this machine: give the path to llama-server as ",
-            "Le tuteur n'est pas installé sur cette machine : indique le chemin de llama-server à la clé "
-          ),
-          code(setting),
-          Tr(" in ", " dans "),
-          code(file),
-          Tr(", then start Hanamaru again.", ", puis relance Hanamaru.")
-        )
-      )
-    case ModelState.ModelMissing(name) =>
+    case ModelState.Starting | ModelState.Ready => None
+    case ModelState.ModelMissing(name)          =>
       Some(
         p(
           Tr(

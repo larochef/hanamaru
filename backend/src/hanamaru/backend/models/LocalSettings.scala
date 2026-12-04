@@ -25,6 +25,11 @@ object LocalSettings {
   val modelRepository = "model.repository"
   val modelFile = "model.file"
 
+  /** The tutor's model's multi-token prediction head, a file of the same
+    * repository; by default, the default model's.
+    */
+  val modelDraft = "model.draft"
+
   /** The tokens of context the tutor's model is given. */
   val modelContext = "model.context"
 

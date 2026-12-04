@@ -13,6 +13,7 @@ import hanamaru.shared.placement.*
 import hanamaru.shared.questions.*
 import hanamaru.shared.routes.*
 import hanamaru.shared.session.*
+import hanamaru.shared.settings.*
 import hanamaru.shared.vocabulary.*
 import hanamaru.shared.writing.*
 
@@ -216,6 +217,15 @@ class ApiClient(baseUri: Uri) {
 
   def questions(): EventStream[AppResult[List[AskedQuestion]]] =
     call(QuestionRoutes.all, ())
+
+  def settings(): EventStream[AppResult[Settings]] =
+    call(SettingsRoutes.settings, ())
+
+  def latestLlamaCpp(): EventStream[AppResult[LlamaRelease]] =
+    call(SettingsRoutes.latestLlamaCpp, ())
+
+  def updateLlamaCpp(): EventStream[AppResult[LlamaUpdate]] =
+    call(SettingsRoutes.updateLlamaCpp, ())
 
   private def call[I, O](
       endpoint: PublicEndpoint[I, String, O, Any],

@@ -63,6 +63,9 @@ enum Page {
   /** Free practice: sentences on everything learned so far, both ways. */
   case FreePractice
 
+  /** The settings: the tutor's server and model. */
+  case Settings
+
   def path: String = this match {
     case Home            => "/"
     case Chart           => "/kana"
@@ -80,6 +83,7 @@ enum Page {
     case Credits                 => "/credits"
     case Questions               => "/questions"
     case FreePractice            => "/practice"
+    case Settings                => "/settings"
     case KanjiCharacter(literal) =>
       s"/kanji/${URIUtils.encodeURIComponent(literal)}"
     case Lesson(point) =>
@@ -112,6 +116,7 @@ object Page {
       case List("credits")              => Credits
       case List("questions")            => Questions
       case List("practice")             => FreePractice
+      case List("settings")             => Settings
       case List("kanji", literal)       =>
         KanjiCharacter(URIUtils.decodeURIComponent(literal))
       case List("grammar", point) =>

@@ -1,5 +1,6 @@
 package hanamaru.backend.lessons
 
+import hanamaru.backend.reference.Download
 import hanamaru.backend.kanji.{KanjiHand, KanjiHandTests}
 
 import hanamaru.backend.models.*
@@ -7,7 +8,7 @@ import hanamaru.shared.lessons.*
 import hanamaru.shared.text.{PartWord, SentencePart}
 
 import java.net.http.HttpClient
-import java.nio.file.{Files, Path}
+import java.nio.file.Files
 
 import utest.*
 
@@ -19,8 +20,9 @@ object ExerciseJudgeTests extends TestSuite {
     val http = HttpClient.newHttpClient()
     val tutor = LlamaServer(
       LocalSettings(Map.empty),
-      Path.of("/none"),
+      directory.resolve("hanamaru.properties"),
       HuggingFaceCache(directory),
+      LlamaBuilds(directory, http, Download(http)),
       directory,
       http
     )

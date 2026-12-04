@@ -16,10 +16,29 @@ later conversation. The backend runs it and keeps it within the rules of
   **system ROCm** (10.1 or later). No separate ROCm tree is downloaded.
 - **The backend launches and supervises `llama-server`** (`LlamaServer`, built)
   as a long-lived process, and speaks to its OpenAI-compatible API:
-  - its path is the `llama.server` setting of this machine, in
+  - **the build is kept up to date** (`LlamaBuilds`): llama.cpp publishes a
+    build a commit, several a day, each a GitHub release `bNNNNN` (marked a
+    prerelease: the "latest" release is a version tag with no build). As the
+    backend starts, the newest listed whose Vulkan archive for Linux on x64
+    (`llama-bNNNNN-bin-ubuntu-vulkan-x64.tar.gz`, about 36 MB) is uploaded
+    with its SHA-256 is fetched when it is newer than those here, checked by
+    that SHA-256 (against a broken download only: it comes from the same
+    place), unpacked by the system's `tar` (its libraries are linked by
+    symbolic links) and moved into place whole, under
+    `~/.cache/hanamaru/runtimes/llama-cpp/bNNNNN-vulkan`. A build may take a
+    minute to come (ten when none is here yet); past that the one here
+    serves, and the next start uses the new one. The two newest are kept: a
+    new build that cannot serve the model when the previous one then does is
+    blamed (`failed`), never used or fetched again; when neither serves, as
+    with a GPU taken, neither is. A model needing a newer llama.cpp than the
+    build here (Qwen4, whose tokenizer b12420 does not know) is served once
+    one that knows it is published. Without the model, nothing is
+    fetched or launched;
+  - the `llama.server` setting of this machine, in
     `~/.config/hanamaru/hanamaru.properties` (`HANAMARU_CONFIG` moves it),
-    outside the repository; `model.repository`, `model.file` and
-    `model.context` override the model's defaults;
+    outside the repository, pins a build of one's own instead, kept as it is;
+    `model.repository`, `model.file` and `model.context` override the model's
+    defaults;
   - the model file is found in the Hugging Face cache (`HF_HUB_CACHE`, else
     `HF_HOME/hub`, else `~/.cache/huggingface/hub`), from the snapshot its
     `main` reference names;
@@ -30,19 +49,35 @@ later conversation. The backend runs it and keeps it within the rules of
     failures in a row, and stopped with the backend;
   - what it writes goes to `~/.cache/hanamaru/logs/llama-server.log`; the
     backend logs one line when it is ready;
-  - the page shows whether the tutor is ready, loading, or off, and says what
-    to set when it is not set up or its model is missing.
+  - the page shows whether the tutor is ready, loading (its build fetched
+    first, when needed), or off, and says so when its model is missing.
   On the Strix Halo, the model loads in about 7 s (2 s once in the system's
   cache) and writes about 47 tokens a second; a short answer constrained by a
   JSON schema takes under 3 s.
-- **Later: a settings page** to manage the runner and the model: choosing the
-  `llama-server` build and the model, including smaller models for more modest
-  GPUs, instead of editing the settings file.
+- **A settings page** (built, `SettingsPage`, linked at the foot of every
+  page) shows the tutor's model (its repository and file, its MTP head, its
+  state) and the llama.cpp build serving it, kept up to date or pinned (and
+  where). It looks, when asked, for the newest build published on GitHub,
+  and fetches it: the tutor is launched again on it at once, without
+  restarting Hanamaru. A pinned build is never replaced. GitHub answers 60
+  requests an hour without an account: past that, the page says to try again
+  later. **Later**: choosing the model, smaller ones for more modest GPUs
+  included, and pinning a build, instead of editing the settings file.
+- **Multi-token prediction** (built): the model's MTP head (`model.draft`, a
+  file of the model's repository; by default Gemma's,
+  `MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf`) guesses the next token and the
+  model checks it (`--spec-type draft-mtp`, one token guessed at a time:
+  three were taken half as often, for no gain). Measured on the Strix Halo,
+  Gemma writes 58 to 65 tokens a second instead of 46 to 48, 75% of the
+  guesses taken; through the application, a question is answered in 2.1 s
+  instead of 2.6 s, an exercise judged in 1.3 s instead of 1.5 s, the
+  longest lesson text written in 8 s instead of 12 s. Without the head in
+  the cache, the model serves without it.
 - **Model: Gemma 4 26B A4B instruct**, from the Hugging Face repository
   `unsloth/gemma-4-26b-a4b-it-GGUF`, read from the Hugging Face cache:
   - `gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf`: the model (about 17 GB);
   - `MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf`: its multi-token prediction head,
-    for faster generation, to try.
+    for faster generation (below).
 
   It is a mixture-of-experts model with few active parameters per token, so it
   is fast on a Strix Halo. The model stays swappable through the configuration.
@@ -124,7 +159,6 @@ later conversation. The backend runs it and keeps it within the rules of
   tooling for it is still young.
 - Context size, sampling settings per role, and how much of the learner model
   goes into a prompt.
-- How MTP is enabled and what it gains here.
 - Whether the model takes audio input directly, which would bear on
   [`11`](11-speech.md).
 - Caching generated content, and generating ahead of time (the next lesson's

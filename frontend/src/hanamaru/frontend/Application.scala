@@ -85,11 +85,14 @@ object Application {
       ),
       div(hidden <-- page.map(_ != Page.Credits), Credits()),
       div(hidden <-- page.map(!_.isInstanceOf[Page.Unit]), UnitPage(bus)),
-      div(hidden <-- page.map(_ != Page.Questions), QuestionsPage(bus))
+      div(hidden <-- page.map(_ != Page.Questions), QuestionsPage(bus)),
+      div(hidden <-- page.map(_ != Page.Settings), SettingsPage(bus))
     ),
     TutorChat(bus),
     footerTag(
       cls := "page-foot",
+      PageLink(bus, Page.Settings, Tr("Settings", "Réglages")),
+      " · ",
       PageLink(bus, Page.Credits, Tr("Credits", "Crédits"))
     )
   )
@@ -111,6 +114,7 @@ object Application {
     KanjiService(bus, apiClient)
     CharacterService(bus, apiClient)
     QuestionService(bus, apiClient)
+    SettingsService(bus, apiClient)
     TodayService(bus, apiClient)
     val navigation = NavigationService(bus)
     render(appContainer, shell)
