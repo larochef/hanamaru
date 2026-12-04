@@ -33,6 +33,9 @@ class VocabularySeries(
         verdict: VocabularyVerdict
     )
     case SelfGrading(task: SeriesTask.Ask, typed: String)
+    // another word with its meaning given: a sentence only the word asked
+    // fits is being written, to ask it again in
+    case Apart(task: SeriesTask.Ask, other: String)
     case Done
   }
 
@@ -50,6 +53,8 @@ class VocabularySeries(
   // the word whose sentence this series waits for: another series, on another
   // page, asks for its own on the same bus
   private val awaited = Var(Option.empty[Long])
+  // the other word given for a word, with its meaning (よる for ばん)
+  private val apart = Var(Map.empty[Long, String])
 
   // the word asked for itself is written with the stylus, or typed
   private val stylus = Var(true)
@@ -84,6 +89,7 @@ class VocabularySeries(
       case SeriesTask.Ask(word, _, _, _) if word.inSentence => word.word.id
     }.distinct
     sentences.set(Map.empty)
+    apart.set(Map.empty)
     sentencesWanted.set(wanted.drop(1))
     awaited.set(wanted.headOption)
     wanted.headOption.foreach(word => bus.send(AppCommand.LoadSentence(word)))
@@ -121,21 +127,66 @@ class VocabularySeries(
   ): Unit =
     queue.now().headOption.collect { case ask: SeriesTask.Ask => ask }.foreach {
       ask =>
-        tally.update(counted =>
-          verdict.verdict match {
-            case Verdict.Right => counted.copy(right = counted.right + 1)
-            case Verdict.NearMiss | Verdict.OtherWord(_) =>
-              counted.copy(near = counted.near + 1)
-            case Verdict.Wrong  => counted.copy(missed = counted.missed + 1)
-            case Verdict.Unsure => counted
-          }
-        )
-        phase.set(
-          if (verdict.verdict == Verdict.Unsure)
-            Phase.SelfGrading(ask, answer.typed)
-          else Phase.Judged(ask, answer, verdict)
-        )
+        verdict.verdict match {
+          // not graded: asked again, in a sentence telling them apart
+          case Verdict.OtherWord(other) if verdict.grade.isEmpty =>
+            apart.update(_ + (ask.word.word.id -> other))
+            phase.set(Phase.Apart(ask, other))
+            bus.send(AppCommand.LoadSentence(ask.word.word.id, Some(other)))
+          case _ => counted(ask, answer, verdict)
+        }
     }
+
+  private def counted(
+      ask: SeriesTask.Ask,
+      answer: VocabularyAnswer,
+      verdict: VocabularyVerdict
+  ): Unit = {
+    tally.update(counted =>
+      verdict.verdict match {
+        case Verdict.Right => counted.copy(right = counted.right + 1)
+        case Verdict.NearMiss | Verdict.OtherWord(_) =>
+          counted.copy(near = counted.near + 1)
+        case Verdict.Wrong  => counted.copy(missed = counted.missed + 1)
+        case Verdict.Unsure => counted
+      }
+    )
+    phase.set(
+      if (verdict.verdict == Verdict.Unsure)
+        Phase.SelfGrading(ask, answer.typed)
+      else Phase.Judged(ask, answer, verdict)
+    )
+  }
+
+  // the sentence telling the words apart written, or none: the word asked again
+  private def apartWritten(word: Long, sentence: Option[WordSentence]): Unit =
+    phase.now() match {
+      case Phase.Apart(task, _) if task.word.word.id == word =>
+        sentence.foreach(written =>
+          sentences.set(sentences.now() + (word -> written))
+        )
+        phase.set(Phase.Asking)
+      case _ => ()
+    }
+
+  private def apartView(other: String): HtmlElement = div(
+    cls := "series-task",
+    p(
+      cls := "last-answer is-near",
+      span(lang := "ja", other),
+      Tr(
+        " says it too, but it is not the word asked.",
+        " le dit aussi, mais ce n'est pas le mot demandé."
+      )
+    ),
+    p(
+      cls := "in-english",
+      Tr(
+        "The tutor writes a sentence only the word asked fits…",
+        "Le tuteur écrit une phrase où seul le mot demandé convient…"
+      )
+    )
+  )
 
   // The learner knows this new word: it is asked once each way, not shown,
   // nor asked a second time for itself (the server's `again`).
@@ -170,16 +221,21 @@ class VocabularySeries(
     written(word).map(form => span(cls := "word-writing", lang := "ja", form))
   )
 
-  private def meaningsShown(word: DictionaryWord): HtmlElement = {
-    val (meanings, inEnglish) = frenchFirst(word)
+  // what tells the word from others of nearly the same meanings
+  private def clueShown(word: SeriesWord): Option[HtmlElement] =
+    word.clue.map(clue => p(cls := "word-clue", clue))
+
+  private def meaningsShown(word: SeriesWord): HtmlElement = {
+    val (meanings, inEnglish) = frenchFirst(word.word)
     div(
       cls := "word-meanings",
+      clueShown(word),
       meanings
         .take(3)
         .map(meaning => div(meaning.glosses.take(4).mkString(", "))),
       Option.when(inEnglish)(span(cls := "in-english", Tr("", "en anglais"))),
       Option.when(!inEnglish)(
-        word.meanings
+        word.word.meanings
           .find(_.language == "eng")
           .map(english =>
             div(cls := "in-english", english.glosses.take(2).mkString(", "))
@@ -192,7 +248,7 @@ class VocabularySeries(
     cls := "series-task",
     p(cls := "placement-prompt", Tr("A new word:", "Un nouveau mot :")),
     wordShown(word.word),
-    meaningsShown(word.word),
+    meaningsShown(word),
     div(
       cls := "placement-actions",
       button(
@@ -239,7 +295,32 @@ class VocabularySeries(
     )
   )
 
-  // the word asked for itself in a sentence, when one is ready
+  // the other word given for the word asked for itself, if any
+  private def apartFrom(task: SeriesTask.Ask): Option[String] =
+    Option
+      .when(task.direction == Direction.Production)(
+        apart.now().get(task.word.word.id)
+      )
+      .flatten
+
+  // the other word given for it, said not to be the one asked
+  private def apartNote(word: DictionaryWord): Option[HtmlElement] =
+    apart
+      .now()
+      .get(word.id)
+      .map(other =>
+        p(
+          cls := "last-answer is-near",
+          span(lang := "ja", other),
+          Tr(
+            " says it too: the word asked is another.",
+            " le dit aussi : le mot demandé est un autre."
+          )
+        )
+      )
+
+  // the word asked for itself in a sentence, when one is ready; after another
+  // word with its meaning, the sentence in French too, which tells them apart
   private def inSentence(word: DictionaryWord): Option[HtmlElement] =
     sentences
       .now()
@@ -248,6 +329,9 @@ class VocabularySeries(
         div(
           cls := "series-sentence",
           sentenceShown(sentence, revealed = false),
+          Option.when(apart.now().contains(word.id))(
+            p(cls := "apart-french", sentence.french)
+          ),
           p(
             cls := "in-english",
             Tr(
@@ -290,7 +374,8 @@ class VocabularySeries(
             alreadyKnown = known.now().contains(word.id),
             written = characters,
             sentence = sentence,
-            attempt = task.attempt
+            attempt = task.attempt,
+            apartFrom = apartFrom(task)
           )
         )
       )
@@ -344,7 +429,8 @@ class VocabularySeries(
           alreadyKnown = known.now().contains(word.id),
           sentence =
             sentence.filter(_ => task.direction == Direction.Production),
-          attempt = task.attempt
+          attempt = task.attempt,
+          apartFrom = apartFrom(task)
         )
       )
     task.direction match {
@@ -377,6 +463,7 @@ class VocabularySeries(
             cls := "series-meaning",
             meanings.headOption.fold("")(_.glosses.take(3).mkString(", "))
           ),
+          clueShown(task.word),
           span(
             cls := "word-reading",
             lang := "ja",
@@ -406,11 +493,13 @@ class VocabularySeries(
             cls := "placement-prompt",
             Tr("How do you say:", "Comment dit-on :")
           ),
+          apartNote(word),
           inSentence(word),
           div(
             cls := "series-meaning",
             meanings.headOption.fold("")(_.glosses.take(3).mkString(", "))
           ),
+          clueShown(task.word),
           Option.when(!inEnglish)(
             word.meanings
               .find(_.language == "eng")
@@ -524,7 +613,7 @@ class VocabularySeries(
       )
     ),
     wordShown(task.word.word),
-    meaningsShown(task.word.word),
+    meaningsShown(task.word),
     // asked in a sentence: the sentence whole, and in French
     answer.sentence
       .flatMap(_ => sentences.now().get(task.word.word.id))
@@ -566,7 +655,7 @@ class VocabularySeries(
         )
       ),
       wordShown(task.word.word),
-      meaningsShown(task.word.word),
+      meaningsShown(task.word),
       div(
         cls := "placement-actions",
         Seq(
@@ -641,6 +730,7 @@ class VocabularySeries(
       case Phase.Judged(task, answer, verdict) =>
         judgedView(task, answer, verdict)
       case Phase.SelfGrading(task, typed) => selfGrading(task, typed)
+      case Phase.Apart(_, other)          => apartView(other)
       case Phase.Asking                   =>
         tasks.headOption match {
           case Some(SeriesTask.Intro(word)) => intro(word)
@@ -666,7 +756,8 @@ class VocabularySeries(
       }
       def taskOf(ask: SeriesTask.Ask) = ask.direction match {
         case Direction.Production =>
-          s"Write in Japanese the word meaning: ${ask.word.word.firstMeaning} (expected: ${this.written(ask.word.word).mkString(" or ")})"
+          s"Write in Japanese the word meaning: ${ask.word.word.firstMeaning}${ask.word.clue
+              .fold("")(clue => s" ($clue)")} (expected: ${this.written(ask.word.word).mkString(" or ")})"
         case Direction.Meaning =>
           s"Give the meaning, in French, of: ${this.written(ask.word.word).mkString(", ")}"
         case Direction.InKanji =>
@@ -698,6 +789,16 @@ class VocabularySeries(
               verdict = Some("not judged: the learner compares their answer")
             )
           )
+        case (_, Phase.Apart(task, other)) =>
+          Some(
+            about(task.word.word, taskOf(task)).copy(
+              from = AskedFrom.Correction,
+              answer = Some(other),
+              verdict = Some(
+                "another word with this meaning: asked again in a sentence only the expected word fits"
+              )
+            )
+          )
         case (_, Phase.Done) => None
       }
     }
@@ -707,10 +808,15 @@ class VocabularySeries(
     TutorContext(bus, told).node,
     loaded.collect { case Right(words) => words } --> (started(_)),
     bus.events.events.collect {
-      case AppEvent.SentenceLoaded(word, sentence) => word -> sentence
-      case AppEvent.RequestFailed(AppCommand.LoadSentence(word), _) =>
+      case AppEvent.SentenceLoaded(word, None, sentence) => word -> sentence
+      case AppEvent.RequestFailed(AppCommand.LoadSentence(word, None), _) =>
         word -> None
     } --> ((word, sentence) => sentenceLoaded(word, sentence)),
+    bus.events.events.collect {
+      case AppEvent.SentenceLoaded(word, Some(_), sentence) => word -> sentence
+      case AppEvent.RequestFailed(AppCommand.LoadSentence(word, Some(_)), _) =>
+        word -> None
+    } --> ((word, sentence) => apartWritten(word, sentence)),
     submitted.events.flatMapSwitch(answer =>
       bus
         .request(AppCommand.AnswerVocabulary(answer)) {

@@ -4,50 +4,113 @@ import hanamaru.backend.learner.*
 import hanamaru.backend.reference.Dictionary
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.*
-import hanamaru.shared.lessons.SymbolKind
+import hanamaru.shared.lessons.*
 
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 /** The curriculum's units: each point with its theme, its words, found in the
   * dictionary, and its symbols: the hiragana for the first unit, the katakana
-  * for the second, then kanji, given their school grade (`grades`, once the
-  * kanji are ready). The unit under way is the first not acquired: its point
-  * practised, most of its words stable and its symbols learned. The vocabulary
-  * and symbols practised come from it, and the next unit opens only once it is
-  * acquired. The first unit's words wait until its hiragana are all met: they
-  * are written with them.
+  * for the second, then kanji, given what is known of them (`kanji`: their
+  * school grade, strokes and parts, once the kanji are ready). The unit under
+  * way is the first not acquired: its point practised, most of its words stable
+  * and its symbols learned. The vocabulary and symbols practised come from it,
+  * and the next unit opens only once it is acquired. The first unit's words
+  * wait until its hiragana are all met: they are written with them.
   */
 final class Units(
     points: List[CurriculumPoint],
     dictionary: () => Option[Dictionary],
     learner: LearnerStore,
-    grades: () => Option[String => Option[Int]]
+    kanji: () => Option[String => Option[KanjiFacts]]
 ) {
   import Units.*
 
   private val found = ConcurrentHashMap[String, List[DictionaryWord]]()
-  @volatile private var spread: Option[Map[String, List[String]]] = None
+  // what is known of the units' kanji, read once
+  @volatile private var facts: Option[Map[String, KanjiFacts]] = None
+  // the kanji by unit, for the kanji met in each unit, the unit under way and
+  // the kanji kept for the units left
+  @volatile private var spread: Option[
+    (
+        (Map[String, List[String]], Int, Map[String, List[String]]),
+        Map[String, List[String]]
+    )
+  ] = None
 
-  /** A unit's kanji ([[kanjiByUnit]]); none known until the kanji and the
-    * dictionary are ready.
+  /** A unit's kanji ([[kanjiByUnit]]), for the kanji the learner has met in
+    * each unit, the unit under way, and the kanji kept for the units left; none
+    * known until the kanji and the dictionary are ready. A unit left the first
+    * time its kanji are asked for has them kept from then on.
     */
   def kanjiOf(point: CurriculumPoint): Option[List[String]] =
-    spread
-      .orElse {
-        for {
-          grade <- grades()
-          _ <- dictionary()
-        } yield {
-          val byUnit = kanjiByUnit(
-            points.map(each => each.id -> carriers(wordsOf(each))),
-            grade
-          ).toMap
-          spread = Some(byUnit)
-          byUnit
-        }
+    kanjiByUnitNow().map(_.getOrElse(point.id, Nil))
+
+  private def kanjiByUnitNow(): Option[Map[String, List[String]]] =
+    for {
+      known <- kanji()
+      _ <- dictionary()
+    } yield {
+      val written = points.map(each => each.id -> carriers(wordsOf(each)))
+      val all = facts.getOrElse {
+        val read = written
+          .flatMap(_._2)
+          .flatMap(_.map(_.toString))
+          .distinct
+          .flatMap(literal => known(literal).map(literal -> _))
+          .toMap
+        facts = Some(read)
+        read
       }
-      .map(_.getOrElse(point.id, Nil))
+      val leftAt = learner.unitsLeftAt()
+      val underWay =
+        points.indexWhere(point => !leftAt.contains(point.id)) match {
+          case -1    => points.size
+          case index => index
+        }
+      // a kanji met in the first unit left after it was met, else in the unit
+      // under way
+      val leftTeaching = points
+        .take(underWay)
+        .drop(firstUnitWithKanji)
+        .map(point => point.id -> leftAt(point.id))
+      val met = learner
+        .cards(ItemKind.Kanji)
+        .groupMapReduce(_.key)(_.firstReviewed)(_ min _)
+        .toList
+        .sortBy((literal, at) => (at, literal))
+        .groupBy((_, at) =>
+          leftTeaching
+            .find(_._2 >= at)
+            .map(_._1)
+            .orElse(points.lift(underWay).map(_.id))
+        )
+        .collect { case (Some(unit), kanji) =>
+          unit -> kanji.sortBy((literal, at) => (at, literal)).map(_._1)
+        }
+      val kept = learner.unitKanji()
+      val key = (met, underWay, kept)
+      spread
+        .filter(_._1 == key)
+        .fold {
+          val byUnit =
+            kanjiByUnit(written, all.get, met, underWay, kept).toMap
+          val newlyLeft = points
+            .take(underWay)
+            .drop(firstUnitWithKanji)
+            .map(_.id)
+            .filterNot(kept.contains)
+          if (newlyLeft.nonEmpty) {
+            learner.keepUnitKanji(
+              newlyLeft.map(unit => unit -> byUnit.getOrElse(unit, Nil)).toMap
+            )
+            val nowKept =
+              kept ++ newlyLeft.map(unit => unit -> byUnit.getOrElse(unit, Nil))
+            spread = Some((met, underWay, nowKept) -> byUnit)
+          } else spread = Some(key -> byUnit)
+          byUnit
+        }(_._2)
+    }
 
   /** The kanji every unit teaches, all of them (none known until the kanji and
     * the dictionary are ready).
@@ -159,12 +222,34 @@ final class Units(
   def moveOn(at: Instant): Unit =
     onward.foreach((acquired, _) => learner.leaveUnits(acquired.map(_.id), at))
 
+  /** Every unit, in order, as the learner's lists name it: numbered from 1, and
+    * where it stands for them.
+    */
+  def numbered: List[(CurriculumPoint, KnownUnit)] = {
+    val now = soFar.size
+    points.zipWithIndex.map((point, index) =>
+      point -> KnownUnit(
+        index + 1,
+        point.summary,
+        // past the last unit, all left
+        if (index + 1 < now || current.isEmpty) UnitPlace.Left
+        else if (index + 1 == now) UnitPlace.UnderWay
+        else UnitPlace.Ahead
+      )
+    )
+  }
+
   /** The units up to the one under way (all of them past the last), in order.
     */
   def soFar: List[CurriculumPoint] = current.fold(points)(standing =>
     points.takeWhile(_.id != standing.point.id) :+ standing.point
   )
 }
+
+/** What a unit's kanji are chosen by: its school grade, its strokes, and the
+  * kanji it is drawn from (親: 立, 木, 見).
+  */
+final case class KanjiFacts(grade: Int, strokes: Int, parts: List[String])
 
 /** A unit's symbols: their kind, and the characters. */
 final case class Symbols(kind: SymbolKind, characters: List[String])
@@ -239,8 +324,13 @@ object Units {
   /** The school grades whose kanji the units teach. */
   val kanjiGrades = 2
 
-  /** The most kanji a unit teaches. */
-  val kanjiPerUnit = 4
+  /** The most kanji a unit teaches, the numerals aside. */
+  val kanjiPerUnit = 6
+
+  /** The numerals, taught together beyond [[kanjiPerUnit]] in the first unit
+    * whose words have them (that of the numbers): simple, learned as a set.
+    */
+  val numerals: Set[String] = "一二三四五六七八九十百千万".map(_.toString).toSet
 
   /** The words a kanji can be learned in: those usually written with kanji
     * (分かる, usually in kana, cannot carry 分), as they are written first. The
@@ -254,44 +344,108 @@ object Units {
     */
   val firstUnitWithKanji = 2
 
+  /** The strokes from this many on make a kanji hard to write. */
+  val hardStrokes = 10
+
+  /** The most hard kanji a unit teaches. */
+  val hardPerUnit = 3
+
   /** Each unit's kanji, from its words as they are written (`written`, unit by
-    * unit: [[carriers]]): those of the first school grades, as they come in the
-    * units' words, each in the first unit whose words have it; at most a few
-    * per unit, the others carried to the next units, so that a unit with many
-    * (the first: 学生, 先生, 会社…) does not bring them all at once; none in the
-    * first units, while the kana settle; any still waiting after the last unit
-    * go with it. The words come first, in kana; their kanji follow.
+    * unit: [[carriers]]): those of the first school grades. None in the first
+    * units, while the kana settle. The units left (before `underWay`) have the
+    * kanji kept for them (`kept`); one not kept yet, the kanji the learner met
+    * in it (`met`, by unit, in the order met), however many, filled up with
+    * kanji never met, to catch up. The unit under way keeps those met in it,
+    * and is filled up too. A unit filled up takes, among the kanji of the words
+    * so far, the numerals all together, then the most worth it ([[worth]]): a
+    * kanji comes some units after its words, which are first learned in kana.
+    * At most a few per unit, a few hard ones among them; any still waiting
+    * after the last unit go with it.
     */
   def kanjiByUnit(
       written: List[(String, List[String])],
-      grade: String => Option[Int]
+      facts: String => Option[KanjiFacts],
+      met: Map[String, List[String]] = Map.empty,
+      underWay: Int = 0,
+      kept: Map[String, List[String]] = Map.empty
   ): List[(String, List[String])] = {
-    val (byUnit, _, left) = written.zipWithIndex.foldLeft(
-      (
-        Vector.empty[(String, List[String])],
-        Set.empty[String],
-        List.empty[String]
+    def kanjiIn(forms: List[String]) = forms
+      .flatMap(_.map(_.toString))
+      .filter(literal => facts(literal).exists(_.grade <= kanjiGrades))
+      .distinct
+    val taught = kanjiIn(written.flatMap(_._2)).toSet
+    // how many words of the units each is written in
+    val words = written.flatMap(_._2).distinct
+    val inWords =
+      taught.map(literal => literal -> words.count(_.contains(literal))).toMap
+    def partsOf(literal: String) =
+      facts(literal).fold(Nil)(_.parts.filter(taught))
+    val partOf = taught.toList
+      .flatMap(literal => partsOf(literal).map(_ -> literal))
+      .groupMapReduce(_._1)(_ => 1)(_ + _)
+    def worthOf(literal: String, known: Set[String]) = worth(
+      inWords.getOrElse(literal, 0),
+      partOf.getOrElse(literal, 0),
+      facts(literal).fold(1)(_.strokes),
+      partsOf(literal).forall(known)
+    )
+    def hard(literal: String) = facts(literal).exists(_.strokes >= hardStrokes)
+    def metIn(unit: String) = met.getOrElse(unit, Nil).filter(taught)
+    // a unit left fills up with kanji neither met nor kept elsewhere
+    val reserved = met.values.flatten.toSet ++ kept.values.flatten
+    // those already in, then the numerals, then the most worth it
+    def filled(index: Int, already: List[String], placed: Set[String]) = {
+      val pool = kanjiIn(written.take(index + 1).flatMap(_._2))
+        .filterNot(literal => placed(literal) || already.contains(literal))
+      val ranked = pool.sortBy(literal =>
+        (!numerals(literal), -worthOf(literal, placed), pool.indexOf(literal))
       )
-    ) { case ((done, seen, waiting), ((unit, forms), index)) =>
-      val met = forms
-        .flatMap(_.map(_.toString))
-        .filter(character =>
-          !seen(character) && grade(character).exists(_ <= kanjiGrades)
-        )
-        .distinct
-      val queue = waiting ++ met
-      val taken = if (index < firstUnitWithKanji) 0 else kanjiPerUnit
-      (
-        done :+ (unit -> queue.take(taken)),
-        seen ++ met,
-        queue.drop(taken)
-      )
+      ranked.foldLeft(already) { (taken, literal) =>
+        if (numerals(literal)) taken :+ literal
+        else if (
+          taken.size >= kanjiPerUnit ||
+          (hard(literal) && taken.count(hard) >= hardPerUnit)
+        ) taken
+        else taken :+ literal
+      }
+    }
+    val (byUnit, _) = written.zipWithIndex.foldLeft(
+      (Vector.empty[(String, List[String])], Set.empty[String])
+    ) { case ((done, placed), ((unit, _), index)) =>
+      val kanji =
+        if (index < firstUnitWithKanji) Nil
+        else if (index < underWay)
+          kept
+            .get(unit)
+            .getOrElse(
+              filled(index, metIn(unit).filterNot(placed), placed ++ reserved)
+            )
+        else if (index == underWay)
+          filled(index, metIn(unit).filterNot(placed), placed)
+        else filled(index, Nil, placed)
+      (done :+ (unit -> kanji), placed ++ kanji)
     }
     // what is still waiting goes with the last unit, not lost
+    val placed = byUnit.flatMap(_._2).toSet
+    val left = kanjiIn(written.flatMap(_._2)).filterNot(placed)
     byUnit.lastOption
       .fold(byUnit)((id, kanji) => byUnit.init :+ (id -> (kanji ++ left)))
       .toList
   }
+
+  /** What learning a kanji is worth: the words of the units written with it,
+    * and the kanji it is a part of (女 in 姉 and 妹: learned first, they come
+    * easier), against its strokes; half as much while one of its parts is not
+    * known yet.
+    */
+  def worth(
+      inWords: Int,
+      partOf: Int,
+      strokes: Int,
+      partsKnown: Boolean
+  ): Double =
+    (inWords + 0.5 * partOf) / math.pow(strokes.max(1), 0.75) *
+      (if (partsKnown) 1 else 0.5)
 
   /** The dictionary's word a unit means by a form (and a reading): one with
     * that reading if given; else one written so first, or read so first when

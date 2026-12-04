@@ -712,6 +712,16 @@ button:disabled {
   font-size: 3rem;
 }
 
+/* the kanji to read marked; the readings given above the others */
+.word-to-read .is-asked {
+  color: var(--kanji);
+}
+
+.word-to-read rt {
+  font-size: 0.4em;
+  color: var(--muted);
+}
+
 .meaning-input {
   font-size: 1.3rem;
   width: 18rem;
@@ -1647,6 +1657,26 @@ button:disabled {
 .tutor-answer {
   margin: 0;
   white-space: pre-line;
+  /* room for the readings above the kanji */
+  line-height: 2.1;
+}
+
+/* what tells a word from others of nearly the same meanings */
+.word-clue {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* the sentence telling two words apart, in French */
+.apart-french {
+  margin: 0.25rem 0 0;
+  font-style: italic;
+}
+
+.tutor-answer rt {
+  font-size: 0.6em;
+  color: var(--muted);
 }
 
 .questions-page .asked-question {
@@ -1816,14 +1846,21 @@ button:disabled {
 }
 
 .answer-input {
+  display: block;
   width: 100%;
   box-sizing: border-box;
   padding: 0.2rem 0;
   border: 0;
   outline: none;
   background: transparent;
+  font: inherit;
   font-size: 2rem;
+  line-height: 1.3;
   caret-color: var(--accent);
+  /* as high as its lines, set as it is written */
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .answer-tools {
@@ -1868,6 +1905,32 @@ button:disabled {
 
 .writing-tool.next-character {
   font-size: 1rem;
+}
+
+/* the last stroke taken away and the whole drawing rubbed out, told apart at a
+   glance */
+.writing-tool.is-undo {
+  border-color: #c99a3b;
+  background: #fbf1dc;
+  color: #8a5a00;
+}
+
+.writing-tool.is-rub-out {
+  border-color: #d98c82;
+  background: #fbe8e5;
+  color: var(--accent);
+}
+
+/* whether the box takes a character by itself once the pen rests */
+.writing-tool.pad-taking {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.writing-tool.pad-taking.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .answer-hint {
@@ -1982,6 +2045,15 @@ button:disabled {
   opacity: 1;
 }
 
+/* a script forced, not chosen (the kana of a word written in kanji): filled
+   all the same, as what is recognised now */
+.script-mode.is-chosen:disabled {
+  border-style: solid;
+  border-color: var(--mode);
+  background: var(--mode);
+  color: #fff;
+}
+
 .script-mode-sign {
   font-size: 1.75rem;
   line-height: 1;
@@ -2034,4 +2106,185 @@ button.answer-submit {
   color: #fff;
   font-size: 1.15rem;
   font-weight: 600;
+}
+
+/* what the learner knows, by unit, to go over: each a chip chosen with a
+   touch, those still learning dotted */
+.known-section {
+  margin: 1rem 0 2rem;
+}
+
+.known-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.known-head h2 {
+  margin: 0;
+}
+
+.known-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+}
+
+.known-count {
+  color: var(--muted);
+}
+
+/* what is chosen, kept in sight while the units are scrolled */
+.known-chosen {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 0;
+  background: var(--paper);
+}
+
+.known-chosen-actions,
+.known-unit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.known-unit {
+  border-top: 1px solid var(--faint);
+  padding: 0.5rem 0;
+}
+
+.known-unit summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  align-items: baseline;
+  cursor: pointer;
+}
+
+.known-unit-title {
+  font-weight: 600;
+}
+
+.known-unit-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.known-unit-actions {
+  margin: 0.5rem 0;
+}
+
+.known-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.known-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--tool);
+  border-radius: 0.5rem;
+  background: #fff;
+  font-size: 1.2rem;
+}
+
+.known-item.is-learning {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.known-item.is-chosen {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  background: #fbe8e5;
+  color: var(--ink);
+}
+
+.known-item .known-reading {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.known-item .known-kanji {
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.known-unit-place {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--faint);
+  font-size: 0.8rem;
+}
+
+/* how far a kanji met is: a dashed ring, half filled once read (left, blue)
+   or written (right, brown), filled green once both */
+.kanji-mark {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  box-sizing: border-box;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.kanji-mark.is-learning {
+  border-style: dashed;
+}
+
+.kanji-mark.is-read {
+  border-color: var(--hiragana);
+  background: linear-gradient(to right, var(--hiragana) 50%, transparent 50%);
+}
+
+.kanji-mark.is-written {
+  border-color: var(--katakana);
+  background: linear-gradient(to left, var(--katakana) 50%, transparent 50%);
+}
+
+.kanji-mark.is-acquired {
+  border-color: var(--kanji);
+  background: var(--kanji);
+}
+
+/* in its cell, in a corner */
+.kanji-cell {
+  position: relative;
+}
+
+.kanji-cell .kanji-mark {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+}
+
+.known-item .kanji-mark {
+  align-self: flex-end;
+  margin-bottom: -0.6rem;
+}
+
+/* what the marks mean */
+.kanji-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0.5rem 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.kanji-marks > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }

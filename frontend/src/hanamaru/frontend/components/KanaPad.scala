@@ -1,6 +1,7 @@
 package hanamaru.frontend.components
 
 import hanamaru.frontend.i18n.Tr
+import hanamaru.frontend.model.PadTaking
 import hanamaru.shared.kana.Script
 import hanamaru.shared.writing.*
 
@@ -14,8 +15,10 @@ import com.raquo.laminar.api.L.*
   * `written`, and the box cleared for the next one, a drawing far from any kana
   * left in the box, to be finished, erased or taken all the same; a kanji,
   * among a few, only once the learner says it is written, as the pen rests
-  * between its many strokes. `strokes` are the characters'. Its controls are
-  * its frame's ([[WritingBox]]).
+  * between its many strokes. Or, as the learner chooses ([[PadTaking]]), each
+  * only when they say so. The pen on the box leaves the focus where it was.
+  * `strokes` are the characters'. Its controls are its frame's
+  * ([[WritingBox]]).
   */
 class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
     extends ReactiveElement {
@@ -84,7 +87,9 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
     if (StrokeMatcher.length(points.map(_.point)) >= shortestStroke) {
       drawn.update(_ :+ points)
       stopWaiting()
-      resting = Some(setTimeout(restDelay)(take(anyway = false)))
+      if (PadTaking.chosen.now() == PadTaking.WhenPenRests) {
+        resting = Some(setTimeout(restDelay)(take(anyway = false)))
+      }
     }
 
   private def take(anyway: Boolean): Unit = {
@@ -113,9 +118,16 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
 
   override lazy val node: HtmlElement = div(
     cls := "kana-pad",
+    // taken only when asked from now on: nothing taken by itself
+    PadTaking.chosen.signal.changes.filter(_ == PadTaking.WhenAsked) --> (_ =>
+      stopWaiting()
+    ),
     svg.svg(
       svg.viewBox := s"0 0 $size $size",
       svg.cls := "writing-box",
+      // the pen on the box leaves the focus, and the caret, in the answer
+      onPointerDown.preventDefault --> (_ => ()),
+      onMouseDown.preventDefault --> (_ => ()),
       PenStrokes.guide,
       svg.g(
         svg.cls := "written",

@@ -32,14 +32,38 @@ class AskTutor(bus: AppBus, context: StrictSignal[QuestionContext])
           "Le tuteur n'a pas pu répondre : la question est gardée, dans la page Questions."
         )
       )
-    )(answer => p(cls := "tutor-answer", answer))
+    )(_ => AskTutor.answerOf(asked))
   )
 
   private val field = textArea(
     cls := "tutor-field",
     rows := 2,
-    placeholder := Tr("Your question", "Ta question")
+    placeholder := Tr(
+      "Your question (Ctrl+Enter to ask)",
+      "Ta question (Ctrl+Entrée pour demander)"
+    ),
+    // Enter alone goes to the next line
+    onKeyDown
+      .filter(key => key.key == "Enter" && (key.ctrlKey || key.metaKey))
+      .preventDefault --> (_ => ask())
   )
+
+  // the question in the field asked, unless the tutor is still answering
+  private def ask(): Unit = {
+    val question = field.ref.value.trim
+    if (question.nonEmpty && !waiting.now()) {
+      field.ref.value = ""
+      failed.set(None)
+      waiting.set(true)
+      asking.writer.onNext(
+        TutorQuestion(
+          context.now(),
+          question,
+          thread.now().lastOption.map(_.id)
+        )
+      )
+    }
+  }
 
   /** The question field given the focus. */
   def focus(): Unit = field.ref.focus()
@@ -69,21 +93,7 @@ class AskTutor(bus: AppBus, context: StrictSignal[QuestionContext])
       )
     ),
     form(
-      onSubmit.preventDefault --> { _ =>
-        val question = field.ref.value.trim
-        if (question.nonEmpty && !waiting.now()) {
-          field.ref.value = ""
-          failed.set(None)
-          waiting.set(true)
-          asking.writer.onNext(
-            TutorQuestion(
-              context.now(),
-              question,
-              thread.now().lastOption.map(_.id)
-            )
-          )
-        }
-      },
+      onSubmit.preventDefault --> (_ => ask()),
       field,
       div(
         cls := "answer-form",
@@ -123,6 +133,21 @@ class AskTutor(bus: AppBus, context: StrictSignal[QuestionContext])
 }
 
 object AskTutor {
+
+  private val rubyTag = htmlTag("ruby")
+  private val rtTag = htmlTag("rt")
+
+  /** The tutor's answer, its kanji with their reading above. */
+  def answerOf(asked: AskedQuestion): HtmlElement = p(
+    cls := "tutor-answer",
+    if (asked.shown.isEmpty) asked.answer.getOrElse("")
+    else
+      asked.shown.map(piece =>
+        piece.reading.fold[Modifier[HtmlElement]](piece.text)(reading =>
+          rubyTag(lang := "ja", piece.text, rtTag(reading))
+        )
+      )
+  )
 
   /** What the tutor is told the learner has before them, in a few words. */
   def about(context: QuestionContext): String = {

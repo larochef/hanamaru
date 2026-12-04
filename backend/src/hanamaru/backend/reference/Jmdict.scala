@@ -36,7 +36,7 @@ object Jmdict {
     * first imports): a database imported otherwise is imported again. Its
     * tables' shape moves on by [[schema]]'s migrations instead.
     */
-  val importVersion = "2"
+  val importVersion = "3"
 
   /** The languages whose glosses are kept. */
   val languages: Set[String] = Set("eng", "fre")
@@ -247,7 +247,7 @@ object Jmdict {
     */
   def imported(
       jmdict: Path,
-      core: List[(Int, List[Long])],
+      core: List[(Int, List[JlptLists.Listed])],
       database: Path,
       version: Map[String, String]
   ): Int = {
@@ -258,6 +258,15 @@ object Jmdict {
     )
     Files.delete(partial)
     var count = 0
+    // the entries written as a listed word: their forms, English glosses, and
+    // whether they are common, to choose the listed word's among
+    val listedTexts = core
+      .flatMap(_._2)
+      .flatMap(each => List(each.kana, each.written))
+      .filter(_.nonEmpty)
+      .toSet
+    val alike = scala.collection.mutable.Map
+      .empty[Long, (Set[String], JlptLists.Seen, Boolean)]
     try {
       Database.migrate(partial, schema)
       Using.resource(DriverManager.getConnection(s"jdbc:sqlite:$partial")) {
@@ -306,6 +315,21 @@ object Jmdict {
                   senses.setString(6, writeToString(sense.glosses))
                   senses.addBatch()
                 }
+                val texts = entry.forms.map(_.text).toSet
+                if (texts.exists(listedTexts)) {
+                  val english = entry.senses.filter(_.language == "eng")
+                  val first = english.headOption
+                  alike(entry.id) = (
+                    texts,
+                    JlptLists.Seen(
+                      english.flatMap(_.glosses),
+                      first.exists(_.partsOfSpeech.exists(Set("int", "prt"))),
+                      first.exists(_.misc.contains("uk")) ||
+                        entry.forms.headOption.exists(_.kana)
+                    ),
+                    entry.common
+                  )
+                }
                 count += 1
                 if (count % 10000 == 0) {
                   Seq(words, forms, senses).foreach(_.executeBatch())
@@ -318,7 +342,21 @@ object Jmdict {
               "INSERT INTO core_word (word_id, level, position) VALUES (?, ?, ?)"
             )
             core
-              .flatMap((level, entries) => entries.map(level -> _))
+              .flatMap((level, entries) =>
+                entries.map { listed =>
+                  val others = alike.collect {
+                    case (id, (texts, _, true))
+                        if texts(listed.kana) &&
+                          (listed.written.isEmpty || texts(listed.written)) =>
+                      id
+                  }.toList
+                  level -> JlptLists.chosen(
+                    listed,
+                    id => alike.get(id).map(_._2),
+                    others
+                  )
+                }
+              )
               .distinctBy(_._2)
               .zipWithIndex
               .foreach { case ((level, entry), position) =>

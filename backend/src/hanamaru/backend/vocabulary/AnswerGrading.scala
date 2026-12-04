@@ -37,11 +37,24 @@ object AnswerGrading {
     } else if (readings.exists(reading => loose(reading) == loose(answer))) {
       Verdict.NearMiss
     } else {
-      val meanings = glosses(word).toSet
-      withForm(answer)
-        .find(other => other.id != word.id && glosses(other).exists(meanings))
-        .fold(Verdict.Wrong)(_ => Verdict.OtherWord(answer))
+      otherWord(answer, word, withForm).fold(Verdict.Wrong)(
+        Verdict.OtherWord(_)
+      )
     }
+  }
+
+  /** `answer` when it is another word sharing a meaning with `word` (よる for ばん,
+    * both "soir"), as written.
+    */
+  def otherWord(
+      answer: String,
+      word: DictionaryWord,
+      withForm: String => List[DictionaryWord]
+  ): Option[String] = {
+    val meanings = glosses(word).toSet
+    withForm(answer)
+      .find(other => other.id != word.id && glosses(other).exists(meanings))
+      .map(_ => answer)
   }
 
   /** A word written with the stylus, character by character, one of the `ways`

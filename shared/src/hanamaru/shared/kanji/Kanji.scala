@@ -42,14 +42,32 @@ object KanjiDetail {
   * word the learner knows) and how it is shown (`shown`: the kanji the units
   * teach as themselves, the others in kana, 友だち), what is asked, and whether it
   * is asked for the first time (the kanji then shown first, and written guided
-  * first).
+  * first). Read, the word's characters (`characters`), the reading of each
+  * other kanji the learner does not read yet given, so that only the kanji
+  * asked is read; new in a focus, the words it is read in there (`readIn`).
   */
 final case class KanjiExercise(
     kanji: Kanji,
     word: DictionaryWord,
     shown: String,
     asked: CharacterAsked,
-    isNew: Boolean
+    isNew: Boolean,
+    characters: List[ShownCharacter] = Nil,
+    readIn: List[ShownWord] = Nil
+)
+
+/** A character of a word as shown, with its reading (`reading`, in hiragana)
+  * when it is given: a kanji the learner does not read yet, beside the one
+  * asked.
+  */
+final case class ShownCharacter(character: String, reading: Option[String])
+
+/** A word as shown ([[KanjiExercise]]), its characters with the readings given.
+  */
+final case class ShownWord(
+    word: DictionaryWord,
+    shown: String,
+    characters: List[ShownCharacter]
 )
 
 /** A kanji's reading in a word, as typed (in kana). */
@@ -73,6 +91,14 @@ final case class KanjiReadingVerdict(
 object KanjiExercise {
   given JsonValueCodec[List[KanjiExercise]] = JsonCodecMaker.make
   given Schema[KanjiExercise] = Schema.derived
+}
+
+object ShownCharacter {
+  given Schema[ShownCharacter] = Schema.derived
+}
+
+object ShownWord {
+  given Schema[ShownWord] = Schema.derived
 }
 
 object KanjiReadingAnswer {

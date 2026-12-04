@@ -166,6 +166,16 @@ class HandwrittenWord(
             done.update(_ :+ character)
           }
         },
+        // Backspace as its button, nothing else written in on the page
+        documentEvents(_.onKeyDown)
+          .filter(key =>
+            key.key == "Backspace" && !ended.now() && done.now().nonEmpty &&
+              !KanaInput.writtenIn(key.target)
+          ) --> { key =>
+          key.preventDefault()
+          pad.clear()
+          done.update(_.dropRight(1))
+        },
         div(
           cls := "answer-panel",
           div(

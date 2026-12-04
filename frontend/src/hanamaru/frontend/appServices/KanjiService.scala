@@ -9,6 +9,12 @@ import com.raquo.laminar.api.L.*
 class KanjiService(bus: AppBus, apiClient: ApiClient) {
 
   bus.commands.events.foreach {
+    case command @ AppCommand.LoadKnownKanji =>
+      AppStreams.runOnce(apiClient.knownKanji()) {
+        case Right(known) => bus.publish(AppEvent.KnownKanjiLoaded(known))
+        case Left(reason) =>
+          bus.publish(AppEvent.RequestFailed(command, reason))
+      }
     case command @ AppCommand.LoadKanjiGrade(grade) =>
       AppStreams.runOnce(apiClient.kanjiOfGrade(grade)) {
         case Right(kanji) =>

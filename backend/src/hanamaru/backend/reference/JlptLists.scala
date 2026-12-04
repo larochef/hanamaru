@@ -29,17 +29,81 @@ object JlptLists {
   def fileIn(directory: Path, level: Int): Path =
     directory.resolve(s"jlpt-n$level.csv")
 
-  /** The JMdict entries of a list, in its order; a word with no entry is left
-    * out.
+  /** A word of a list: the JMdict entry it is tied to, its kana, how it is
+    * written (empty in kana), and its definition in English.
     */
-  def entries(file: Path): List[Long] =
+  final case class Listed(
+      entry: Long,
+      kana: String,
+      written: String,
+      definition: String
+  )
+
+  /** The words of a list, in its order; a word with no entry is left out. */
+  def entries(file: Path): List[Listed] =
     Files
       .readAllLines(file)
       .asScala
       .toList
       .drop(1)
-      .flatMap(fields(_).headOption)
-      .flatMap(_.trim.toLongOption)
+      .map(fields)
+      .flatMap {
+        case entry :: kana :: written :: definition :: _ =>
+          entry.trim.toLongOption.map(
+            Listed(_, kana.trim, written.trim, definition.trim)
+          )
+        case _ => None
+      }
+
+  /** What choosing a listed word's entry looks at: its English glosses, whether
+    * it is first an interjection or a particle, whether it is usually written
+    * in kana.
+    */
+  final case class Seen(
+      glosses: List[String],
+      exclamation: Boolean,
+      usuallyKana: Boolean
+  )
+
+  /** The entry a word of a list is: the one it is tied to, unless none of its
+    * English glosses is the list's definition while one other entry written the
+    * same (`others`, common ones) has it, and either the one tied to is an
+    * interjection or a particle, or the word is listed in kana and the other is
+    * usually written so. Some kana words are tied to an interjection: これ to «
+    * hey », もし to « excuse me! »; and ボタン to the tree peony. The list's
+    * definition is not always right either: どうか is « copper coin », kept «
+    * please ».
+    */
+  def chosen(
+      listed: Listed,
+      seen: Long => Option[Seen],
+      others: List[Long]
+  ): Long = {
+    def said(text: String) =
+      text.toLowerCase
+        .replaceAll("\\([^)]*\\)", "")
+        .replace("…", "")
+        .replace("...", "")
+        .trim
+        .stripSuffix(".")
+        .stripSuffix("!")
+        .stripSuffix("?")
+        .trim
+    val meant =
+      listed.definition.split("[,;/]").map(said).filter(_.nonEmpty).toSet
+    def fits(entry: Long) =
+      seen(entry).exists(_.glosses.map(said).exists(meant))
+    val tied = seen(listed.entry)
+    def better(other: Long) =
+      fits(other) && (tied.exists(_.exclamation) ||
+        (listed.written.isEmpty && seen(other).exists(_.usuallyKana)))
+    if (fits(listed.entry)) listed.entry
+    else
+      others.filter(_ != listed.entry).filter(better) match {
+        case List(only) => only
+        case _          => listed.entry
+      }
+  }
 
   // a line of comma-separated fields, a field possibly in double quotes
   private def fields(line: String): List[String] = {

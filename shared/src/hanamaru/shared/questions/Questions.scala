@@ -1,5 +1,7 @@
 package hanamaru.shared.questions
 
+import hanamaru.shared.text.TextPiece
+
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 import sttp.tapir.Schema
@@ -46,7 +48,8 @@ final case class TutorQuestion(
 )
 
 /** A question kept, and the tutor's answer: none when it could not give one
-  * (away, or its answer unreadable), the question kept all the same.
+  * (away, or its answer unreadable), the question kept all the same; and the
+  * answer as shown (`shown`), its kanji with their reading above.
   */
 final case class AskedQuestion(
     id: Long,
@@ -54,7 +57,8 @@ final case class AskedQuestion(
     context: QuestionContext,
     question: String,
     follows: Option[Long],
-    answer: Option[String]
+    answer: Option[String],
+    shown: List[TextPiece] = Nil
 )
 
 object AskedFrom {

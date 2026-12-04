@@ -58,9 +58,15 @@ object Main extends OxApp {
       () => reference.dictionary,
       learner,
       () =>
-        reference.kanji.map(book =>
-          literal => book.kanji(literal).flatMap(_.grade)
-        )
+        for {
+          book <- reference.kanji
+          drawn <- reference.kanjiVg
+        } yield literal =>
+          book
+            .kanji(literal)
+            .flatMap(each =>
+              each.grade.map(KanjiFacts(_, each.strokes, drawn.parts(literal)))
+            )
     )
     val vocabulary = VocabularyPractice(
       () => reference.dictionary,

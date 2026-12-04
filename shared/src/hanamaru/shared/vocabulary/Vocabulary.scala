@@ -35,11 +35,16 @@ enum WordAsked {
 
 /** The words a series is on: My lesson's (those due, then the unit's new ones);
   * a series the learner asks for, filled up with words met; one unit's, from
-  * its page.
+  * its page; or words the learner chose among those they know.
   */
 enum SeriesOf {
   case MyLesson, Free
   case OfUnit(point: String)
+
+  /** Words the learner chose among those they know: those reviewed longest ago
+    * first, so that series after series go through them all.
+    */
+  case Chosen(words: List[Long])
 }
 
 object SeriesOf {
@@ -49,14 +54,17 @@ object SeriesOf {
 /** A word of a series: new to the learner (or, `asked` in kanji, new to be
   * written in kanji), or due for review; asked for itself in a sentence once it
   * is stable enough (`inSentence`); written by hand as `inKanji` when the
-  * learner writes some of its kanji (the others in kana: 会しゃ), else in kana.
+  * learner writes some of its kanji (the others in kana: 会しゃ), else in kana;
+  * `clue`, what tells it from words of nearly the same meanings (これ: « ceci :
+  * la chose près de moi »).
   */
 final case class SeriesWord(
     word: DictionaryWord,
     isNew: Boolean,
     inSentence: Boolean = false,
     inKanji: Option[String] = None,
-    asked: WordAsked = WordAsked.BothWays
+    asked: WordAsked = WordAsked.BothWays,
+    clue: Option[String] = None
 )
 
 /** A step of a series, as the server planned it: a new word shown, or a word
@@ -87,7 +95,9 @@ final case class WordSentence(
 /** An answer: the word, the way it was asked, what was typed (or, written with
   * the stylus, the characters written), how long it took, whether the learner
   * said they already knew this new word, written with the stylus, each
-  * character as it was written, in order, and the sentence it was asked in.
+  * character as it was written, in order, and the sentence it was asked in;
+  * `apartFrom`, another word with its meaning the learner gave for it before,
+  * the sentence then written to tell them apart.
   */
 final case class VocabularyAnswer(
     word: Long,
@@ -97,7 +107,8 @@ final case class VocabularyAnswer(
     alreadyKnown: Boolean,
     written: List[WritingAttempt] = Nil,
     sentence: Option[String] = None,
-    attempt: Int = 0
+    attempt: Int = 0,
+    apartFrom: Option[String] = None
 )
 
 /** How an answer was judged. */
@@ -107,7 +118,9 @@ enum Verdict {
   /** Nearly the word: a long vowel, a small つ, ず for づ… */
   case NearMiss
 
-  /** Another word with this meaning, not the one asked. */
+  /** Another word with this meaning, not the one asked: not graded the first
+    * time, the word asked again in a sentence only it fits.
+    */
   case OtherWord(word: String)
 
   case Wrong

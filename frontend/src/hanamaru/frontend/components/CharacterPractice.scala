@@ -9,7 +9,8 @@ import com.raquo.laminar.api.L.*
 
 /** A lesson session's kana and kanji, as the server planned them, one exercise
   * after the other ([[KanaExerciseView]], [[KanjiExerciseView]]). Once all are
-  * done, `goOn` leads on.
+  * done, `goOn` leads on; gone over out of turn (not My lesson's), another
+  * series may be asked for.
   */
 class CharacterPractice(
     bus: AppBus,
@@ -18,11 +19,20 @@ class CharacterPractice(
 ) extends ReactiveElement {
 
   private val at = Var(0)
+  private val again = EventBus[Unit]()
 
   private val exercises: EventStream[AppResult[List[CharacterExercise]]] =
-    bus.request(AppCommand.LoadCharacterPractice(of)) {
-      case AppEvent.CharacterPracticeLoaded(`of`, exercises) => exercises
-    }
+    EventStream
+      .merge(EventStream.fromValue(()), again.events)
+      .flatMapSwitch(_ =>
+        bus.request(AppCommand.LoadCharacterPractice(of)) {
+          case AppEvent.CharacterPracticeLoaded(`of`, exercises) => exercises
+        }
+      )
+      .map { loaded =>
+        at.set(0)
+        loaded
+      }
 
   private def exerciseView(
       exercise: CharacterExercise,
@@ -53,11 +63,21 @@ class CharacterPractice(
   private def finished: HtmlElement = div(
     cls := "series-task",
     h2(Tr("Kana and kanji done", "Kana et kanji terminés")),
-    button(
-      cls := "primary",
-      Tr("Continue", "Continuer"),
-      onMountFocus,
-      onClick --> (_ => goOn())
+    div(
+      cls := "placement-actions",
+      button(
+        cls := "primary",
+        Tr("Continue", "Continuer"),
+        onMountFocus,
+        onClick --> (_ => goOn())
+      ),
+      // gone over out of turn: as many series as the learner wants
+      Option.when(of != CharactersOf.MyLesson)(
+        button(
+          Tr("Another series", "Nouvelle série"),
+          onClick.mapTo(()) --> again.writer
+        )
+      )
     )
   )
 

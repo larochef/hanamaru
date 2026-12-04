@@ -76,7 +76,35 @@ class KanjiExerciseView(
         )
       ),
       heading(exercise.kanji),
-      wordShown(exercise.word),
+      if (exercise.readIn.isEmpty) wordShown(exercise.word)
+      else
+        div(
+          p(
+            cls := "placement-prompt",
+            Tr(
+              "The words you will read it in:",
+              "Les mots où tu vas le lire :"
+            )
+          ),
+          div(
+            cls := "unit-words",
+            exercise.readIn.map(each =>
+              div(
+                cls := "unit-word",
+                span(
+                  cls := "word-writing",
+                  WordToRead(
+                    exercise.kanji.literal,
+                    each.shown,
+                    each.characters
+                  ).node
+                ),
+                span(cls := "word-reading", lang := "ja", readingOf(each.word)),
+                span(cls := "unit-meaning", each.word.firstMeaning)
+              )
+            )
+          )
+        ),
       WritingPractice(bus, exercise.kanji.literal).node,
       continueButton(next)
     )
@@ -103,7 +131,23 @@ class KanjiExerciseView(
       cls := "series-task",
       p(cls := "placement-prompt", Tr("How is it read?", "Comment se lit :")),
       // its meaning only once answered: given, it gives the word away
-      span(cls := "word-big", lang := "ja", exercise.shown),
+      span(
+        cls := "word-big",
+        WordToRead(
+          exercise.kanji.literal,
+          exercise.shown,
+          exercise.characters
+        ).node
+      ),
+      Option.when(exercise.characters.exists(_.reading.nonEmpty))(
+        p(
+          cls := "in-english",
+          Tr(
+            s"Read the word: the reading of the kanji other than ${exercise.kanji.literal} you do not read yet is given above them.",
+            s"Lis le mot : la lecture des kanji autres que ${exercise.kanji.literal} que tu ne lis pas encore est donnée au-dessus."
+          )
+        )
+      ),
       form(
         cls := "written-answer",
         onSubmit.preventDefault.map { _ =>

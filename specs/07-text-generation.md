@@ -65,7 +65,8 @@ learned, without anyone writing them by hand.
   served (`KanjiSight`, not as it is laid out and cached: the learner's kanji
   change between two requests) the server says how to show it: in kanji when
   its kanji are all read (their reading past its first steps), in kanji with
-  its reading above (furigana) when they are all met, being learned, in kana
+  its reading above (furigana, over the kanji alone: い over 行, not いき
+  over 行き) when they are all met, being learned, in kana
   otherwise. Only the units' kanji (the first two grades) are taught, so a
   word with any other kanji stays in kana. Applied to the lessons' examples,
   reading texts, exercises and the series' sentences; the placement questions

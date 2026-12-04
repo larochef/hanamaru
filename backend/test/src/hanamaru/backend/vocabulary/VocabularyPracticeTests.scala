@@ -86,6 +86,88 @@ object VocabularyPracticeTests extends TestSuite {
         )
       }
     }
+    test(
+      "words chosen: only those met, the reviewed longest ago first, none new"
+    ) {
+      withPractice { (practice, learner) =>
+        val ids = practice
+          .series(start, SeriesOf.MyLesson)
+          .toOption
+          .get
+          .map(_.word.id)
+          .take(3)
+        val List(first, second, never) = ids: @unchecked
+        // the second reviewed before the first
+        learner.reviewed(
+          ItemKind.Word,
+          second.toString,
+          CardKind.Production,
+          Grade.Good,
+          "",
+          start
+        )
+        learner.reviewed(
+          ItemKind.Word,
+          first.toString,
+          CardKind.Production,
+          Grade.Good,
+          "",
+          start.plus(Duration.ofHours(1))
+        )
+        val chosen = practice
+          .series(start, SeriesOf.Chosen(List(first, never, second)))
+          .toOption
+          .get
+        val known = practice.known().toOption.get
+        assert(
+          chosen.map(_.word.id) == List(second, first),
+          chosen.forall(!_.isNew),
+          // no unit: all met outside the units, the first met first
+          known.map(_.unit) == List(None),
+          known.flatMap(_.words.map(_.word.id)) == List(second, first)
+        )
+      }
+    }
+    test("the words of the units left never met come first, as new") {
+      val word =
+        (id: Long) => DictionaryWord(id, 5, Nil, List("ねこ"), false, Nil)
+      val met = Set(1L, 3L)
+      assert(
+        VocabularyPractice
+          .toMeet(List(word(1), word(2)), List(word(3), word(4), word(2)), met)
+          .map(_.id) == List(2L, 4L)
+      )
+    }
+    test("an acquired unit gone on with: its words not met first, as new") {
+      val words = List(1L, 2L, 3L).map(id =>
+        DictionaryWord(id, 5, Nil, List("ねこ"), false, Nil)
+      )
+      val series = VocabularyPractice.inAcquired(
+        words,
+        met = Set(1L, 2L),
+        due = Set.empty,
+        count = 2,
+        lately = _ => false,
+        stable = _ => true
+      )
+      assert(
+        series.head == SeriesWord(words(2), isNew = true),
+        series.size == 2,
+        !series(1).isNew
+      )
+      // nothing left to meet: the words met, in turn
+      val met = words.map(_.id).toSet
+      val later = VocabularyPractice.inAcquired(
+        words,
+        met,
+        due = Set(1L),
+        count = 5,
+        lately = _ => false,
+        stable = _ => true
+      )
+      assert(later.map(_.word.id).sorted == List(2L, 3L))
+      assert(later.forall(!_.isNew))
+    }
     test("a question missed comes back a few questions later, twice at most") {
       assert(
         VocabularyPractice.comesBack(missed = true, attempt = 0).contains(4),
@@ -184,6 +266,35 @@ object VocabularyPracticeTests extends TestSuite {
       }
     }
 
+    test(
+      "another word of the same meaning: not graded, then graded once told apart"
+    ) {
+      withPractice { (practice, learner) =>
+        def answered(apartFrom: Option[String]) = practice
+          .answered(
+            VocabularyAnswer(
+              2000001L,
+              Direction.Production,
+              "utsukushii",
+              900,
+              false,
+              apartFrom = apartFrom
+            ),
+            start
+          )
+          .toOption
+          .get
+        val first = answered(None)
+        assert(
+          first.verdict == Verdict.OtherWord("うつくしい"),
+          first.grade.isEmpty,
+          first.comesBack.isEmpty,
+          learner.metKeys(ItemKind.Word).isEmpty
+        )
+        val again = answered(Some("うつくしい"))
+        assert(again.grade.contains(Grade.Hard))
+      }
+    }
     test(
       "known words written in kanji: stable, their kanji all written, others in kana"
     ) {

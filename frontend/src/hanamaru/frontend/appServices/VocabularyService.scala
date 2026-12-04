@@ -9,6 +9,12 @@ import com.raquo.laminar.api.L.*
 class VocabularyService(bus: AppBus, apiClient: ApiClient) {
 
   bus.commands.events.foreach {
+    case command @ AppCommand.LoadKnownWords =>
+      AppStreams.runOnce(apiClient.knownWords()) {
+        case Right(known) => bus.publish(AppEvent.KnownWordsLoaded(known))
+        case Left(reason) =>
+          bus.publish(AppEvent.RequestFailed(command, reason))
+      }
     case command @ AppCommand.LoadSeries(of) =>
       AppStreams.runOnce(apiClient.series(of)) {
         case Right(tasks) => bus.publish(AppEvent.SeriesLoaded(of, tasks))
@@ -29,10 +35,10 @@ class VocabularyService(bus: AppBus, apiClient: ApiClient) {
         case Left(reason) =>
           bus.publish(AppEvent.RequestFailed(command, reason))
       }
-    case command @ AppCommand.LoadSentence(word) =>
-      AppStreams.runOnce(apiClient.sentence(word)) {
+    case command @ AppCommand.LoadSentence(word, apartFrom) =>
+      AppStreams.runOnce(apiClient.sentence(word, apartFrom)) {
         case Right(sentence) =>
-          bus.publish(AppEvent.SentenceLoaded(word, sentence))
+          bus.publish(AppEvent.SentenceLoaded(word, apartFrom, sentence))
         case Left(reason) =>
           bus.publish(AppEvent.RequestFailed(command, reason))
       }

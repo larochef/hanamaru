@@ -41,6 +41,10 @@ final class CharacterPractice(
   ): Either[String, List[CharacterExercise]] =
     kanji.ofUnit(point, at).map(_.map(CharacterExercise.Kanji(_)))
 
+  /** Kanji the learner chose, gone over ([[KanjiPractice.chosen]]). */
+  def chosen(literals: List[String]): Either[String, List[CharacterExercise]] =
+    kanji.chosen(literals).map(_.map(CharacterExercise.Kanji(_)))
+
   /** A session's kana and kanji exercises. */
   def exercises(at: Instant): List[CharacterExercise] =
     kana(learner.cards(ItemKind.Kana), at.toEpochMilli) ++

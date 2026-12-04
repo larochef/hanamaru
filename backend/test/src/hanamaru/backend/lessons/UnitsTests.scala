@@ -1,7 +1,7 @@
 package hanamaru.backend.lessons
 
 import hanamaru.backend.learner.{CardKind, ItemKind, LearnerStore}
-import hanamaru.backend.reference.{Dictionary, KanjiBook}
+import hanamaru.backend.reference.{Dictionary, KanjiBook, WordMeanings}
 import hanamaru.backend.storage.{Database, Places}
 import hanamaru.shared.dictionary.{DictionaryWord, Meaning}
 import hanamaru.shared.kana.{Kana, Script}
@@ -9,6 +9,7 @@ import hanamaru.shared.learner.Grade
 import hanamaru.shared.lessons.SymbolKind
 
 import java.nio.file.{Files, Path}
+import java.text.Normalizer
 import java.time.Instant
 import scala.jdk.CollectionConverters.*
 
@@ -17,8 +18,19 @@ import utest.*
 object UnitsTests extends TestSuite {
 
   // no kanji taught: the units' kanji left out
-  private val noKanji: () => Option[String => Option[Int]] =
+  private val noKanji: () => Option[String => Option[KanjiFacts]] =
     () => Some(_ => None)
+
+  // the kanji as KANJIDIC gives them, their parts left out
+  private def factsIn(book: KanjiBook): String => Option[KanjiFacts] =
+    literal =>
+      book
+        .kanji(literal)
+        .flatMap(each => each.grade.map(KanjiFacts(_, each.strokes, Nil)))
+
+  // a kanji of grade 1, of so many strokes and parts
+  private def facts(strokes: Int, parts: String*): KanjiFacts =
+    KanjiFacts(1, strokes, parts.toList)
 
   // the dictionary where the application keeps it, once it has been started
   private lazy val dictionary: Option[Dictionary] = {
@@ -179,7 +191,8 @@ object UnitsTests extends TestSuite {
           Curriculum.points,
           () => Some(words),
           learner,
-          () => Some(literal => Option.when(literal == "学")(1))
+          () =>
+            Some(literal => Option.when(literal == "学")(KanjiFacts(1, 8, Nil)))
         )
         val withKanji = Curriculum.points(Units.firstUnitWithKanji)
         assert(units.kanjiOf(Curriculum.points.head).contains(Nil))
@@ -268,7 +281,8 @@ object UnitsTests extends TestSuite {
           Curriculum.points,
           () => Some(words),
           learner,
-          () => Some(literal => Option.when(literal == "学")(1))
+          () =>
+            Some(literal => Option.when(literal == "学")(KanjiFacts(1, 8, Nil)))
         )
         val withKanji = Curriculum.points(Units.firstUnitWithKanji)
         // 学 never met: its unit's words and lesson still come
@@ -338,21 +352,147 @@ object UnitsTests extends TestSuite {
       // every character of the units' words taken for a kanji of grade 1
       val byUnit = Units.kanjiByUnit(
         Curriculum.points.map(point => point.id -> point.wordForms),
-        literal => Option.when(literal.head >= '\u4e00')(1)
+        literal => Option.when(literal.head >= '\u4e00')(KanjiFacts(1, 5, Nil))
       )
       val all = byUnit.flatMap(_._2)
       assert(byUnit.map(_._1) == Curriculum.points.map(_.id))
       assert(all.distinct == all)
-      assert(byUnit.init.forall(_._2.size <= Units.kanjiPerUnit))
-      // none in the first units; then the first unit's, as its words have them
+      assert(
+        byUnit.init.forall(_._2.count(!Units.numerals(_)) <= Units.kanjiPerUnit)
+      )
+      // none in the first units
       assert(byUnit.take(Units.firstUnitWithKanji).forall(_._2.isEmpty))
-      assert(byUnit(Units.firstUnitWithKanji)._2.take(2) == List("学", "生"))
       val inWords = Curriculum.points
         .flatMap(_.wordForms)
         .flatMap(_.map(_.toString))
         .filter(_.head >= '\u4e00')
         .toSet
       assert(all.toSet == inWords)
+    }
+    test("the kanji most worth it first: in more words, simpler, parts known") {
+      // 日 in four words, 月 in two; 木 in one, but a part of 森; 川 and 山
+      // in one, simple; 曜 in one, hard; 森, its part not known yet, last
+      val units = List(
+        "a" -> Nil,
+        "b" -> Nil,
+        "c" -> List("日月", "日曜", "月日", "森", "木日", "川", "山"),
+        "d" -> Nil
+      )
+      val known = Map(
+        "日" -> facts(4),
+        "月" -> facts(4),
+        "曜" -> facts(18),
+        "木" -> facts(4),
+        "川" -> facts(3),
+        "山" -> facts(3),
+        "森" -> facts(12, "木")
+      )
+      val List(_, _, (_, kanji), (_, last)) =
+        Units.kanjiByUnit(units, known.get): @unchecked
+      assert(
+        kanji == List("日", "月", "木", "川", "山", "曜"),
+        last == List("森")
+      )
+      assert(
+        Units.worth(2, 0, 4, partsKnown = true) >
+          Units.worth(2, 0, 16, partsKnown = true),
+        Units.worth(2, 0, 4, partsKnown = false) <
+          Units.worth(2, 0, 4, partsKnown = true),
+        Units.worth(2, 3, 4, partsKnown = true) >
+          Units.worth(2, 0, 4, partsKnown = true)
+      )
+    }
+    test("a unit teaches a few hard kanji at most") {
+      val units = List(
+        "a" -> Nil,
+        "b" -> Nil,
+        "c" -> List("語語", "語読", "読話", "話聞", "聞人"),
+        "d" -> Nil
+      )
+      val known = Map(
+        "語" -> facts(14),
+        "読" -> facts(14),
+        "話" -> facts(13),
+        "聞" -> facts(14),
+        "人" -> facts(2)
+      )
+      val byUnit = Units.kanjiByUnit(units, known.get).toMap
+      assert(
+        byUnit("c").count(known(_).strokes >= Units.hardStrokes) ==
+          Units.hardPerUnit,
+        byUnit("c").contains("人"),
+        byUnit("d").size == 4 - Units.hardPerUnit
+      )
+    }
+    test("the numerals together, beyond the most a unit teaches") {
+      val units = List(
+        "a" -> Nil,
+        "b" -> Nil,
+        "c" -> (Units.numerals.toList ++ "日月火水木金土".map(_.toString)),
+        "d" -> Nil
+      )
+      val known = (Units.numerals ++ "日月火水木金土".map(_.toString))
+        .map(_ -> facts(4))
+        .toMap
+      val byUnit = Units.kanjiByUnit(units, known.get).toMap
+      assert(
+        byUnit("c").toSet == Units.numerals,
+        byUnit("d").size == 7
+      )
+    }
+    test("the units left keep the kanji met; the unit under way, its own") {
+      val units = List(
+        "a" -> Nil,
+        "b" -> Nil,
+        "c" -> List("日本", "月曜", "木水"),
+        "d" -> List("火金土"),
+        "e" -> Nil
+      )
+      val known = "日本月曜木水火金土".map(_.toString).map(_ -> facts(4)).toMap
+      // met in "c", left: more than a unit teaches now; one in "d", under way
+      val metInC = "水曜木日本月火".map(_.toString).toList
+      val met = Map("c" -> metInC, "d" -> List("土"))
+      val byUnit = Units.kanjiByUnit(units, known.get, met, underWay = 3).toMap
+      assert(byUnit("c") == metInC)
+      assert(byUnit("d") == List("土", "金"))
+      // a kanji of the unit under way met: the unit's kanji stay the same
+      val next = byUnit("d").drop(1).head
+      val later = Units
+        .kanjiByUnit(
+          units,
+          known.get,
+          met.updated("d", List("土", next)),
+          underWay = 3
+        )
+        .toMap
+      assert(later("d").toSet == byUnit("d").toSet, later("e") == byUnit("e"))
+    }
+    test("the units left filled up with kanji never met, then kept so") {
+      val units = List(
+        "a" -> Nil,
+        "b" -> Nil,
+        "c" -> List("日本", "月曜", "木水"),
+        "d" -> List("火金"),
+        "e" -> Nil
+      )
+      val known = "日本月曜木水火金".map(_.toString).map(_ -> facts(4)).toMap
+      // 水 met in "c", 日 in "d", both left: 日 stays in "d"
+      val met = Map("c" -> List("水"), "d" -> List("日"))
+      val byUnit = Units.kanjiByUnit(units, known.get, met, underWay = 4).toMap
+      assert(byUnit("c") == List("水", "本", "月", "曜", "木"))
+      assert(byUnit("d") == List("日", "火", "金"))
+      // once kept, a unit left keeps its kanji, whenever they are met
+      val kept = Map("c" -> List("水", "本"), "d" -> List("日"))
+      val later = Units
+        .kanjiByUnit(
+          units,
+          known.get,
+          met.updated("e", List("本")),
+          underWay = 4,
+          kept
+        )
+        .toMap
+      assert(later("c") == List("水", "本"), later("d") == List("日"))
     }
     test("each unit's kanji can be met in a word of the units so far") {
       (dictionary, kanjiBook) match {
@@ -366,7 +506,7 @@ object UnitsTests extends TestSuite {
             Curriculum.points,
             () => Some(words),
             learner,
-            () => Some(literal => book.kanji(literal).flatMap(_.grade))
+            () => Some(factsIn(book))
           )
           // as the kanji practice takes them: written with it as usually
           // written, not a word usually in kana
@@ -388,6 +528,44 @@ object UnitsTests extends TestSuite {
           println("Units' kanji words not checked: the cache is incomplete")
       }
     }
+    test("the units' words lumped in French have their meaning written") {
+      dictionary.foreach { words =>
+        val learner = LearnerStore(
+          Database.open(
+            Files.createTempDirectory("hanamaru-units").resolve("learner.db")
+          )
+        )
+        val units =
+          Units(Curriculum.points, () => Some(words), learner, noKanji)
+        val all = Curriculum.points.flatMap(units.wordsOf).distinctBy(_.id)
+        def comparable(gloss: String) = Normalizer
+          .normalize(gloss.toLowerCase, Normalizer.Form.NFD)
+          .replaceAll("\\p{M}", "")
+        // JMdict's French glosses lumped in its first French sense: many,
+        // sorted, the usual one not first, cut off where it is shown
+        val lumped = all.filter(word =>
+          WordMeanings.of(word.id).isEmpty &&
+            word.meanings
+              .find(_.language == "fre")
+              .exists(meaning =>
+                meaning.glosses.size > 3 &&
+                  meaning.glosses.map(comparable) ==
+                  meaning.glosses.map(comparable).sorted
+              )
+        )
+        assert(lumped.map(_.writings.headOption).isEmpty)
+        // each meaning written for a word of the units, by one of its forms
+        val misnamed = WordMeanings.all.filterNot(each =>
+          words
+            .words(List(each.word))
+            .exists(word =>
+              word.writings.contains(each.form) ||
+                word.readings.contains(each.form)
+            )
+        )
+        assert(misnamed.isEmpty)
+      }
+    }
     test("the units teach every kanji of the first two grades") {
       (dictionary, kanjiBook) match {
         case (Some(words), Some(book)) =>
@@ -400,13 +578,14 @@ object UnitsTests extends TestSuite {
             Curriculum.points,
             () => Some(words),
             learner,
-            () => Some(literal => book.kanji(literal).flatMap(_.grade))
+            () => Some(factsIn(book))
           )
           val taught =
             Curriculum.points.flatMap(units.kanjiOf(_).getOrElse(Nil))
           val grades = (1 to Units.kanjiGrades).flatMap(book.ofGrade)
           val missing = grades.map(_.literal).filterNot(taught.contains)
-          assert(missing.isEmpty, taught.size == grades.size)
+          // 汽 is written in no word worth learning (汽車, a steam train)
+          assert(missing == List("汽"), taught.size == grades.size - 1)
         case _ =>
           println("Units' kanji not checked: the cache is incomplete")
       }

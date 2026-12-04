@@ -1,5 +1,7 @@
 package hanamaru.shared.writing
 
+import hanamaru.shared.kana.Kana
+
 /** Something wrong in a character written from memory; strokes counted from 1,
   * in the order they were drawn.
   */
@@ -34,27 +36,37 @@ enum WritingOutcome {
   */
 object WritingCorrection {
 
-  /** Every stroke drawn judged, in the order drawn; a stroke beyond the
-    * character's last is one too many.
+  /** Every stroke drawn judged, in the order drawn, each where it is once the
+    * whole drawing is moved by `shift`; a stroke beyond the character's last is
+    * one too many.
     */
   def judged(
       drawn: List[List[DrawnPoint]],
-      model: List[List[Point]]
-  ): List[JudgedStroke] =
+      model: List[List[Point]],
+      shift: Point = Point(0, 0)
+  ): List[JudgedStroke] = {
+    val placed =
+      drawn.map(_.map(point => Point(point.x + shift.x, point.y + shift.y)))
     drawn.zipWithIndex.map { (points, index) =>
       val judgement =
         if (index < model.size)
           StrokeMatcher.judge(
-            points.map(_.point),
+            placed(index),
             model,
             index,
-            drawn.lift(index + 1).map(_.map(_.point))
+            placed.lift(index + 1)
           )
         else StrokeJudgement(StrokeVerdict.Misdrawn, 0)
       JudgedStroke(points, index, judgement)
     }
+  }
 
-  /** The attempt of a character of `model`, written to its end. */
+  /** The attempt of a character of `model`, written to its end: its strokes
+    * judged where they are in the character, not in the box. A hand puts the
+    * whole character a little high or to the side (み written high, its second
+    * stroke then out of place); a small kana's place in the box is part of what
+    * it is, and stays.
+    */
   def attempt(
       character: String,
       drawn: List[List[DrawnPoint]],
@@ -63,10 +75,38 @@ object WritingCorrection {
     WritingAttempt(
       character,
       WritingStep.FromMemory,
-      judged(drawn, model),
+      judged(
+        drawn,
+        model,
+        if (Kana.isSmall(character)) Point(0, 0)
+        else sharedShift(drawn.map(_.map(_.point)), model)
+      ),
       completed = drawn.size == model.size,
       expectedStrokes = model.size
     )
+
+  // how far the drawn strokes are, together, from the model's at their places:
+  // the mean of the moves from each one's centre to its model's (the median
+  // made か's tick, drawn further out by hands than KanjiVG's, out of place)
+  private def sharedShift(
+      drawn: List[List[Point]],
+      model: List[List[Point]]
+  ): Point = {
+    def centre(points: List[Point]) = {
+      val line = StrokeMatcher.resampled(points)
+      Point(line.map(_.x).sum / line.size, line.map(_.y).sum / line.size)
+    }
+    val moves = drawn
+      .filter(_.nonEmpty)
+      .zip(model)
+      .map { (stroke, target) =>
+        val (from, to) = (centre(stroke), centre(target))
+        Point(to.x - from.x, to.y - from.y)
+      }
+    if (moves.isEmpty) Point(0, 0)
+    else
+      Point(moves.map(_.x).sum / moves.size, moves.map(_.y).sum / moves.size)
+  }
 
   def issues(attempt: WritingAttempt): List[WritingIssue] = {
     val expected = expectedOf(attempt)

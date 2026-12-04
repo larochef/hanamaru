@@ -165,9 +165,13 @@ and a free afternoon are both useful.
      recognised more easily; two at most), over the model first, then
      from memory (kanji read before focuses were); then new ones (two at
      most), only once a word written with them is stable, or met two days
-     ago, each learned in a focus. Read, a kanji's word's reading is typed in
+     ago, each learned in a focus, in the units' order: those of the units
+     left to catch up ([`06`](06-curriculum-and-lessons.md)) first. Read, a kanji's word's reading is typed in
      kana, by keyboard or stylus, its meaning shown only once answered
-     (given, it gives the word away). A reading, kana or
+     (given, it gives the word away), the kanji asked in its colour and the
+     reading of each other kanji the learner does not read yet (no reading
+     card) given above it (元 of 元気 for 気), so that only that kanji is to
+     be read (`KanjiReadings.withReadings`). A reading, kana or
      kanji, or a word of a series, answered wrong is shown as the learner
      typed or wrote it, beside the answer expected. Reading comes
      before writing, and a word before its kanji. The word a kanji is asked
@@ -179,8 +183,9 @@ and a free afternoon are both useful.
   A **focus** (`CharacterFocus`) is how a new character, kana or kanji, is
   learned, before any review: about ten cards in one sitting, read and
   written in turn four times, the first of each new (shown: meanings,
-  readings, strokes with the Traits / Guidé / De mémoire tabs; written over
-  its model, then from memory); a kanji read in up to three words of the
+  readings, the words it will be read in with their readings and meanings,
+  strokes with the Traits / Guidé / De mémoire tabs; written over its model,
+  then from memory); a kanji read in up to three words of the
   units written with it, whose other kanji are taught so far, a katakana in
   a loanword every other time. A card missed comes back once the others are
   done, the one asked longest ago first, three times at most: a focus always

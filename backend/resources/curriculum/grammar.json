@@ -224,7 +224,7 @@
       { "japanese": "どこへ行きますか。", "french": "Où allez-vous ?" }
     ],
     "theme": "La ville",
-    "words": ["学校", "駅", "病院", "郵便局", "図書館", "店", "家|いえ", "公園", "デパート", "喫茶店", "映画館", "ホテル", "町", "道", "市|し", "工場"],
+    "words": ["学校", "駅", "病院", "郵便局", "図書館", "店", "家|いえ", "公園", "デパート", "喫茶店", "映画館", "ホテル", "町", "道", "市|し", "工場", "入口|いりぐち", "出口", "田舎"],
     "placement": [
       { "sentence": "学校＿行きます。", "french": "Je vais à l'école.", "choices": ["へ", "を", "の"], "answer": "へ" },
       { "sentence": "私は家＿帰ります。", "french": "Je rentre à la maison.", "choices": ["に", "の", "を"], "answer": "に" }
@@ -253,7 +253,7 @@
       { "japanese": "田中さんも来ましたか。", "french": "Monsieur Tanaka est venu, lui aussi ?" }
     ],
     "theme": "Les jours et les semaines",
-    "words": ["昨日", "今日", "明日", "今|いま", "先週", "今週", "来週", "去年", "今年", "来年", "週末", "毎週", "昼"],
+    "words": ["昨日", "今日", "明日", "今|いま", "先週", "今週", "来週", "去年", "今年", "来年", "週末", "毎週", "昼", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日", "今月", "来月", "先月"],
     "placement": [
       { "sentence": "昨日、学校へ行き＿。", "french": "Hier, je suis allé à l'école.", "choices": ["ました", "ます", "ません"], "answer": "ました" },
       { "sentence": "肉を食べ＿。", "french": "Je ne mange pas de viande.", "choices": ["ません", "ます", "ました"], "answer": "ません" }
@@ -367,7 +367,7 @@
       { "japanese": "箸で食べます。", "french": "Je mange avec des baguettes." }
     ],
     "theme": "Les transports",
-    "words": ["電車", "バス", "車", "自転車", "飛行機", "タクシー", "地下鉄", "船", "歩く", "乗る", "降りる", "箸", "手", "汽車"],
+    "words": ["電車", "バス", "車", "自転車", "飛行機", "タクシー", "地下鉄", "船", "歩く", "乗る", "降りる", "箸", "手", "切符"],
     "placement": [
       { "sentence": "図書館＿勉強します。", "french": "J'étudie à la bibliothèque.", "choices": ["で", "を", "の"], "answer": "で" },
       { "sentence": "電車＿来ました。", "french": "Je suis venu en train.", "choices": ["で", "の", "を"], "answer": "で" }
@@ -895,7 +895,7 @@
       { "japanese": "この部屋に入ってはいけません。", "french": "Il est interdit d'entrer dans cette pièce." }
     ],
     "theme": "Les règles",
-    "words": ["駐車場", "規則", "入口", "出口", "止める", "置く", "触る", "駄目", "すみません", "危険"],
+    "words": ["駐車場", "規則", "止める", "置く", "触る", "駄目", "すみません", "危険"],
     "placement": [
       { "sentence": "ここで写真を撮って＿いいですか。", "french": "Puis-je prendre une photo ici ?", "choices": ["も", "は", "を"], "answer": "も" },
       { "sentence": "ここで煙草を吸って＿いけません。", "french": "Il est interdit de fumer ici.", "choices": ["は", "を", "が"], "answer": "は" }
@@ -950,7 +950,7 @@
       { "japanese": "来月、引っ越すつもりです。", "french": "Je compte déménager le mois prochain." }
     ],
     "theme": "Les projets",
-    "words": ["将来", "夢", "予定", "計画", "卒業", "就職", "留学", "引っ越す", "試験", "来月"],
+    "words": ["将来", "夢", "予定", "計画", "卒業", "就職", "留学", "引っ越す", "試験"],
     "placement": [
       { "sentence": "来年、日本へ留学する＿です。", "french": "J'ai l'intention d'aller étudier au Japon l'an prochain.", "choices": ["つもり", "こと", "とき"], "answer": "つもり" },
       { "sentence": "今日は何も食べない＿です。", "french": "Aujourd'hui, je compte ne rien manger.", "choices": ["つもり", "とき", "ほう"], "answer": "つもり" }
@@ -1700,7 +1700,7 @@
       { "japanese": "日曜日は公園を散歩したりします。", "french": "Le dimanche, je me promène au parc, entre autres." }
     ],
     "theme": "Le week-end",
-    "words": ["釣り", "登山", "ドライブ", "ゲーム", "昼寝", "日曜日", "土曜日", "のんびり", "村|むら", "谷|たに", "野原", "田んぼ", "里|さと", "岩|いわ", "竹|たけ"],
+    "words": ["釣り", "登山", "ドライブ", "ゲーム", "昼寝", "のんびり", "村|むら", "谷|たに", "野原", "田んぼ", "里|さと", "岩|いわ", "竹|たけ"],
     "placement": [
       { "sentence": "映画を見＿、本を読んだりします。", "french": "Je regarde des films, je lis…", "choices": ["たり", "て", "ながら"], "answer": "たり" },
       { "sentence": "掃除をし＿、洗濯をしたりします。", "french": "Je fais le ménage, la lessive…", "choices": ["たり", "ても", "たら"], "answer": "たり" }

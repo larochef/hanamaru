@@ -13,7 +13,11 @@ object KanjiHandTests extends TestSuite {
     "学" -> List("がく", "がっ"),
     "校" -> List("こう"),
     "先" -> List("せん", "さき"),
-    "生" -> List("せい", "い")
+    "生" -> List("せい", "い"),
+    "日" -> List("にち", "じつ", "ひ", "び", "か"),
+    "本" -> List("ほん", "もと"),
+    "今" -> List("こん", "いま"),
+    "時" -> List("じ", "とき")
   ).withDefaultValue(Nil)
 
   private def word(writing: String, reading: String, usuallyKana: Boolean) =
@@ -37,7 +41,21 @@ object KanjiHandTests extends TestSuite {
         hand.ways("会社", "かいしゃ") == Set("会社", "会しゃ", "かい社", "かいしゃ"),
         hand.ways("会う", "あう") == Set("会う", "あう"),
         // not laid out: only as written
-        hand.ways("会社", "あいうえ") == Set("会社")
+        hand.ways("会社", "かきくけ") == Set("会社")
+      )
+    }
+    test(
+      "a kanji read otherwise than its readings, or a word read as a whole"
+    ) {
+      assert(
+        // 日 read に: what 本 leaves it
+        hand.asWritten("日本", "にほん", Set("日")).contains("日ほん"),
+        hand.ways("日本", "にほん").contains("にほん"),
+        // 々 written with the kanji it repeats
+        hand.asWritten("時々", "ときどき", Set("時")).contains("時々"),
+        // 今日 read as a whole: in kanji once both are written
+        hand.asWritten("今日", "きょう", Set("今", "日")).contains("今日"),
+        hand.asWritten("今日", "きょう", Set("今")).isEmpty
       )
     }
   }

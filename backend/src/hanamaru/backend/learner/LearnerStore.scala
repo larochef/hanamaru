@@ -265,6 +265,36 @@ final class LearnerStore(database: Database) {
     _.query("SELECT point_id FROM unit_left")(_.string("point_id")).toSet
   )
 
+  /** The units the learner moved on from, by their points, each with when (in
+    * epoch milliseconds).
+    */
+  def unitsLeftAt(): Map[String, Long] = database.read(
+    _.query("SELECT point_id, left_at FROM unit_left")(row =>
+      row.string("point_id") -> row.long("left_at")
+    ).toMap
+  )
+
+  /** The kanji kept for the units left, by their points ([[keepUnitKanji]]). */
+  def unitKanji(): Map[String, List[String]] = database.read(
+    _.query("SELECT point_id, kanji FROM unit_kanji")(row =>
+      row.string("point_id") -> row.string("kanji").map(_.toString).toList
+    ).toMap
+  )
+
+  /** Keeps the kanji of units left, by their points, those kept already left as
+    * they are.
+    */
+  def keepUnitKanji(kanji: Map[String, List[String]]): Unit =
+    database.transaction(session =>
+      kanji.foreach((point, literals) =>
+        session.update(
+          "INSERT OR IGNORE INTO unit_kanji (point_id, kanji) VALUES (?, ?)",
+          point,
+          literals.mkString
+        )
+      )
+    )
+
   /** Moves the learner on from units, by their points. */
   def leaveUnits(points: List[String], at: Instant): Unit =
     database.transaction(session =>
@@ -290,6 +320,20 @@ final class LearnerStore(database: Database) {
         itemKind.name,
         since
       )(_.string("key")).toSet
+    )
+
+  /** When each item of a kind was last reviewed, in milliseconds since the
+    * epoch: those never reviewed left out.
+    */
+  def lastReviewed(itemKind: ItemKind): Map[String, Long] =
+    database.read(
+      _.query(
+        """SELECT item.key, max(review.reviewed_at) AS last FROM review
+          |JOIN card ON card.id = review.card_id
+          |JOIN item ON item.id = card.item_id
+          |WHERE item.kind = ? GROUP BY item.key""".stripMargin,
+        itemKind.name
+      )(row => row.string("key") -> row.long("last")).toMap
     )
 
   /** The cards a study session has asked so far: each kana and what it tests.

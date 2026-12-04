@@ -71,6 +71,15 @@ object KanjiVg {
     }
   }
 
+  /** The parts one character's file names (`kvg:element`), each once, in the
+    * order they come.
+    */
+  def parts(svg: InputStream): List[String] =
+    elements(parser().parse(svg).getElementsByTagName("g"))
+      .map(_.getAttribute("kvg:element"))
+      .filter(_.nonEmpty)
+      .distinct
+
   // The files declare a DTD on w3.org: it is never fetched, and no external
   // entity is read.
   private def parser() = {
@@ -111,6 +120,19 @@ final class KanjiVgArchive(file: Path) extends AutoCloseable {
           character,
           Using.resource(zip.getInputStream(entry))(KanjiVg.strokes)
         )
+      )
+
+  /** The characters a kanji is drawn from, as KanjiVG names its parts (親: 立, 木,
+    * 見), each once, itself left out.
+    */
+  def parts(character: String): List[String] =
+    KanjiVg
+      .entryOf(character)
+      .flatMap(name => Option(zip.getEntry(name)))
+      .fold(Nil)(entry =>
+        Using
+          .resource(zip.getInputStream(entry))(KanjiVg.parts)
+          .filterNot(_ == character)
       )
 
   override def close(): Unit = zip.close()

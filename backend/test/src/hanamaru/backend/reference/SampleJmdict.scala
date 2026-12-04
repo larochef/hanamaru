@@ -43,6 +43,12 @@ object SampleJmdict {
       |<r_ele><reb>まれ</reb></r_ele>
       |<sense><pos>&n;</pos><gloss>rare word</gloss></sense>
       |</entry>
+      |<entry>
+      |<ent_seq>2000004</ent_seq>
+      |<k_ele><keb>美しい</keb></k_ele>
+      |<r_ele><reb>うつくしい</reb></r_ele>
+      |<sense><pos>&adj-i;</pos><gloss>beautiful</gloss><gloss>pretty</gloss></sense>
+      |</entry>
       |</JMdict>
       |""".stripMargin
 
@@ -63,10 +69,16 @@ object SampleJmdict {
     val database = directory.resolve("dictionary.db")
     Jmdict.imported(
       source,
-      List(5 -> List(2000002L), 4 -> List(2000003L, 2000001L)),
+      List(5 -> List(2000002L), 4 -> List(2000003L, 2000001L)).map(
+        (level, entries) => level -> entries.map(listed)
+      ),
       database,
       Map("created" -> "2026-01-02")
     )
     Dictionary(Database.connect(database))
   }
+
+  /** An entry of a JLPT list, as its number alone. */
+  def listed(entry: Long): JlptLists.Listed =
+    JlptLists.Listed(entry, "", "", "")
 }

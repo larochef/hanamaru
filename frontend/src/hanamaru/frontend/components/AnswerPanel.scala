@@ -12,12 +12,13 @@ import com.raquo.laminar.api.L.*
   * blanks), with the stylus or the keyboard as the learner chooses (`stylus`),
   * in two frames whose buttons act on what is in them, and on nothing else:
   *   - the answer, with what changes its text: the characters selected (else
-  *     the last one) made small, given a dakuten or a handakuten, or taken
-  *     away; and, under it, the kana the last one written may be instead;
+  *     the one before the caret, as Backspace does with the stylus) made small,
+  *     given a dakuten or a handakuten, or taken away; and, under it, the kana
+  *     the last one written may be instead;
   *   - with the stylus, the box written in ([[WritingBox]]): each character
   *     recognised there, in the script chosen (`mode`, among `available`), is
-  *     put at the end of the field written in now (`target`: the sentence's
-  *     one, or the blank chosen).
+  *     put where the caret is in the field written in now (`target`: the
+  *     sentence's one, or the blank chosen), then `afterWriting` told.
   *
   * With the stylus, the fields never open the screen's keyboard; with the
   * keyboard, the scripts are under the field, kanji left to the stylus. `keep`
@@ -29,15 +30,17 @@ class AnswerPanel(
     stylus: Var[Boolean],
     mode: Var[Mode],
     available: Set[Mode],
-    answer: HtmlElement
+    answer: HtmlElement,
+    afterWriting: () => Unit = () => ()
 ) extends ReactiveElement {
 
   private def field = target()
 
   // the kana written in the box, in the order they are in the field
   private val padded = Var(List.empty[KanaPad.Written])
-  // the kana the last one written may be instead
+  // the kana the one written last may be instead, and where it is
   private val others = Var(List.empty[String])
+  private var writtenAt = 0
 
   /** The drawings of `answer` kept, if it was all written in the box. */
   def keep(answer: String): Unit = {
@@ -102,14 +105,32 @@ class AnswerPanel(
         "Take away the characters selected, else the last one",
         "Effacer les caractères sélectionnés, sinon le dernier"
       ),
-      () => {
-        if (field.hasSelection) padded.set(Nil)
-        else padded.update(_.dropRight(1))
-        field.deleteSelected()
-        others.set(Nil)
-      }
+      () => deleted()
     ).node
   )
+
+  // the characters selected taken away, else the one before the caret, and
+  // its drawing with it
+  private def deleted(): Unit = {
+    val selection = field.hasSelection
+    val before = field.value.length
+    val at = field.deleteSelected()
+    if (selection) padded.set(Nil)
+    else if (field.value.length < before) padded.update(_.patch(at, Nil, 1))
+    others.set(Nil)
+  }
+
+  // a character written in the box, put where the caret is, its drawing in
+  // the same place
+  private def written(character: KanaPad.Written): Unit =
+    character.candidates.headOption.foreach { candidate =>
+      val selection = field.hasSelection
+      writtenAt = field.insert(candidate)
+      if (selection) padded.set(Nil)
+      else padded.update(_.patch(writtenAt, List(character), 0))
+      others.set(character.candidates.drop(1))
+      afterWriting()
+    }
 
   private def candidates: HtmlElement = div(
     cls := "pad-candidates",
@@ -117,8 +138,8 @@ class AnswerPanel(
       Option.when(candidates.nonEmpty)(
         span(
           Tr(
-            "The last character, or else: ",
-            "Le dernier caractère, ou bien : "
+            "The character written, or else: ",
+            "Le caractère écrit, ou bien : "
           )
         )
       )
@@ -131,9 +152,12 @@ class AnswerPanel(
           onMouseDown.preventDefault --> (_ => ()),
           candidate,
           onClick --> { _ =>
-            val written = field.value.takeRight(1)
-            field.replaceLast(candidate)
-            others.update(_.filterNot(_ == candidate) :+ written)
+            field
+              .characterAt(writtenAt)
+              .foreach { written =>
+                field.replaceAt(writtenAt, candidate)
+                others.update(_.filterNot(_ == candidate) :+ written)
+              }
           }
         )
       )
@@ -156,11 +180,7 @@ class AnswerPanel(
           }
       )
       div(
-        pad.written --> { character =>
-          padded.update(_ :+ character)
-          character.candidates.headOption.foreach(field.append)
-          others.set(character.candidates.drop(1))
-        },
+        pad.written --> (written(_)),
         WritingBox(pad, mode, mode.signal, available).node
       )
     }
@@ -168,6 +188,16 @@ class AnswerPanel(
 
   override lazy val node: HtmlElement = div(
     cls := "answer-panel",
+    // with the stylus, Backspace as its button, the field focused or nothing
+    // else that is written in
+    documentEvents(_.onKeyDown)
+      .filter(key =>
+        key.key == "Backspace" && !key.isComposing && stylus.now() &&
+          field.takesKeysFrom(key.target)
+      ) --> { key =>
+      key.preventDefault()
+      deleted()
+    },
     // kanji are written, never typed
     stylus.signal.changes.filter(!_) --> { _ =>
       if (mode.now() == Mode.Kanji) mode.set(Mode.Hiragana)

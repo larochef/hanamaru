@@ -1,5 +1,6 @@
 package hanamaru.shared.routes
 
+import hanamaru.shared.lessons.WordsKnown
 import hanamaru.shared.vocabulary.*
 
 import sttp.tapir.*
@@ -7,20 +8,32 @@ import sttp.tapir.json.jsoniter.*
 
 object VocabularyRoutes {
 
-  // which words, in the address: `?free=true`, `?unit=<point>`, or neither
+  // which words, in the address: `?free=true`, `?unit=<point>`,
+  // `?word=<id>&word=<id>…`, or none
   private val seriesOf: EndpointInput[SeriesOf] =
     query[Boolean]("free")
       .default(false)
       .and(query[Option[String]]("unit"))
-      .map((free, unit) =>
-        unit.fold(if (free) SeriesOf.Free else SeriesOf.MyLesson)(
-          SeriesOf.OfUnit(_)
-        )
+      .and(query[List[Long]]("word"))
+      .map((free, unit, words) =>
+        if (words.nonEmpty) SeriesOf.Chosen(words)
+        else
+          unit.fold(if (free) SeriesOf.Free else SeriesOf.MyLesson)(
+            SeriesOf.OfUnit(_)
+          )
       ) {
-        case SeriesOf.MyLesson      => (false, None)
-        case SeriesOf.Free          => (true, None)
-        case SeriesOf.OfUnit(point) => (false, Some(point))
+        case SeriesOf.MyLesson      => (false, None, Nil)
+        case SeriesOf.Free          => (true, None, Nil)
+        case SeriesOf.OfUnit(point) => (false, Some(point), Nil)
+        case SeriesOf.Chosen(words) => (false, None, words)
       }
+
+  /** The words the learner has met, by unit ([[WordsKnown]]). */
+  val known: PublicEndpoint[Unit, String, List[WordsKnown], Any] =
+    Routes.baseRoute.get
+      .in("vocabulary" / "known")
+      .errorOut(Routes.refused)
+      .out(jsonBody[List[WordsKnown]])
 
   /** A rapid series, planned: its words ([[SeriesOf]]) shown and asked in
     * order.
@@ -51,12 +64,17 @@ object VocabularyRoutes {
       .out(jsonBody[ComesBack])
 
   /** A sentence for a word, written by the tutor with the words the learner
-    * knows and checked; none when none could be written.
+    * knows and checked; none when none could be written. With `apartFrom`,
+    * another word the learner gave for it (よる for ばん), one where only the word
+    * fits.
     */
-  val sentence: PublicEndpoint[Long, String, Option[WordSentence], Any] =
+  val sentence: PublicEndpoint[(Long, Option[String]), String, Option[
+    WordSentence
+  ], Any] =
     Routes.baseRoute.get
       .in("vocabulary" / "sentence")
       .in(query[Long]("word"))
+      .in(query[Option[String]]("apartFrom"))
       .errorOut(Routes.refused)
       .out(jsonBody[Option[WordSentence]])
 }

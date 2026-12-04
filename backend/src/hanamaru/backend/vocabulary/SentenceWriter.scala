@@ -11,6 +11,8 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 /** The tutor asked for a short sentence using a word and only the words the
   * learner knows; the code checks it (`SentenceCheck`), and asks again, naming
   * the words it did not accept, a few times at most; what is refused is kept.
+  * Given another word the learner took it for (`apartFrom`, with its meaning),
+  * a sentence where only the word fits, its French telling them apart.
   */
 final class SentenceWriter(
     client: LlamaClient,
@@ -24,7 +26,8 @@ final class SentenceWriter(
 
   def written(
       asked: DictionaryWord,
-      known: List[DictionaryWord]
+      known: List[DictionaryWord],
+      apartFrom: Option[(String, String)] = None
   ): Option[WordSentence] =
     analyser().flatMap { analysis =>
       val vocabulary = (asked :: known.take(wordsGiven))
@@ -41,6 +44,9 @@ final class SentenceWriter(
         asked.readings.headOption.getOrElse("")
       )
       val reading = asked.readings.headOption.getOrElse("")
+      val apart = apartFrom.fold("") { (other, itsMeaning) =>
+        s"\nThe learner took it for $other (\"$itsMeaning\"), which means nearly the same: write a sentence where only $form fits and $other would sound wrong, and a French translation that makes the difference plain."
+      }
       def attempt(left: Int, refused: List[String]): Option[WordSentence] =
         if (left == 0) {
           None
@@ -55,7 +61,7 @@ final class SentenceWriter(
               system =
                 "You write example sentences for a beginner learning Japanese. The learner knows only the words they are given, and basic grammar: particles, です, ます and their forms, the て form. Write one short sentence in polite Japanese that a Japanese person would really say, and its French translation. A very short sentence, even X です or X があります, is better than a long or odd one: never combine words in a way that makes little sense.",
               user =
-                s"Use the word $form ($reading, \"$meaning\") in its dictionary form, exactly once.\nUse no other word than these: $vocabulary; and する, いる, ある, なる, これ, それ, この, その, ここ, そこ, numbers.$again",
+                s"Use the word $form ($reading, \"$meaning\") in its dictionary form, exactly once.\nUse no other word than these: $vocabulary; and する, いる, ある, なる, これ, それ, この, その, ここ, そこ, numbers.$apart$again",
               schema = schema,
               temperature = 0.7
             )

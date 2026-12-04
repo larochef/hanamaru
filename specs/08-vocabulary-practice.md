@@ -40,21 +40,39 @@ varied practice, and whole sessions can be devoted to it ([`09`](09-sessions.md)
   variants, a doubled consonant (or `tch`) for っ, `nn` or `n'` for ん, `x` or
   `l` before a small kana, `-` for ー. Only the romaji at the field's end is
   converted, so a kana is made once its letters are all there (`konnichiha`
-  gives こんにちは).
+  gives こんにちは). The field wraps and grows with its text (a sentence
+  translated takes more than a line); Enter answers.
 - **A word has two cards**: *production* (its meaning given, the word typed)
   and *meaning* (the word given, its meaning typed), each reviewed by FSRS.
 - **Production is graded by code**: right when the answer is any reading or
   written form of the word, hiragana and katakana alike; *nearly* (graded
   *hard*) when only a long vowel, a small っ, ー, ず/づ or じ/ぢ tell it apart;
-  *another word* (graded *hard*) when it is a word sharing a meaning with the
-  one asked; otherwise missed. The prompt shows the first French sense (up to
-  three glosses) and, small, the first English one, which makes up for
-  JMdict's French senses in a doubtful order.
+  *another word* when it is a word sharing a meaning with the one asked
+  (よる for ばん, both « nuit, soir »), otherwise missed. Another word is not
+  graded the first time: it is said to mean it too, and the tutor writes a
+  sentence where only the word asked fits, with words the learner knows and
+  a French translation telling them apart (`SentenceWriter`, given the other
+  word); the word is asked again in it, the stylus as the keyboard. Given
+  again (`VocabularyAnswer.apartFrom`), it is graded *hard*. The prompt shows
+  the first French sense (up to three glosses) and, small, the first English
+  one, which makes up for JMdict's French senses in a doubtful order; and,
+  for words JMdict gives nearly the same meanings, a clue written by hand
+  (`vocabulary/clues.json`, `SeriesWord.clue`): the こ/そ/あ/ど series by
+  where things are (これ « la chose près de moi », それ « près de toi », あれ
+  « loin de nous deux »), 夕方, 晩 and 夜, そして and それから.
 - **Production with the stylus** (stylus or keyboard chosen beside the
   answer, the stylus first): the word written from memory with the kanji the learner writes
   (`KanjiHand`: those whose writing card they have, met in a focus or since),
   the others in kana (会しゃいん while 社 is not learned yet), as the server
-  sends it (`SeriesWord.inKanji`); or, as the learner chooses あ or ア, in
+  sends it (`SeriesWord.inKanji`): all its kanji written, the word as it is
+  written, however it reads. Otherwise each kanji's kana are found by laying its
+  readings along the word's (`KanjiReadings.laidOut`), voiced or half voiced
+  at their start (散歩, さんぽ); a kanji read otherwise (日 of 日本, 父 of
+  お父さん) takes what the others leave it, when only one way is left; a word
+  read as a whole (今日, 大人) is asked in kanji once all its kanji are
+  written, in kana till then (of the units' 741 words written with kanji, 34
+  could not be laid out and were asked in kana only, 日本語 among them; 11 are
+  now read as a whole); or, as the learner chooses あ or ア, in
   kana, as its first reading: the script is theirs to know, the word written
   in the other wrong. One character after the other in one box, a kana taken once
   the pen rests, a kanji once the pen rests with all its strokes drawn; the learner says
@@ -100,8 +118,11 @@ varied practice, and whole sessions can be devoted to it ([`09`](09-sessions.md)
   form, its meanings, and what the tutor recognised.
 - **Rapid series** (the vocabulary page's button): up to 10 words, those due
   first (the most overdue first), then new ones, at most 5 and fewer when many
-  are due: the words of the **unit under way** ([`06`](06-curriculum-and-lessons.md)),
-  then, once they are all met, those of them not stable yet. Once most of a
+  are due: the words of the units left never met (added to them after the
+  learner moved on), then those of the **unit under way**
+  ([`06`](06-curriculum-and-lessons.md)), then, once they are all met, those
+  of them not stable yet; an acquired unit gone on with, its words not met
+  first, then the others in turn. Once most of a
   unit's words are stable, no new word comes until its lesson is practised;
   the vocabulary and series pages say where the unit stands and what opens
   the next one. Past the last unit, the core list in the order it is learned;
@@ -112,6 +133,24 @@ varied practice, and whole sessions can be devoted to it ([`09`](09-sessions.md)
   comes back 4 questions later, twice at most, as each verdict says. A new word the learner says they already
   know is not shown, nor asked a second time; answered right, it is graded
   *easy* and *to confirm*, as in the placement test.
+- **Those I know** (built, `KnownSection`, at the head of the vocabulary
+  page, and of the kanji page for kanji): every word met, by unit, in the
+  unit's order (a word in several, in the first; those met in no unit last,
+  the first met first), each acquired (its production past its first steps)
+  or still learning, shown dotted; the acquired alone on demand. The unit
+  under way is open, the others folded; a unit to come whose words were met
+  ahead (a free series, the placement) is said to come. A unit's are gone
+  over in one touch; any of them, chosen with a touch each across units,
+  together, the choice kept in sight. A series on words chosen
+  (`SeriesOf.Chosen`) takes the 10 reviewed longest ago, none new, as a
+  series of the unit's page does otherwise; each answer is a review, as
+  anywhere; "Another series" takes the next ones, those just reviewed going
+  last. Kanji alike (`CharactersOf.Chosen`): five at a time, each read and,
+  once read enough, written. A kanji met is marked as far as its cards are
+  (`KanjiStage`, `KanjiMark`), there and in the school years' grid: a dashed
+  ring while both are in their first steps, half filled once its reading
+  (left, blue) or its writing (right, brown) is past them, filled green once
+  both are; the marks explained above the grid.
 
 ## Research (done)
 

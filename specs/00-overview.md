@@ -122,7 +122,9 @@ hiragana and katakana.
    back): KANJIDIC2 imported, the kanji pages built (each school year's kanji,
    the most frequent first; a kanji's meanings, readings, strokes shown and
    written, words written with it); the first two grades' kanji in the
-   learner model, spread across the units and practised in My lesson. Still
+   learner model, spread across the units and practised in My lesson; those
+   met listed by unit, to go over by unit or as chosen
+   ([`08`](08-vocabulary-practice.md)). Still
    to come: the next grades, and kanji in texts as they are learned.
 6. **Speech**: synthesis for texts and words, then recognition for reading
    aloud.

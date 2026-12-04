@@ -4,10 +4,13 @@ import hanamaru.frontend.i18n.{Language, Tr}
 import hanamaru.frontend.model.*
 import hanamaru.shared.ReferenceDataState
 import hanamaru.shared.dictionary.{DictionaryWord, Meaning}
+import hanamaru.shared.lessons.KnownWord
+import hanamaru.shared.vocabulary.SeriesOf
 
 import com.raquo.laminar.api.L.*
 
-/** The core vocabulary, in the order it is learned (by JLPT level, N5 first):
+/** The words the learner knows, by unit, to go over ([[KnownSection]]); then
+  * the core vocabulary, in the order it is learned (by JLPT level, N5 first):
   * each with its forms, its reading and its meanings, in French when JMdict has
   * them, else in English, said so.
   */
@@ -21,6 +24,9 @@ class VocabularyPage(bus: AppBus) extends ReactiveElement {
     .startWith(false)
 
   private val more = EventBus[Int]()
+
+  private val shownNow: EventStream[Unit] =
+    bus.events.events.collect { case AppEvent.PageShown(Page.Vocabulary) => () }
 
   // the first page once the dictionary is ready, then each page asked for
   private val pages: EventStream[AppResult[(Int, List[DictionaryWord])]] =
@@ -72,12 +78,7 @@ class VocabularyPage(bus: AppBus) extends ReactiveElement {
 
   override lazy val node: HtmlElement = div(
     cls := "vocabulary-page",
-    UnitBanner(
-      bus,
-      bus.events.events.collect { case AppEvent.PageShown(Page.Vocabulary) =>
-        ()
-      }
-    ),
+    UnitBanner(bus, shownNow),
     div(
       cls := "review-bar",
       h1(Tr("Vocabulary", "Vocabulaire")),
@@ -88,6 +89,45 @@ class VocabularyPage(bus: AppBus) extends ReactiveElement {
         Tr("Rapid series", "Série rapide")
       )
     ),
+    KnownSection[KnownWord](
+      bus,
+      shownNow,
+      () =>
+        bus
+          .request(AppCommand.LoadKnownWords) {
+            case AppEvent.KnownWordsLoaded(known) =>
+              known.map(group => group.unit -> group.words)
+          },
+      _.word.id.toString,
+      _.knowing,
+      known => {
+        val word = known.word
+        Seq(
+          title := word.firstMeaning,
+          Option
+            .unless(word.usuallyKana)(
+              word.writings.headOption.map(span(lang := "ja", _))
+            )
+            .flatten,
+          span(
+            cls := "known-reading",
+            lang := "ja",
+            word.readings.headOption.getOrElse("")
+          )
+        )
+      },
+      count =>
+        if (count == 1) Tr("1 word", "1 mot")
+        else Tr(s"$count words", s"$count mots"),
+      (known, close) =>
+        VocabularySeries(
+          bus,
+          EventStream.fromValue(()),
+          SeriesOf.Chosen(known.map(_.word.id)),
+          Some(close)
+        ).node
+    ).node,
+    h2(Tr("All the words", "Tous les mots")),
     p(
       cls := "placement-prompt",
       Tr(

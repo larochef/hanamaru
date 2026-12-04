@@ -45,13 +45,14 @@ can be repeated with fresh content until it is acquired.
   is practised (its card past its first steps), 80% of its words are
   stable and its symbols learned (below). **Moving on is the learner's**:
   an acquired unit stays the unit under way, with a word of congratulation
-  and the choice to move on to the next or to go on with it (its words then
-  come in turn in the series), until the learner moves on; the units right
+  and the choice to move on to the next or to go on with it (its words not
+  met yet then come first, as new, since a unit is acquired before all its
+  words are met; the others in turn), until the learner moves on; the units right
   after it acquired too (a placement, practice ahead) are left with it. The
   units left are kept (`unit_left`); the unit under way is the first not
   left. The next unit's words open only then. The units' words, as
-  written, hold every kanji of the first two school grades (240), so that
-  each can be learned through a word already known (a test checks it).
+  written, hold every kanji of the first two school grades (240) but 汽, so
+  that each can be learned through a word already known (a test checks it).
 - **A unit's symbols** (built): what it teaches to read and write. The first
   unit's are the hiragana, the second's the katakana: a beginner learns them
   there, a few each session, and the first unit's words wait until its
@@ -60,13 +61,34 @@ can be repeated with fresh content until it is acquired.
   assigned only through a word usually written with it (分かる, usually in
   kana, carries no 分): the same words it is then practised in, so that every
   unit's kanji can be met (a test checks it). From the third unit on,
-  its kanji: those of the first two grades, in the order the
-  units' words bring them, each in the first unit whose words have it, four
-  per unit at most, the rest carried on to the next units: the first units'
-  words bring far more (13 in the first) than later ones (none in some). The
-  first two units bring none, while the kana are still being settled; theirs
-  start with the third. So a kanji comes some units after its words, which
-  are first learned in kana; all 240 are placed by the last unit.
+  its kanji: those of the first two grades, among the kanji of the units'
+  words so far, the most worth learning first: written in more of the units'
+  words, a part of more kanji (女 before 姉 and 妹, 口 early), with fewer
+  strokes, and only half as worth it while one of its parts (KanjiVG's) is
+  not known yet. Six per unit at most, three of ten strokes or more at most
+  (four at first: the kanji fell up to 30 units behind their words, 食 and 読
+  met in words at the 8th unit and taught at the 32nd and 62nd; with six, half
+  come within a unit of their words, and those of the second grade are all
+  placed by about the 37th unit, the later units left free for the third
+  grade's); any left go with the last unit. The numerals (一 to 十, 百, 千, 万)
+  come together, beyond that, in the first unit whose words have them (that of
+  the numbers): simple, learned as a set. The first two units bring none,
+  while the kana are still being settled. So a kanji comes some units after
+  its words, which are first learned in kana; all are placed by the last unit,
+  but 汽 (written in no word worth learning: 汽車, a steam train). A unit
+  left has its kanji kept (`unit_kanji`), from the first time they are asked
+  for once it is left, and they no longer change. They are the kanji the
+  learner met in it, however many (a kanji met belongs to the first unit left
+  after it was met, by `unit_left`'s time, so that a change of how many a unit
+  teaches leaves them as they were), filled up as above with kanji never met:
+  those to **catch up**, learned in My lesson before the unit under way's, as
+  they come first in the units' order ([`09`](09-sessions.md)), or in a focus
+  from the unit's page. The units left when a unit taught four had 21 to catch
+  up (one or two each); a learner placed far ahead has every unit skipped to
+  catch up, a large catch-up taken at the same pace. A unit left with kanji to
+  catch up is not shown acquired, and holds nothing back. The unit under way
+  keeps those met since, filled up as above, so that its kanji do not change
+  as they are met.
   A unit is acquired once its symbols are learned too, each read and written
   past its first steps; they are practised in My lesson
   ([`09`](09-sessions.md)).
@@ -116,7 +138,8 @@ can be repeated with fresh content until it is acquired.
     the earlier ones' (in the lesson of の: わたし＿ ちち＿ いしゃです), each
     blank a kana field (romaji turned into hiragana as it is typed), or
     written with the stylus in the blank chosen (the one last gone to,
-    marked), its French under it; and, besides
+    marked; written as long as its particle, the next one is chosen), its
+    French under it; and, besides
     the lesson's sentences, two from the examples of the particles learned
     before (は, か in the lesson of の). A choice among four would give the
     answer away, always the point's: typed, every particle is thought of;
@@ -170,7 +193,7 @@ can be repeated with fresh content until it is acquired.
 - **A lesson** is:
   - **Grammar**: the point explained in French, with examples.
   - **Vocabulary**: 5 to 15 new words, added to the learner model.
-  - **Kanji** (once that phase starts): 2 to 5 new ones, with writing practice.
+  - **Kanji** (from the third unit): up to 6 new ones (the numerals, 13, together), with writing practice.
   - **Text**: a reading text built on the point and the vocabulary
     ([`07`](07-text-generation.md)). Each word can be tapped for its reading and
     meaning.

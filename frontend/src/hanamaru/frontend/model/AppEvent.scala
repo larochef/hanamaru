@@ -66,9 +66,13 @@ object AppEvent {
   final case class SelfGradeKept(grade: SelfGrade, comesBack: ComesBack)
       extends AppEvent
 
-  /** A sentence for a word, none when none could be written. */
-  final case class SentenceLoaded(word: Long, sentence: Option[WordSentence])
-      extends AppEvent
+  /** A sentence for a word (not `apartFrom`), none when none could be written.
+    */
+  final case class SentenceLoaded(
+      word: Long,
+      apartFrom: Option[String],
+      sentence: Option[WordSentence]
+  ) extends AppEvent
 
   final case class CurriculumLoaded(points: List[GrammarPoint]) extends AppEvent
 
@@ -107,6 +111,10 @@ object AppEvent {
 
   /** Moved on from an acquired unit: the unit under way now. */
   final case class UnitMovedOn(unit: Option[UnitProgress]) extends AppEvent
+
+  final case class KnownWordsLoaded(known: List[WordsKnown]) extends AppEvent
+
+  final case class KnownKanjiLoaded(known: List[KanjiKnown]) extends AppEvent
 
   final case class KanjiGradeLoaded(grade: Int, kanji: List[Kanji])
       extends AppEvent

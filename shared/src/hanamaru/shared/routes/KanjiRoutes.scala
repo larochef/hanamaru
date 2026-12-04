@@ -2,6 +2,7 @@ package hanamaru.shared.routes
 
 import hanamaru.shared.kanji.*
 import hanamaru.shared.learner.ReviewOutcome
+import hanamaru.shared.lessons.KanjiKnown
 import hanamaru.shared.writing.WritingAttempt
 
 import sttp.tapir.*
@@ -23,6 +24,13 @@ object KanjiRoutes {
       .in("kanji" / path[String]("literal"))
       .errorOut(Routes.refused)
       .out(jsonBody[KanjiDetail])
+
+  /** The kanji the learner has met, by unit ([[KanjiKnown]]). */
+  val known: PublicEndpoint[Unit, String, List[KanjiKnown], Any] =
+    Routes.baseRoute.get
+      .in("kanji-practice" / "known")
+      .errorOut(Routes.refused)
+      .out(jsonBody[List[KanjiKnown]])
 
   /** A kanji's reading in a word judged, and kept as a review. */
   val reading

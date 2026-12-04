@@ -9,11 +9,17 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 import sttp.tapir.Schema
 
 /** The kana and kanji practised: My lesson's (those due, then the unit's new
-  * ones), or one unit's kanji gone over out of turn, from its page.
+  * ones), one unit's kanji gone over out of turn, from its page, or kanji the
+  * learner chose among those they know.
   */
 enum CharactersOf {
   case MyLesson
   case OfUnit(point: String)
+
+  /** Kanji the learner chose among those they know: those reviewed longest ago
+    * first, so that series after series go through them all.
+    */
+  case Chosen(kanji: List[String])
 }
 
 object CharactersOf {

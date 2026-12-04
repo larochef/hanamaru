@@ -45,7 +45,7 @@ class QuestionsPage(bus: AppBus) extends ReactiveElement {
     p(cls := "tutor-question", question.question),
     question.answer.fold(
       p(cls := "in-english", Tr("No answer.", "Pas de réponse."))
-    )(answer => p(cls := "tutor-answer", answer))
+    )(_ => AskTutor.answerOf(question))
   )
 
   override lazy val node: HtmlElement = div(

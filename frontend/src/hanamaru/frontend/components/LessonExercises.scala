@@ -106,7 +106,8 @@ class LessonExercises(
   )
 
   // the sentence, each blank a kana field for its particle, typed or written
-  // with the stylus in the blank chosen; sent one per blank, spaced
+  // with the stylus in the blank chosen, the next one chosen once it is as
+  // long as its particle; sent one per blank, spaced
   private def particlesAsked(
       index: Int,
       exercise: LessonExercise
@@ -123,6 +124,7 @@ class LessonExercises(
         )
       )
     val current = Var(0)
+    val lengths = exercise.parts.filter(_.marked).map(_.text.length)
     def typed = fields.map(_.value.filterNot(_.isWhitespace)).mkString(" ")
     val (shown, _) = exercise.parts.foldLeft(
       (List.empty[HtmlElement], fields.zipWithIndex)
@@ -153,7 +155,15 @@ class LessonExercises(
       stylus,
       mode,
       Set(KanaInput.Mode.Hiragana),
-      p(cls := "word-sentence", lang := "ja", shown)
+      p(cls := "word-sentence", lang := "ja", shown),
+      // a blank written as long as its particle: on to the next one
+      afterWriting = () => {
+        val at = current.now()
+        if (at + 1 < fields.size && fields(at).value.length >= lengths(at)) {
+          current.set(at + 1)
+          fields(at + 1).focus()
+        }
+      }
     )
     div(
       p(

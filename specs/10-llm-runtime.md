@@ -86,7 +86,19 @@ later conversation. The backend runs it and keeps it within the rules of
   meanings and readings from KANJIDIC (those the unit teaches marked), not as
   the tutor remembers them: without the kanji, asked how to say the sun, it
   answered たいよう and never linked it to the 日 of にほん before it. Told to be honest rather than agreeable: a
-  learner doubting a right sentence is told it is right. Every question is
+  learner doubting a right sentence is told it is right. Told to write
+  Japanese in kana or in kanji, never in romaji: the server gives the kanji
+  of its answer their reading, shown small above them (`Readings`, the
+  analyser reading each run of Japanese as a sentence is laid out), rather
+  than trusting the tutor's. A question is asked with Ctrl+Enter, Enter alone
+  going to the next line. The words of the question, typed in romaji (made
+  kana) or in Japanese, are given with what the dictionary says of them, and
+  the words of the learner's programme one kana off them: asked the
+  difference between yuugaku (a slip for yuugata) and ban, the tutor had
+  made ゆうがく a rare, literary word for the evening; given 遊学 and 夕方, it
+  asks « Voulais-tu dire ゆうがた ? » and answers about it. Told to answer in
+  French always: given words in Japanese, it answered a whole question in
+  Japanese. Every question is
   kept (`tutor_question`) before it is answered, with its context, its answer
   and the model that gave it, so that
   none is lost when the tutor is away; the questions page shows them all. On

@@ -182,7 +182,10 @@ final class Dictionary(database: Database) {
           writings = wordForms.collect { case (_, false, text, _) => text },
           readings = wordForms.collect { case (_, true, text, _) => text },
           usuallyKana = wordSenses.headOption.exists(_._2.contains("uk")),
-          meanings = wordSenses.map(_._1)
+          meanings = WordMeanings
+            .of(id)
+            .map(glosses => Meaning("fre", Nil, glosses))
+            .toList ++ wordSenses.map(_._1)
         )
       }
     }

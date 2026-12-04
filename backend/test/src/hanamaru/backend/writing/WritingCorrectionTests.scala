@@ -60,6 +60,21 @@ object WritingCorrectionTests extends TestSuite {
       assert(WritingCorrection.issues(long) == List(WritingIssue.Extra(4)))
       assert(WritingCorrection.outcome(long) == WritingOutcome.Wrong)
     }
+    test("the whole character drawn off its place: right") {
+      val moved = model.map(_.map(point => Point(point.x + 20, point.y - 25)))
+      assert(WritingCorrection.outcome(written(moved*)) == WritingOutcome.Right)
+    }
+    test("one stroke off its place in the character: misdrawn") {
+      val attempt =
+        written(
+          model(0),
+          model(1),
+          model(2).map(p => Point(p.x - 40, p.y + 40))
+        )
+      assert(
+        WritingCorrection.issues(attempt) == List(WritingIssue.Misdrawn(3))
+      )
+    }
     test("a stroke not the one expected") {
       val attempt =
         written(model(0), List(Point(10, 90), Point(30, 70)), model(2))

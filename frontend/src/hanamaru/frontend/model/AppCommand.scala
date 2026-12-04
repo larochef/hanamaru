@@ -64,8 +64,11 @@ object AppCommand {
   /** Keeps the learner's own word on an answer the code could not judge. */
   final case class SelfGradeVocabulary(grade: SelfGrade) extends AppCommand
 
-  /** Asks the tutor for a sentence with a word. */
-  final case class LoadSentence(word: Long) extends AppCommand
+  /** Asks the tutor for a sentence with a word; one only it fits, not
+    * `apartFrom`, the word with its meaning the learner gave for it.
+    */
+  final case class LoadSentence(word: Long, apartFrom: Option[String] = None)
+      extends AppCommand
 
   /** Asks for the grammar curriculum. */
   case object LoadCurriculum extends AppCommand
@@ -110,6 +113,12 @@ object AppCommand {
 
   /** Moves on from the unit under way, acquired. */
   case object MoveOnUnit extends AppCommand
+
+  /** Asks for the words the learner has met, by unit. */
+  case object LoadKnownWords extends AppCommand
+
+  /** Asks for the kanji the learner has met, by unit. */
+  case object LoadKnownKanji extends AppCommand
 
   /** Asks for a school grade's kanji. */
   final case class LoadKanjiGrade(grade: Int) extends AppCommand

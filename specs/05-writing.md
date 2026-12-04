@@ -91,11 +91,16 @@ is every kyōiku kanji.
   in the frame of what it changes:
   - **the answer**, under the choice of stylus or keyboard (`InputChoice`), in
     a frame with what changes its text: 小, ゛ and ゜ on the characters
-    selected, else the last one, and ⌫ taking them away; under it, the kana
-    the last one may be instead;
+    selected, else the one before the caret, and ⌫ taking them away (with
+    the stylus, the keyboard's Backspace too); under it, the kana the one
+    written last may be instead. The field wraps and grows with its text;
+    with the stylus it keeps the focus and its caret, as a field does;
   - **the box written in**, in a frame with what changes its drawing: the last
-    stroke taken away, the whole drawing rubbed out (the answer untouched),
-    the drawing taken as it is; beside it, what it recognises, あ hiragana,
+    stroke taken away and the whole drawing rubbed out, each in its colour
+    (amber, red) to tell them apart (the answer untouched), whether a
+    character is taken by itself once the pen rests (Auto, on unless the
+    learner turns it off, kept in the browser: off, only Next takes it), the
+    drawing taken as it is (Next); beside it, what it recognises, あ hiragana,
     ア katakana, 漢 kanji, chosen in one touch, the frame in that script's
     colour (blue, brown, green); a script that does not serve stays in its
     place, faded;
@@ -109,7 +114,8 @@ is every kyōiku kanji.
 - **Writing a word** from memory (a vocabulary answer, [`08`](08-vocabulary-practice.md)):
   its characters one after the other in the box, each shown small, as drawn,
   in its place, one place for each character expected; the learner may take
-  the last one away, and says when the word is written; the script is
+  the last one away (its button, or Backspace), and says when the word is
+  written; the script is
   theirs to choose, in kana each character recognised in the one chosen, so
   that a word written in the other is wrong; in kanji, the box and the
   script filled beside it follow the character to write (友 in kanji, then だち
@@ -119,9 +125,10 @@ is every kyōiku kanji.
   is taken when the pen rests only once all its strokes are drawn: the pen
   pauses between its many strokes.
 - **Writing a sentence** (a lesson's translation exercise,
-  [`06`](06-curriculum-and-lessons.md)): each kana recognised goes at the end
-  of the answer field, which can still be typed in; the other kana it may be
-  are offered, to put in its place. The script chosen beside the box says
+  [`06`](06-curriculum-and-lessons.md)): each kana recognised goes where the
+  caret is in the answer field, at its end unless the learner put it
+  elsewhere, the field still typed in; the other kana it may be are offered,
+  to put in its place. The script chosen beside the box says
   what it recognises among: あ hiragana, ア katakana, 漢 the kanji the
   learner writes (only when there are some). Kana and kanji are never recognised together: a kanji begun looks
   like a kana (本 begun is ナ). A kanji is taken when the pen rests once it
@@ -147,7 +154,16 @@ is every kyōiku kanji.
   - **Shape**: the mean distance between their points once their centres are
     put together, at most 8 units (of the 109-unit box) plus 12% of the
     expected stroke's length.
-  - **Place**: the distance between their centres, at most 22 units.
+  - **Place**: the distance between their centres, at most 22 units. From
+    memory, once the character is written, its strokes are judged where they
+    are in it, not in the box: the whole drawing is first moved by the mean of
+    the moves from each stroke's centre to its model's. Hands put a character
+    a little high or to the side (み written 5 to 13 units high, its second
+    stroke then up to 29 units off the box's place); on 1,840 kana written from
+    memory, this made 25 wrong ones right (み, お, む, か) and none right
+    wrong, where the median of the moves made 8 か wrong, their tick drawn
+    further out than KanjiVG's. A small kana keeps its place in the box: it
+    is part of what tells it from its large one.
   - **Direction**: backward only when its shape matches clearly best, closer
     than 0.8 times the forward one: a stroke near the same both ways (り's
     first, its hook drawn as long as its descent) is drawn right. On 3,689
@@ -191,10 +207,8 @@ is every kyōiku kanji.
 - The tolerances, tuned on the attempts kept; and whether the stroke matcher
   too does better with dynamic time warping (the recogniser does) or the
   Fréchet distance on real strokes.
-- Whether, from memory, a stroke's place should be judged against the strokes
-  already drawn rather than against the box, for a character written much
-  smaller or larger than the model. Judging against the box with a lenient
-  place tolerance was enough on the first attempts.
+- Whether, from memory, a character written much smaller or larger than the
+  model should be brought to its size too, as it is moved to its place.
 - Whether the learner can choose strict or lenient matching, and whether
   strictness grows with the item's stability.
 - Judging *tome / hane / harai* from the end of the stroke's trajectory and

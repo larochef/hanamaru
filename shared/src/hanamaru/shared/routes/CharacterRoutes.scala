@@ -22,6 +22,17 @@ object CharacterRoutes {
       .errorOut(Routes.refused)
       .out(jsonBody[List[CharacterExercise]])
 
+  /** Kanji the learner chose among those they know, gone over: those reviewed
+    * longest ago first.
+    */
+  val chosen
+      : PublicEndpoint[List[String], String, List[CharacterExercise], Any] =
+    Routes.baseRoute.get
+      .in("characters" / "chosen")
+      .in(query[List[String]]("kanji"))
+      .errorOut(Routes.refused)
+      .out(jsonBody[List[CharacterExercise]])
+
   /** The next card of a focus on a new character, none once it is over. */
   val focusNext
       : PublicEndpoint[FocusState, String, Option[CharacterExercise], Any] =

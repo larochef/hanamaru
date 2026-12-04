@@ -32,20 +32,34 @@ final class KanjiHand(
     character.length == 1 && SentenceLayout.isKanji(character.head)
 
   /** `writing`, read `reading`, as the learner writes it: the kanji they write
-    * kept, the others in kana; none when they write none of its kanji.
+    * kept (々 with the kanji it repeats), the others in kana; none when they
+    * write none of its kanji. Once they write all its kanji, the word as it is,
+    * however it reads (今日, read as a whole); a word whose kana cannot be laid
+    * along its kanji is in kana till then.
     */
   def asWritten(
       writing: String,
       reading: String,
       written: Set[String]
-  ): Option[String] =
-    laidOut(writing, reading)
-      .filter(_.exists((character, _) => written(character)))
-      .map(
-        _.map((character, kana) =>
-          if (!isKanji(character) || written(character)) character else kana
-        ).mkString
+  ): Option[String] = {
+    val characters = writing.map(_.toString).toList
+    // each kanji, 々 as the one before it
+    def writes(index: Int): Boolean = characters(index) match {
+      case "々"  => index > 0 && writes(index - 1)
+      case each => written(each)
+    }
+    val kanji = characters.indices.filter(index => isKanji(characters(index)))
+    // all written: the word as it is, with no kana to lay along it
+    if (kanji.nonEmpty && kanji.forall(writes)) Some(writing)
+    else
+      laidOut(writing, reading).flatMap(laid =>
+        Option.when(kanji.exists(writes))(
+          laid.zipWithIndex.map { case ((character, kana), index) =>
+            if (!isKanji(character) || writes(index)) character else kana
+          }.mkString
+        )
       )
+  }
 
   /** A word as an exercise shows it: the kanji the units teach (`taught`) as
     * themselves, the others in kana (友だち: 達 is not taught); as written when its

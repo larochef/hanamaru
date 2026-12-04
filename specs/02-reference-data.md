@@ -49,7 +49,16 @@ the application's storage and queried by the backend.
   Jonathan Waller's lists (tanos.co.uk, CC BY), each word tied to its JMdict
   entry by yomitan-jlpt-vocab (CC BY-SA 4.0), pinned to one commit and each
   file checked by its SHA-256; 8,283 words, a word in the easiest list it is
-  in. Within a level, the words JMdict ranks most frequent come first.
+  in. Within a level, the words JMdict ranks most frequent come first. A word
+  is taken for another JMdict entry written the same when none of its
+  entry's English glosses is the list's definition, one other common entry's
+  is, and either the entry tied is an interjection or a particle, or the word
+  is listed in kana and the other is usually written so (`JlptLists.chosen`):
+  これ, それ and あれ were tied to « hey », « look! » and « huh? », もし to
+  « excuse me! », こと to a particle, ボタン to the tree peony, だんだん to
+  « thank you », おや, やや and しばしば too; 10 words in all. どうか, defined as
+  « copper coin », stays « please », and あの, defined as « um », stays the
+  filler: the demonstrative あの is only in N1.
   JMdict's own frequency ranks were the first choice and were dropped: they
   come from a newspaper corpus (食べる near the 12,000th word, 行く and 好き
   unranked, 安保 "security treaty" among the first 500).
@@ -71,7 +80,13 @@ the application's storage and queried by the backend.
   1,026, the current (2020) school list.
 - **French in JMdict**, measured: 57% of its common words have French glosses,
   79% of the 4,000 most frequent, and 98% of the JLPT N5 to N2 words (79% of
-  N1). The words without French get the English glosses, said so.
+  N1). The words without French get the English glosses, said so. JMdict's
+  French often lumps a word's senses into one, sorted alphabetically, and
+  only its first glosses are shown: 出口 « fuite, orifice, passerelle » cut
+  off before « sortie ». The units' words so lumped (62) have their French
+  meaning written by hand (`vocabulary/meanings.json`, after the English
+  senses' order): shown first, JMdict's kept after it, an answer still
+  judged against all; a test lists any word of the units lumped without one.
 
 ## To verify
 

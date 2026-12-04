@@ -4,7 +4,9 @@ import hanamaru.backend.lessons.{Curriculum, Units}
 import hanamaru.backend.models.LlamaClient
 import hanamaru.backend.reference.*
 import hanamaru.backend.storage.Database
+import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.questions.*
+import hanamaru.shared.text.TextPiece
 
 import java.time.Instant
 
@@ -68,16 +70,27 @@ final class TutorQuestions(
       question.context,
       question.question,
       question.follows,
-      answer
+      answer,
+      shownOf(answer)
     )
   }
 
-  /** Every question asked, the latest first. */
-  def all: List[AskedQuestion] = database.read(
-    _.query("SELECT * FROM tutor_question ORDER BY asked_at DESC, id DESC")(
-      readQuestion
+  // the answer as shown, its kanji with their reading above
+  private def shownOf(answer: Option[String]) =
+    answer.toList.flatMap(text =>
+      analyser().fold(List(TextPiece(text)))(each =>
+        Readings.of(text, each.tokens)
+      )
     )
-  )
+
+  /** Every question asked, the latest first. */
+  def all: List[AskedQuestion] = database
+    .read(
+      _.query("SELECT * FROM tutor_question ORDER BY asked_at DESC, id DESC")(
+        readQuestion
+      )
+    )
+    .map(asked => asked.copy(shown = shownOf(asked.answer)))
 
   // the conversation up to a question, the first first
   private def thread(id: Long): List[AskedQuestion] =
@@ -176,6 +189,20 @@ final class TutorQuestions(
         )
         .mkString
     }
+    val programme = Curriculum.points.flatMap(units.wordsOf).distinctBy(_.id)
+    def described(word: DictionaryWord) =
+      s"${word.writings.headOption.fold("")(_ + ", ")}read ${word.readings.mkString("/")}: ${word.firstMeaning}"
+    val asked = QuestionWords.of(question.question).map { said =>
+      val found = dictionary().toList.flatMap(_.withForm(said.kana)).take(3)
+      val meant = QuestionWords.close(said.kana, programme)
+      s"- ${said.written}" +
+        (if (said.written != said.kana) s" (${said.kana})" else "") + ": " +
+        (if (found.isEmpty) "no such word in the dictionary"
+         else found.map(described).mkString("; ")) +
+        (if (meant.isEmpty) ""
+         else
+           s"\n  close to it in the learner's programme: ${meant.map(described).mkString("; ")}")
+    }
     val exercise = List(
       context.task.map(task => s"What the exercise asks: $task"),
       context.answer.map(answer => s"The learner answered: $answer"),
@@ -205,6 +232,9 @@ final class TutorQuestions(
         s"The kanji in all this, as KANJIDIC gives them:\n${kanjiSaid.mkString("\n")}"
       ),
       Option.when(exercise.nonEmpty)(exercise.mkString("\n")),
+      Option.when(asked.nonEmpty)(
+        s"The words of the learner's question, as the dictionary gives them:\n${asked.mkString("\n")}"
+      ),
       Option.when(conversation.nonEmpty)(
         s"The conversation so far:\n$conversation"
       ),
@@ -226,6 +256,7 @@ object TutorQuestions {
     """{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}"""
 
   private val system =
-    """You are a Japanese teacher answering a French-speaking beginner's question about Japanese. Answer in French, plainly and briefly (a few sentences; an example when it helps). Write Japanese in kana, with its kanji only when quoting a sentence shown.
-      |Be honest rather than agreeable: when the learner doubts something correct, say it is correct and why; when a sentence shown is wrong or unnatural, say so and give a natural one. When you are not sure, say so.""".stripMargin
+    """You are a Japanese teacher answering a French-speaking beginner's question about Japanese. Always answer in French, even about Japanese words given in Japanese, plainly and briefly (a few sentences; an example when it helps). The answer is in French; the Japanese words and examples in it are in kana, or in kanji as they are usually written, never in romaji (the learner sees each kanji's reading in small kana above it: never add it in brackets after a word). Plain text, no Markdown.
+      |Be honest rather than agreeable: when the learner doubts something correct, say it is correct and why; when a sentence shown is wrong or unnatural, say so and give a natural one. When you are not sure, say so.
+      |Never give a word a meaning the dictionary does not: a word of the question may be mistyped. When it is no word, or not the word the learner seems to mean, and a word of their programme is close to it, ask first whether they meant that one ("Voulais-tu dire ゆうがた ?"), then answer as if they did.""".stripMargin
 }

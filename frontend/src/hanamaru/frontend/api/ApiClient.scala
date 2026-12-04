@@ -99,8 +99,11 @@ class ApiClient(baseUri: Uri) {
   def selfGradeVocabulary(grade: SelfGrade): EventStream[AppResult[ComesBack]] =
     call(VocabularyRoutes.selfGrade, grade)
 
-  def sentence(word: Long): EventStream[AppResult[Option[WordSentence]]] =
-    call(VocabularyRoutes.sentence, word)
+  def sentence(
+      word: Long,
+      apartFrom: Option[String]
+  ): EventStream[AppResult[Option[WordSentence]]] =
+    call(VocabularyRoutes.sentence, (word, apartFrom))
 
   def curriculum(): EventStream[AppResult[List[GrammarPoint]]] =
     call(LessonRoutes.curriculum, ())
@@ -156,6 +159,12 @@ class ApiClient(baseUri: Uri) {
   def moveOn(): EventStream[AppResult[Option[UnitProgress]]] =
     call(LessonRoutes.moveOn, ())
 
+  def knownWords(): EventStream[AppResult[List[WordsKnown]]] =
+    call(VocabularyRoutes.known, ())
+
+  def knownKanji(): EventStream[AppResult[List[KanjiKnown]]] =
+    call(KanjiRoutes.known, ())
+
   def kanjiOfGrade(grade: Int): EventStream[AppResult[List[Kanji]]] =
     call(KanjiRoutes.grade, grade)
 
@@ -167,6 +176,7 @@ class ApiClient(baseUri: Uri) {
   ): EventStream[AppResult[List[CharacterExercise]]] = of match {
     case CharactersOf.MyLesson      => call(CharacterRoutes.practice, ())
     case CharactersOf.OfUnit(point) => call(CharacterRoutes.ofUnit, point)
+    case CharactersOf.Chosen(kanji) => call(CharacterRoutes.chosen, kanji)
   }
 
   def focusNext(

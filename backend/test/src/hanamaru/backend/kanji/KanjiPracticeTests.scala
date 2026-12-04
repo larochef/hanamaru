@@ -2,7 +2,7 @@ package hanamaru.backend.kanji
 
 import hanamaru.backend.characters.CharacterFocus
 import hanamaru.backend.learner.{CardKind, ItemKind, LearnerStore}
-import hanamaru.backend.lessons.{Curriculum, Units}
+import hanamaru.backend.lessons.{Curriculum, KanjiFacts, Units}
 import hanamaru.backend.reference.{Dictionary, KanjiBook}
 import hanamaru.backend.storage.{Database, Places}
 import hanamaru.backend.writing.{WritingAttempts, WritingReview}
@@ -11,6 +11,7 @@ import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.Kana
 import hanamaru.shared.kanji.KanjiReadingAnswer
 import hanamaru.shared.learner.Grade
+import hanamaru.shared.lessons.KanjiStage
 
 import java.nio.file.{Files, Path}
 import java.time.Instant
@@ -46,7 +47,14 @@ object KanjiPracticeTests extends TestSuite {
           Curriculum.points,
           () => Some(dictionary),
           learner,
-          () => Some(literal => book.kanji(literal).flatMap(_.grade))
+          // 学 and 生 the only kanji taught, 学 the first
+          () =>
+            Some(
+              Map(
+                "学" -> KanjiFacts(1, 1, Nil),
+                "生" -> KanjiFacts(1, 5, Nil)
+              ).get
+            )
         )
         val practice = KanjiPractice(
           () => Some(book),
@@ -92,6 +100,28 @@ object KanjiPracticeTests extends TestSuite {
       )
 
   val tests: Tests = Tests {
+    test("the kanji met listed by unit, and gone over when chosen") {
+      underWay { (practice, learner, _) =>
+        learner.reviewed(
+          ItemKind.Kanji,
+          "学",
+          CardKind.Reading,
+          Grade.Good,
+          "",
+          at
+        )
+        val known = practice.known().toOption.get
+        val chosen = practice.chosen(List("学", "生")).toOption.get
+        assert(
+          known.flatMap(_.kanji.map(_.kanji.literal)) == List("学"),
+          known.forall(_.unit.nonEmpty),
+          known.flatMap(_.kanji.map(_.stage)) == List(KanjiStage.Learning),
+          // 生 never met: left out
+          chosen.map(_.kanji.literal).distinct == List("学"),
+          chosen.exists(_.asked == CharacterAsked.Reading)
+        )
+      }
+    }
     test("a kanji not read right is written all the same after four readings") {
       underWay { (practice, learner, _) =>
         def missed() = learner.reviewed(

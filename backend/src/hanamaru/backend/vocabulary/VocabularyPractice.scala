@@ -7,6 +7,7 @@ import hanamaru.backend.reference.{Dictionary, SentenceLayout}
 import hanamaru.backend.writing.{WritingAttempts, WritingReview}
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.learner.Grade
+import hanamaru.shared.lessons.*
 import hanamaru.shared.vocabulary.*
 
 import java.time.{Duration, Instant}
@@ -36,30 +37,36 @@ final class VocabularyPractice(
     dictionaryReady().toRight("The dictionary is not ready")
 
   /** The words of a series: those due first, the most overdue first, then new
-    * ones, fewer when many are due: the words of the unit under way, then, once
-    * they are all met, those of them not stable yet; past the last unit, the
-    * core vocabulary in the order it is learned. A unit's words all met, no new
-    * word comes until the unit is acquired, its lesson included; a first unit's
+    * ones, fewer when many are due: the words of the units left never met
+    * (added to them since), then those of the unit under way, then, once they
+    * are all met, those of them not stable yet; past the last unit, the core
+    * vocabulary in the order it is learned. A unit's words all met, no new word
+    * comes until the unit is acquired, its lesson included; a first unit's
     * words wait until its kana are met. A series the learner asked for
     * ([[SeriesOf.Free]]) is filled up with words met ([[Rotation]]), those not
     * reviewed for a day first: it never comes empty, and every word comes back.
-    * One unit's ([[SeriesOf.OfUnit]]): [[ofUnit]]. My lesson's and a free one
-    * then ask the known words to be written in kanji ([[inKanji]]).
+    * One unit's ([[SeriesOf.OfUnit]]): [[ofUnit]]; words chosen
+    * ([[SeriesOf.Chosen]]): [[chosen]]. My lesson's and a free one then ask the
+    * known words to be written in kanji ([[inKanji]]).
     */
   def series(at: Instant, of: SeriesOf): Either[String, List[SeriesWord]] =
     (of match {
       case SeriesOf.MyLesson      => byUnits(at, fill = false)
       case SeriesOf.Free          => byUnits(at, fill = true)
       case SeriesOf.OfUnit(point) => ofUnit(point, at)
+      case SeriesOf.Chosen(words) => chosen(words)
     }).map { words =>
       // each written by hand with the kanji the learner writes
       val written = kanji.writes()
       val asked = words.map(each =>
-        each.copy(inKanji = kanji.asWritten(each.word, written))
+        each.copy(
+          inKanji = kanji.asWritten(each.word, written),
+          clue = WordClues.of(each.word.id)
+        )
       )
       of match {
-        case SeriesOf.OfUnit(_)                => asked
-        case SeriesOf.MyLesson | SeriesOf.Free =>
+        case SeriesOf.OfUnit(_) | SeriesOf.Chosen(_) => asked
+        case SeriesOf.MyLesson | SeriesOf.Free       =>
           asked ++ inKanji(at, asked.map(_.word.id).toSet)
       }
     }
@@ -108,26 +115,25 @@ final class VocabularyPractice(
     lazy val lately = learner
       .reviewedSince(ItemKind.Word, at.minus(Duration.ofDays(1)).toEpochMilli)
       .flatMap(_.toLongOption)
+    lazy val left = units.soFar.dropRight(1).flatMap(units.wordsOf)
     val fresh = units.current match {
       // an acquired unit practised on, the learner not moved on yet: its
-      // words in turn
+      // words not met first, then the others in turn
       case Some(standing) if standing.acquired =>
-        Rotation
-          .drawn(
-            standing.words
-              .filter(word => met(word.id) && !due.contains(word.id)),
-            newCount,
-            word => lately(word.id),
-            Random
-          )
-          .map(word =>
-            SeriesWord(word, isNew = false, inSentence = stable(word.id))
-          )
+        VocabularyPractice.inAcquired(
+          VocabularyPractice.toMeet(left, standing.words, met) ++
+            standing.words.filter(word => met(word.id)),
+          met,
+          due.toSet,
+          newCount,
+          word => lately(word.id),
+          stable
+        )
       // the first unit's words wait for its hiragana: they are written with
       // them
       case Some(standing) if !standing.symbolsMet => Nil
       case Some(standing)                         =>
-        val unmet = standing.words.filterNot(word => met(word.id))
+        val unmet = VocabularyPractice.toMeet(left, standing.words, met)
         val unsettled = standing.words.filter(word =>
           met(word.id) && !due.contains(word.id) && !stable(word.id)
         )
@@ -203,17 +209,91 @@ final class VocabularyPractice(
     )
   }
 
-  /** A sentence for a word, made of the words the learner has met, its kanji
-    * shown as the learner reads them.
+  /** A series on words the learner chose among those they met: those reviewed
+    * longest ago first, a series' worth, so that each series asked takes the
+    * next ones. None is new.
     */
-  def sentence(word: Long): Either[String, Option[WordSentence]] =
+  private def chosen(ids: List[Long]): Either[String, List[SeriesWord]] =
+    dictionary.map { words =>
+      val met = learner.metKeys(ItemKind.Word).flatMap(_.toLongOption)
+      val last = learner.lastReviewed(ItemKind.Word)
+      val now = units.standing()
+      val picked = ids.distinct
+        .filter(met)
+        .sortBy(id => last.getOrElse(id.toString, 0L))
+        .take(largestSeries)
+      val found = words.words(picked).map(word => word.id -> word).toMap
+      picked
+        .flatMap(found.get)
+        .map(word =>
+          SeriesWord(word, isNew = false, inSentence = now.stable(word.id))
+        )
+    }
+
+  /** The words the learner has met, by unit, in each unit's order (a word in
+    * several, in the first); then those met outside the units, the first met
+    * first. Each acquired once its production has passed its first steps.
+    */
+  def known(): Either[String, List[WordsKnown]] = dictionary.map { words =>
+    val firstMet = learner
+      .cards(ItemKind.Word)
+      .groupMapReduce(_.key)(_.firstReviewed)(_ min _)
+    val now = units.standing()
+    def knownOf(word: DictionaryWord) = KnownWord(
+      word,
+      if (now.stable(word.id)) Knowing.Acquired else Knowing.Learning
+    )
+    val (byUnit, seen) = units.numbered.foldLeft(
+      (List.empty[WordsKnown], Set.empty[Long])
+    ) { case ((done, seen), (point, unit)) =>
+      val its = units
+        .wordsOf(point)
+        .filter(word => firstMet.contains(word.id.toString) && !seen(word.id))
+        .distinctBy(_.id)
+      (
+        if (its.isEmpty) done
+        else
+          done :+ WordsKnown(
+            Some(unit),
+            its.map(knownOf)
+          ),
+        seen ++ its.map(_.id)
+      )
+    }
+    val others = words
+      .words(firstMet.keys.flatMap(_.toLongOption).filterNot(seen).toList)
+      .sortBy(word => firstMet.getOrElse(word.id.toString, 0L))
+    byUnit ++ Option.when(others.nonEmpty)(
+      WordsKnown(None, others.map(knownOf))
+    )
+  }
+
+  /** A sentence for a word, made of the words the learner has met, its kanji
+    * shown as the learner reads them; one only it fits, not `apartFrom`, the
+    * word with its meaning the learner gave for it.
+    */
+  def sentence(
+      word: Long,
+      apartFrom: Option[String] = None
+  ): Either[String, Option[WordSentence]] =
     dictionary.map { words =>
       val met =
         learner.metKeys(ItemKind.Word).flatMap(_.toLongOption).filter(_ != word)
       words
         .words(List(word))
         .headOption
-        .flatMap(asked => sentences.written(asked, words.words(met.toList)))
+        .flatMap(asked =>
+          sentences.written(
+            asked,
+            words.words(met.toList),
+            apartFrom.map(other =>
+              other -> words
+                .withForm(other)
+                .find(_.id != word)
+                .fold("")(_.firstMeaning)
+            )
+          )
+        )
         .map(written =>
           written.copy(parts = KanjiSight.of(learner).shown(written.parts))
         )
@@ -237,7 +317,16 @@ final class VocabularyPractice(
             attempts.record(attempt)
             writing.writtenInWord(attempt, at)
           }
-          AnswerGrading.handwritten(answer.written, ways) -> None
+          val drawn = answer.written.map(_.character).mkString
+          // another word with its meaning, whatever its strokes
+          val other = Option
+            .unless(ways(drawn))(
+              AnswerGrading.otherWord(drawn, word, words.withForm)
+            )
+            .flatten
+          other.fold(AnswerGrading.handwritten(answer.written, ways))(
+            Verdict.OtherWord(_)
+          ) -> None
         case Direction.Production =>
           AnswerGrading.production(
             answer.typed,
@@ -268,8 +357,10 @@ final class VocabularyPractice(
           }
       }
       val grade = verdict match {
-        case Verdict.Right if answer.alreadyKnown    => Some(Grade.Easy)
-        case Verdict.Right                           => Some(Grade.Good)
+        case Verdict.Right if answer.alreadyKnown => Some(Grade.Easy)
+        case Verdict.Right                        => Some(Grade.Good)
+        // the first time, asked again in a sentence telling them apart
+        case Verdict.OtherWord(_) if answer.apartFrom.isEmpty => None
         case Verdict.NearMiss | Verdict.OtherWord(_) => Some(Grade.Hard)
         case Verdict.Wrong                           => Some(Grade.Again)
         case Verdict.Unsure                          => None
@@ -356,6 +447,42 @@ object VocabularyPractice {
   // ones a day at most: a kanji learned may open many words at once
   private val mostInKanji = 5
   val newInKanjiADay = 5
+
+  /** The words not met yet, in the order they come: those of the units left
+    * (added to them since the learner moved on), then the unit under way's.
+    */
+  def toMeet(
+      left: List[DictionaryWord],
+      underWay: List[DictionaryWord],
+      met: Long => Boolean
+  ): List[DictionaryWord] =
+    (left ++ underWay).distinctBy(_.id).filterNot(word => met(word.id))
+
+  /** The words of an acquired unit the learner goes on with, `count` at most:
+    * those not met yet first, as new (a unit is acquired before all its words
+    * are met), then those met and not due, in turn ([[Rotation]]), those asked
+    * `lately` last.
+    */
+  def inAcquired(
+      words: List[DictionaryWord],
+      met: Set[Long],
+      due: Set[Long],
+      count: Int,
+      lately: DictionaryWord => Boolean,
+      stable: Long => Boolean
+  ): List[SeriesWord] = {
+    val fresh = words.filterNot(word => met(word.id)).take(count)
+    val others = Rotation.drawn(
+      words.filter(word => met(word.id) && !due(word.id)),
+      count - fresh.size,
+      lately,
+      Random
+    )
+    fresh.map(SeriesWord(_, isNew = true)) ++
+      others.map(word =>
+        SeriesWord(word, isNew = false, inSentence = stable(word.id))
+      )
+  }
 
   /** The kanji of a word as written, each once (々 aside). */
   def kanjiIn(written: String): List[String] =

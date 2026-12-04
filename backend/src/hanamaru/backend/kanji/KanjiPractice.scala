@@ -10,6 +10,7 @@ import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.Romaji
 import hanamaru.shared.kanji.*
 import hanamaru.shared.learner.{Grade, ReviewOutcome}
+import hanamaru.shared.lessons.*
 import hanamaru.shared.writing.WritingAttempt
 
 import java.time.{Duration, Instant}
@@ -36,6 +37,8 @@ final class KanjiPractice(
   private val dueAtMost = 6
   private val newKanjiAtMost = 2
   private val newWritingsAtMost = 2
+  // the kanji chosen gone over in one series, each read and written
+  private val chosenAtMost = 5
 
   // the readings after which a kanji is written all the same, its reading not
   // past its first steps yet: recognising it comes easier once written
@@ -119,24 +122,20 @@ final class KanjiPractice(
       words <- Some(focusWords(literal))
         .filter(_.nonEmpty)
         .toRight(s"No word of the units is written with $literal")
-    } yield (0 until CharacterFocus.rounds).toList.flatMap { round =>
-      val word = words(round % words.size)
-      List(
-        KanjiExercise(
-          kanji,
-          word,
-          shown(word),
-          CharacterAsked.Reading,
-          round == 0
-        ),
-        KanjiExercise(
-          kanji,
-          word,
-          shown(word),
-          CharacterAsked.Writing,
-          round == 0
-        )
+    } yield {
+      val reads = KanjiSight.of(learner).met
+      val readIn = words.map(word =>
+        ShownWord(word, shown(word), characters(literal, word, reads))
       )
+      (0 until CharacterFocus.rounds).toList.flatMap { round =>
+        val word = words(round % words.size)
+        val first = round == 0
+        List(
+          exerciseIn(kanji, word, CharacterAsked.Reading, first, reads)
+            .copy(readIn = if (first) readIn else Nil),
+          exerciseIn(kanji, word, CharacterAsked.Writing, first, reads)
+        )
+      }
     }
 
   // the words a focus reads a kanji in, the same each time it is asked
@@ -166,6 +165,7 @@ final class KanjiPractice(
     book().toRight("The kanji are not ready").map { kanjiBook =>
       val now = units.standing()
       val words = wordsSoFar
+      val reads = KanjiSight.of(learner).met
       val taught = units.soFar.flatMap(units.kanjiOf(_).getOrElse(Nil)).distinct
       val cards = learner
         .cards(ItemKind.Kanji)
@@ -176,7 +176,7 @@ final class KanjiPractice(
         for {
           kanji <- kanjiBook.kanji(literal)
           word <- wordFor(literal, words, now, taught.toSet)
-        } yield KanjiExercise(kanji, word, shown(word), asked, isNew)
+        } yield exerciseIn(kanji, word, asked, isNew, reads)
       val due = taught
         .flatMap(literal =>
           List(
@@ -215,6 +215,7 @@ final class KanjiPractice(
     } yield {
       val now = units.standing()
       val words = wordsSoFar
+      val reads = KanjiSight.of(learner).met
       val taught =
         units.soFar.flatMap(units.kanjiOf(_).getOrElse(Nil)).toSet
       val cards = learner.cards(ItemKind.Kanji)
@@ -227,7 +228,7 @@ final class KanjiPractice(
         for {
           kanji <- kanjiBook.kanji(literal)
           word <- wordFor(literal, words, now, taught)
-        } yield KanjiExercise(kanji, word, shown(word), asked, isNew)
+        } yield exerciseIn(kanji, word, asked, isNew, reads)
       Random.shuffle(
         units
           .kanjiOf(unit)
@@ -248,11 +249,137 @@ final class KanjiPractice(
       )
     }
 
+  /** Kanji the learner chose among those they met, gone over as a unit's are
+    * ([[ofUnit]]): those reviewed longest ago first, a few at a time, so that
+    * each series asked takes the next ones. Kept as reviews.
+    */
+  def chosen(literals: List[String]): Either[String, List[KanjiExercise]] =
+    book().toRight("The kanji are not ready").map { kanjiBook =>
+      val now = units.standing()
+      val words = wordsSoFar
+      val reads = KanjiSight.of(learner).met
+      val taught = units.soFar.flatMap(units.kanjiOf(_).getOrElse(Nil)).toSet
+      val cards = learner.cards(ItemKind.Kanji)
+      val reading =
+        cards.filter(_.kind == CardKind.Reading).map(card => card.key -> card)
+      val written =
+        cards.filter(_.kind == CardKind.Writing).map(_.key).toSet
+      val last = learner.lastReviewed(ItemKind.Kanji)
+      def exercise(literal: String, asked: CharacterAsked, isNew: Boolean) =
+        for {
+          kanji <- kanjiBook.kanji(literal)
+          word <- wordFor(literal, words, now, taught)
+        } yield exerciseIn(kanji, word, asked, isNew, reads)
+      Random.shuffle(
+        literals.distinct
+          .filter(cards.map(_.key).toSet)
+          .filter(literal => words.exists(writtenWith(_, literal)))
+          .sortBy(last.getOrElse(_, 0L))
+          .take(chosenAtMost)
+          .flatMap(literal =>
+            exercise(literal, CharacterAsked.Reading, isNew = false) ++
+              Option
+                .when(readEnough(reading.toMap.get(literal)))(
+                  exercise(
+                    literal,
+                    CharacterAsked.Writing,
+                    isNew = !written(literal)
+                  )
+                )
+                .flatten
+          )
+      )
+    }
+
+  /** The kanji the learner has met, by unit, in each unit's order; then those
+    * met outside the units' lists, the first met first. Each as far as its
+    * cards are ([[KanjiStage]]).
+    */
+  def known(): Either[String, List[KanjiKnown]] =
+    book().toRight("The kanji are not ready").map { kanjiBook =>
+      val firstMet = learner
+        .cards(ItemKind.Kanji)
+        .groupMapReduce(_.key)(_.firstReviewed)(_ min _)
+      val now = units.standing()
+      def knownOf(literal: String) = kanjiBook
+        .kanji(literal)
+        .map(
+          KnownKanji(
+            _,
+            (
+              now.symbolCardPassed(literal, CardKind.Reading),
+              now.symbolCardPassed(literal, CardKind.Writing)
+            ) match {
+              case (true, true)   => KanjiStage.Acquired
+              case (true, false)  => KanjiStage.Read
+              case (false, true)  => KanjiStage.Written
+              case (false, false) => KanjiStage.Learning
+            }
+          )
+        )
+      val (byUnit, seen) = units.numbered.foldLeft(
+        (List.empty[KanjiKnown], Set.empty[String])
+      ) { case ((done, seen), (point, unit)) =>
+        val its = units
+          .kanjiOf(point)
+          .getOrElse(Nil)
+          .filter(literal => firstMet.contains(literal) && !seen(literal))
+        (
+          if (its.isEmpty) done
+          else
+            done :+ KanjiKnown(
+              Some(unit),
+              its.flatMap(knownOf)
+            ),
+          seen ++ its
+        )
+      }
+      val others = firstMet.keys.toList
+        .filterNot(seen)
+        .sortBy(firstMet)
+        .flatMap(knownOf)
+      byUnit ++ Option.when(others.nonEmpty)(KanjiKnown(None, others))
+    }
+
   private def formsOf(literal: String): List[String] =
     book().flatMap(_.kanji(literal)).fold(Nil)(KanjiReadings.formsOf)
 
   private def shown(word: DictionaryWord): String =
     KanjiHand.shown(word, formsOf, units.allKanji)
+
+  // the word as shown to read `literal` in, each other kanji the learner does
+  // not read yet with its reading
+  private def characters(
+      literal: String,
+      word: DictionaryWord,
+      reads: Set[String]
+  ): List[ShownCharacter] =
+    KanjiReadings.withReadings(
+      shown(word),
+      word.readings.headOption.getOrElse(""),
+      literal,
+      reads,
+      formsOf
+    )
+
+  // an exercise on a kanji in a word; read, the readings it needs given
+  private def exerciseIn(
+      kanji: Kanji,
+      word: DictionaryWord,
+      asked: CharacterAsked,
+      isNew: Boolean,
+      reads: Set[String]
+  ): KanjiExercise =
+    KanjiExercise(
+      kanji,
+      word,
+      shown(word),
+      asked,
+      isNew,
+      if (asked == CharacterAsked.Reading)
+        characters(kanji.literal, word, reads)
+      else Nil
+    )
 
   /** A kanji's reading in a word, judged (the word's reading, in either
     * script), and kept as a review of its reading: right when the word is, or
