@@ -92,7 +92,7 @@ class KanjiPage(bus: AppBus) extends ReactiveElement {
           strokes =>
             if (now == WritingStep.Demonstration)
               StrokeDemonstration(strokes).node
-            else WritingExercise(strokes, now, canStartAgain = true).node
+            else WritingExercise(strokes, now, DrawingEnd.StartAgain).node
         ).node
       )
     )

@@ -7,11 +7,12 @@ import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 import sttp.tapir.Schema
 
-/** How far a word or kanji the learner has met is: in its first steps, or past
-  * them (a word's production; a kanji's reading and writing).
+/** How far a word or kanji of the learner's lists is: not met yet (a kanji of a
+  * unit, shown beside those met), in its first steps, or past them (a word's
+  * production; a kanji's reading and writing).
   */
 enum Knowing {
-  case Learning, Acquired
+  case NotMet, Learning, Acquired
 }
 
 object Knowing {
@@ -54,28 +55,32 @@ object WordsKnown {
   given Schema[WordsKnown] = Schema.derived
 }
 
-/** How far a kanji met is, by its cards: both in their first steps; its reading
-  * past them, or its writing alone; both past them, acquired.
+/** How far a kanji is, by its cards: not met yet (no card); both in their first
+  * steps; its reading past them, or its writing alone; both past them,
+  * acquired.
   */
 enum KanjiStage {
-  case Learning, Read, Written, Acquired
+  case NotMet, Learning, Read, Written, Acquired
 
-  def knowing: Knowing =
-    if (this == Acquired) Knowing.Acquired else Knowing.Learning
+  def knowing: Knowing = this match {
+    case NotMet   => Knowing.NotMet
+    case Acquired => Knowing.Acquired
+    case _        => Knowing.Learning
+  }
 }
 
 object KanjiStage {
   given Schema[KanjiStage] = Schema.derived
 }
 
-/** A kanji the learner has met, and how far it is. */
+/** A kanji of the learner's lists, and how far it is. */
 final case class KnownKanji(kanji: Kanji, stage: KanjiStage)
 
 object KnownKanji {
   given Schema[KnownKanji] = Schema.derived
 }
 
-/** The kanji the learner has met of a unit, in its order; of none (`unit`
+/** A unit's kanji, in its order, those not met yet among them; of none (`unit`
   * empty), those met outside the units' lists.
   */
 final case class KanjiKnown(unit: Option[KnownUnit], kanji: List[KnownKanji])

@@ -25,6 +25,7 @@ object KanjiMark {
 
   /** What a stage means, said. */
   def said(stage: KanjiStage): String = stage match {
+    case KanjiStage.NotMet   => Tr("Not met yet", "Pas encore vu")
     case KanjiStage.Learning =>
       Tr("Met, being learned", "Vu, en cours d'apprentissage")
     case KanjiStage.Read     => Tr("Read", "Lu")

@@ -146,7 +146,9 @@ varied practice, and whole sessions can be devoted to it ([`09`](09-sessions.md)
   series of the unit's page does otherwise; each answer is a review, as
   anywhere; "Another series" takes the next ones, those just reviewed going
   last. Kanji alike (`CharactersOf.Chosen`): five at a time, each read and,
-  once read enough, written. A kanji met is marked as far as its cards are
+  once read enough, written. The kanji are listed with each unit's not met
+  yet (of the units so far, and of a unit to come with some met), dashed
+  beside the dotted ones being learned, neither gone over nor chosen. A kanji met is marked as far as its cards are
   (`KanjiStage`, `KanjiMark`), there and in the school years' grid: a dashed
   ring while both are in their first steps, half filled once its reading
   (left, blue) or its writing (right, brown) is past them, filled green once

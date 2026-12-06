@@ -30,24 +30,11 @@ class Relearn(bus: AppBus, character: String, goOn: () => Unit)
     StrokesOf(
       bus,
       character,
-      strokes => {
-        val writing =
-          WritingExercise(strokes, WritingStep.Guided, canStartAgain = true)
-        writing.node.amend(
-          child.maybe <-- writing.attempts
-            .filter(_.completed)
-            .mapTo(
-              Some(
-                button(
-                  cls := "primary",
-                  Tr("Continue", "Continuer"),
-                  onMountFocus,
-                  onClick --> (_ => goOn())
-                )
-              )
-            )
-        )
-      }
+      WritingExercise(
+        _,
+        WritingStep.Guided,
+        DrawingEnd.GoOnOnceWritten(goOn)
+      ).node
     )
   )
 }

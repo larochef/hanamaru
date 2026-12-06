@@ -637,12 +637,7 @@ class VocabularySeries(
         )
       )
     ),
-    button(
-      cls := "primary",
-      Tr("Continue", "Continuer"),
-      onMountFocus,
-      onClick --> (_ => movedOn(verdict.comesBack))
-    )
+    ContinueButton(() => movedOn(verdict.comesBack)).node
   )
 
   private def selfGrading(task: SeriesTask.Ask, typed: String): HtmlElement =

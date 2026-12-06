@@ -1,6 +1,5 @@
 package hanamaru.frontend.components
 
-import hanamaru.frontend.i18n.Tr
 import hanamaru.frontend.model.PadTaking
 import hanamaru.shared.kana.Script
 import hanamaru.shared.writing.*
@@ -13,18 +12,16 @@ import com.raquo.laminar.api.L.*
   * recognised among what `asked` says (as it stands then): a kana, once the pen
   * rests a moment, among those of a script, taken as a character, out of
   * `written`, and the box cleared for the next one, a drawing far from any kana
-  * left in the box, to be finished, erased or taken all the same; a kanji,
-  * among a few, only once the learner says it is written, as the pen rests
-  * between its many strokes. Or, as the learner chooses ([[PadTaking]]), each
-  * only when they say so. The pen on the box leaves the focus where it was.
-  * `strokes` are the characters'. Its controls are its frame's
-  * ([[WritingBox]]).
+  * left in the box, to be finished, erased or taken all the same (said by the
+  * frame, [[taking]]); a kanji, among a few, only once the learner says it is
+  * written, as the pen rests between its many strokes. Or, as the learner
+  * chooses ([[PadTaking]]), each only when they say so. `strokes` are the
+  * characters'. Its controls are its frame's ([[WritingBox]]).
   */
 class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
     extends ReactiveElement {
   import KanaPad.*
 
-  private val size = CharacterStrokes.boxSize
   private val recognisers = Script.values.toList
     .map(each => each -> CharacterRecognizer.ofKana(strokes, each))
     .toMap
@@ -48,15 +45,11 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
   }
 
   private val drawn = Var(List.empty[List[DrawnPoint]])
-  private val drawing = Var(Option.empty[List[DrawnPoint]])
   private val unrecognised = Var(false)
   private val taken = EventBus[Written]()
   private var resting = Option.empty[SetTimeoutHandle]
 
   val written: EventStream[Written] = taken.events
-
-  /** Whether anything is drawn in the box. */
-  val hasDrawn: Signal[Boolean] = drawn.signal.map(_.nonEmpty)
 
   /** The box emptied, what was drawn in it dropped. */
   def clear(): Unit = {
@@ -65,12 +58,33 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
     unrecognised.set(false)
   }
 
-  /** The last stroke drawn taken away. */
-  def undo(): Unit = {
-    stopWaiting()
-    unrecognised.set(false)
-    drawn.update(_.dropRight(1))
-  }
+  /** How the box's frame takes what is drawn: each character recognised in
+    * `recognised` (what `mode`, among `available`, says), a drawing not
+    * recognised said there, in place of what it recognises, so that nothing
+    * moves.
+    */
+  def taking(
+      mode: Var[KanaInput.Mode],
+      recognised: Signal[KanaInput.Mode],
+      available: Set[KanaInput.Mode]
+  ): WritingBox.Taking.Recognised = WritingBox.Taking.Recognised(
+    mode,
+    recognised,
+    available,
+    () => takeNow(),
+    unrecognised.signal
+  )
+
+  /** What acts on what is drawn, from the box's frame. */
+  val drawing: WritingBox.Drawing = WritingBox.Drawing(
+    drawn.signal.map(_.nonEmpty),
+    () => {
+      stopWaiting()
+      unrecognised.set(false)
+      drawn.update(_.dropRight(1))
+    },
+    () => clear()
+  )
 
   /** What is drawn taken as a character now, recognised or not. */
   def takeNow(): Unit = if (drawn.now().nonEmpty) take(anyway = true)
@@ -80,17 +94,13 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
     resting = None
   }
 
-  // a stroke shorter than this is a slip of the pen, not a stroke
-  private val shortestStroke = 2.0
-
-  private def strokeEnded(points: List[DrawnPoint]): Unit =
-    if (StrokeMatcher.length(points.map(_.point)) >= shortestStroke) {
-      drawn.update(_ :+ points)
-      stopWaiting()
-      if (PadTaking.chosen.now() == PadTaking.WhenPenRests) {
-        resting = Some(setTimeout(restDelay)(take(anyway = false)))
-      }
+  private def strokeEnded(points: List[DrawnPoint]): Unit = {
+    drawn.update(_ :+ points)
+    stopWaiting()
+    if (PadTaking.chosen.now() == PadTaking.WhenPenRests) {
+      resting = Some(setTimeout(restDelay)(take(anyway = false)))
     }
+  }
 
   private def take(anyway: Boolean): Unit = {
     stopWaiting()
@@ -122,39 +132,15 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
     PadTaking.chosen.signal.changes.filter(_ == PadTaking.WhenAsked) --> (_ =>
       stopWaiting()
     ),
-    svg.svg(
-      svg.viewBox := s"0 0 $size $size",
-      svg.cls := "writing-box",
-      // the pen on the box leaves the focus, and the caret, in the answer
-      onPointerDown.preventDefault --> (_ => ()),
-      onMouseDown.preventDefault --> (_ => ()),
-      PenStrokes.guide,
-      svg.g(
-        svg.cls := "written",
-        children <-- drawn.signal.map(_.map(PenStrokes.polyline)),
-        child.maybe <-- drawing.signal.map(_.map(PenStrokes.polyline))
-      ),
-      PenStrokes(
-        drawing,
-        () => true,
-        strokeEnded,
-        started = () => {
-          stopWaiting()
-          unrecognised.set(false)
-        }
-      )
-    ),
-    child.maybe <-- unrecognised.signal.map(
-      Option.when(_)(
-        p(
-          cls := "writing-message is-failed",
-          Tr(
-            "Not recognised as a kana: finish it, erase a stroke, or take it all the same.",
-            "Pas reconnu comme un kana : termine-le, efface un trait, ou passe au suivant quand même."
-          )
-        )
-      )
-    ),
+    StrokeBox(
+      drawn.signal,
+      () => true,
+      strokeEnded,
+      started = () => {
+        stopWaiting()
+        unrecognised.set(false)
+      }
+    ).node,
     onUnmountCallback(_ => stopWaiting())
   )
 }

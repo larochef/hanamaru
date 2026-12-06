@@ -239,6 +239,18 @@ final class Units(
     )
   }
 
+  /** The words the learner has met, of every unit, written with a kanji as the
+    * units assign kanji ([[carriers]]): those it is asked in once learned, in
+    * the units' order.
+    */
+  def wordsMetWith(literal: String, now: Standing): List[DictionaryWord] =
+    points
+      .flatMap(wordsOf)
+      .distinctBy(_.id)
+      .filter(word =>
+        now.wordMet(word.id) && carriers(List(word)).exists(_.contains(literal))
+      )
+
   /** The units up to the one under way (all of them past the last), in order.
     */
   def soFar: List[CurriculumPoint] = current.fold(points)(standing =>

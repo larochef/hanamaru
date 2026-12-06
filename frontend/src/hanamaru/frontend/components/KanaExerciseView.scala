@@ -39,12 +39,8 @@ class KanaExerciseView(
     else Stage.FromMemory
   )
 
-  private def continueButton(to: () => Unit): HtmlElement = button(
-    cls := "primary",
-    Tr("Continue", "Continuer"),
-    onMountFocus,
-    onClick --> (_ => to())
-  )
+  private def continueButton(to: () => Unit): HtmlElement =
+    ContinueButton(to).node
 
   private def heading: HtmlElement = div(
     cls := "character-heading",
@@ -57,8 +53,11 @@ class KanaExerciseView(
 
   private def shown: HtmlElement = div(
     heading,
-    WritingPractice(bus, kana.character).node,
-    continueButton(() => stage.set(Stage.Guided))
+    WritingPractice(
+      bus,
+      kana.character,
+      DrawingEnd.GoOnAnyTime(() => stage.set(Stage.Guided))
+    ).node
   )
 
   private def guided: HtmlElement = div(
@@ -70,15 +69,11 @@ class KanaExerciseView(
     StrokesOf(
       bus,
       kana.character,
-      strokes => {
-        val writing =
-          WritingExercise(strokes, WritingStep.Guided, canStartAgain = true)
-        writing.node.amend(
-          child.maybe <-- writing.attempts
-            .filter(_.completed)
-            .mapTo(Some(continueButton(() => stage.set(Stage.FromMemory))))
-        )
-      }
+      WritingExercise(
+        _,
+        WritingStep.Guided,
+        DrawingEnd.GoOnOnceWritten(() => stage.set(Stage.FromMemory))
+      ).node
     )
   )
 
@@ -99,7 +94,7 @@ class KanaExerciseView(
         val writing = WritingExercise(
           strokes,
           WritingStep.FromMemory,
-          canStartAgain = false,
+          end = DrawingEnd.Done,
           canForget = true
         )
         writing.node.amend(

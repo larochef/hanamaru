@@ -113,9 +113,11 @@ object KanjiPracticeTests extends TestSuite {
         val known = practice.known().toOption.get
         val chosen = practice.chosen(List("学", "生")).toOption.get
         assert(
-          known.flatMap(_.kanji.map(_.kanji.literal)) == List("学"),
+          // the unit's kanji not met yet listed beside those met
+          known.flatMap(_.kanji.map(_.kanji.literal)) == List("学", "生"),
           known.forall(_.unit.nonEmpty),
-          known.flatMap(_.kanji.map(_.stage)) == List(KanjiStage.Learning),
+          known.flatMap(_.kanji.map(_.stage)) ==
+            List(KanjiStage.Learning, KanjiStage.NotMet),
           // 生 never met: left out
           chosen.map(_.kanji.literal).distinct == List("学"),
           chosen.exists(_.asked == CharacterAsked.Reading)
@@ -147,6 +149,15 @@ object KanjiPracticeTests extends TestSuite {
         val toFocus = practice.toFocus(at)
         assert(toFocus.size == 2, toFocus.head == "学")
         val cards = practice.focusCards("学").toOption.get
+        // the words met written with it shown once: those read in it, then
+        // the others
+        val shownWith = cards.head.readIn ++ cards.head.writtenWith
+        assert(
+          shownWith.map(_.word.id).distinct.size == shownWith.size,
+          shownWith.exists(_.word.id == student.id),
+          shownWith.forall(_.word.writings.head.contains("学")),
+          cards.drop(1).forall(_.writtenWith.isEmpty)
+        )
         assert(
           cards.map(_.asked) == List
             .fill(CharacterFocus.rounds)(
@@ -184,6 +195,22 @@ object KanjiPracticeTests extends TestSuite {
                 exercise.asked == CharacterAsked.Writing && exercise.isNew
             )
         )
+      }
+    }
+    test("no new kanji while four are in their first steps") {
+      underWay { (practice, learner, _) =>
+        def learning(literal: String) = learner.reviewed(
+          ItemKind.Kanji,
+          literal,
+          CardKind.Reading,
+          Grade.Again,
+          "",
+          at
+        )
+        List("水", "石", "書").foreach(learning)
+        assert(practice.toFocus(at) == List("学"))
+        learning("時")
+        assert(practice.toFocus(at).isEmpty)
       }
     }
   }

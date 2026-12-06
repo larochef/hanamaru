@@ -211,7 +211,11 @@ class HandwrittenWord(
               "Tenten, maru et petits kana se tracent ici : ils font partie de ce qui est corrigé."
             )
           ),
-          WritingBox(pad, mode, recognised, forms.keySet).node
+          WritingBox(
+            pad.node,
+            pad.drawing,
+            pad.taking(mode, recognised, forms.keySet)
+          ).node
         ),
         AnswerActions(
           dontKnow,

@@ -103,11 +103,24 @@ is every kyōiku kanji.
     drawing taken as it is (Next); beside it, what it recognises, あ hiragana,
     ア katakana, 漢 kanji, chosen in one touch, the frame in that script's
     colour (blue, brown, green); a script that does not serve stays in its
-    place, faded;
+    place, faded; a drawing not recognised is said there, "✕ Illisible" in
+    place of the script (its advice on hover), the box tinted: the box
+    keeps its size, the label as wide as its longest text;
   - **typed**, the scripts in a row under the field, kanji left to the
     stylus;
   - at the end, "I don't know", then the answer beside it (on the right, it
-    was under the tutor's button).
+    was under the tutor's button); once answered, "Continue" in the same
+    place and look (`ContinueButton`). Under a character drawn, shown
+    stroke by stroke or written, "Start again" sits on that line before it
+    (`DrawingEnd`), once the drawing is ended (till then, the box's frame
+    rubs it out): the box's frame keeps only what changes the drawing.
+
+  A character written whole (`WritingExercise`: over its model, or from
+  memory) is written in the same box and frame (`StrokeBox` inside
+  `WritingBox`), with only what changes its drawing (the last stroke taken
+  away, guided its judgement with it; all of it rubbed out), the frame in
+  ink; from memory in a session, it ends as every answer does, "I don't
+  know" (shown again, the review missed) beside the answer.
 
   With the stylus, the fields never open the screen's keyboard (it moved the
   page at each change of script), and no tool takes the focus.

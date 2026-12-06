@@ -26,7 +26,9 @@ and a free afternoon are both useful.
     or acquired, and a series on them alone (due first, a few new, then the
     others in turn); its symbols: for the first two units the chart of their
     kana and an Express session, else its kanji, each where it stands (not
-    met, being read, read, read and written), written freely, and a series
+    met, being read, read, read and written) with the words the learner has
+    met written with it, of every unit (more as the vocabulary grows),
+    written freely, and a series
     on those met (each read, and written once read, kept as reviews). Each
     practice opens in the page; the kanji chart, by school grade, is not the
     units' order.
@@ -164,7 +166,8 @@ and a free afternoon are both useful.
      reading past its first steps, or read four times: a kanji written is
      recognised more easily; two at most), over the model first, then
      from memory (kanji read before focuses were); then new ones (two at
-     most), only once a word written with them is stable, or met two days
+     most, and none while four kanji are in their first steps, read or
+     written: new ones wait for those to settle), only once a word written with them is stable, or met two days
      ago, each learned in a focus, in the units' order: those of the units
      left to catch up ([`06`](06-curriculum-and-lessons.md)) first. Read, a kanji's word's reading is typed in
      kana, by keyboard or stylus, its meaning shown only once answered
@@ -184,6 +187,7 @@ and a free afternoon are both useful.
   learned, before any review: about ten cards in one sitting, read and
   written in turn four times, the first of each new (shown: meanings,
   readings, the words it will be read in with their readings and meanings,
+  then every other word met written with it, asked with it from then on,
   strokes with the Traits / Guidé / De mémoire tabs; written over its model,
   then from memory); a kanji read in up to three words of the
   units written with it, whose other kanji are taught so far, a katakana in

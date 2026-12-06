@@ -8,10 +8,14 @@ import com.raquo.laminar.api.L.*
 
 /** A new character shown as it is written, stroke by stroke, and practised
   * freely as the learner likes: its strokes again, written over its model, or
-  * from memory, as often as wanted. Practice only: nothing of it is kept as a
-  * review, the lesson's own steps follow.
+  * from memory, as often as wanted, then what follows it (`end`). Practice
+  * only: nothing of it is kept as a review, the lesson's own steps follow.
   */
-class WritingPractice(bus: AppBus, character: String) extends ReactiveElement {
+class WritingPractice(
+    bus: AppBus,
+    character: String,
+    end: DrawingEnd = DrawingEnd.StartAgain
+) extends ReactiveElement {
 
   private val step = Var(WritingStep.Demonstration)
 
@@ -35,9 +39,9 @@ class WritingPractice(bus: AppBus, character: String) extends ReactiveElement {
         character,
         strokes =>
           shown match {
-            case WritingStep.Demonstration => StrokeDemonstration(strokes).node
-            case _                         =>
-              WritingExercise(strokes, shown, canStartAgain = true).node
+            case WritingStep.Demonstration =>
+              StrokeDemonstration(strokes, end).node
+            case _ => WritingExercise(strokes, shown, end).node
           }
       )
     )

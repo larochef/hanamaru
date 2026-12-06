@@ -6,9 +6,13 @@ import hanamaru.shared.writing.CharacterStrokes
 import com.raquo.laminar.api.L.*
 
 /** A character drawn stroke by stroke, each numbered as it is drawn, over its
-  * faint model; it can be replayed.
+  * faint model; it can be started again, beside the way on when there is one
+  * (`end`: once written whole is from the first here).
   */
-class StrokeDemonstration(character: CharacterStrokes) extends ReactiveElement {
+class StrokeDemonstration(
+    character: CharacterStrokes,
+    end: DrawingEnd = DrawingEnd.StartAgain
+) extends ReactiveElement {
   private val secondsPerStroke = 1.0
   private val size = CharacterStrokes.boxSize
   private val replays = EventBus[Unit]()
@@ -68,10 +72,18 @@ class StrokeDemonstration(character: CharacterStrokes) extends ReactiveElement {
   override lazy val node: HtmlElement = div(
     cls := "demonstration",
     child <-- replays.events.startWith(()).map(_ => drawing),
-    button(
-      cls := "replay",
-      Tr("Replay", "Rejouer"),
-      onClick.mapTo(()) --> replays.writer
-    )
+    end match {
+      case DrawingEnd.Done                => emptyNode
+      case DrawingEnd.StartAgain          => startAgain
+      case DrawingEnd.GoOnAnyTime(go)     => ContinueButton(go, startAgain).node
+      case DrawingEnd.GoOnOnceWritten(go) => ContinueButton(go, startAgain).node
+    }
+  )
+
+  private def startAgain: HtmlElement = button(
+    typ := "button",
+    cls := "replay",
+    Tr("Start again", "Recommencer"),
+    onClick.mapTo(()) --> replays.writer
   )
 }

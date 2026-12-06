@@ -125,19 +125,15 @@ class PlacementPage(bus: AppBus) extends ReactiveElement {
             WritingExercise(
               strokes,
               WritingStep.FromMemory,
-              canStartAgain = false
+              end = DrawingEnd.Done
             )
           Some(
             exercise.node.amend(
               child.maybe <-- exercise.attempts.map(attempt =>
                 Some(
-                  button(
-                    cls := "primary",
-                    Tr("Continue", "Continuer"),
-                    onMountFocus,
-                    onClick
-                      .mapTo(PlacementAnswer.Writing(attempt)) --> (answer(_))
-                  )
+                  ContinueButton(() =>
+                    answer(PlacementAnswer.Writing(attempt))
+                  ).node
                 )
               )
             )

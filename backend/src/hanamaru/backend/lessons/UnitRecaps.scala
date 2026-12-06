@@ -46,7 +46,8 @@ final class UnitRecaps(units: Units, book: () => Option[KanjiBook]) {
                     else if (now.symbolCardPassed(literal, CardKind.Reading))
                       KanjiStanding.Read
                     else if (now.symbolMet(literal)) KanjiStanding.Reading
-                    else KanjiStanding.NotMet
+                    else KanjiStanding.NotMet,
+                    units.wordsMetWith(literal, now)
                   )
                 )
             ),

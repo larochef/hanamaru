@@ -90,12 +90,7 @@ class FocusView(bus: AppBus, character: String, done: () => Unit)
                 "Sa lecture et son écriture seront révisées à partir de demain."
               )
             ),
-            button(
-              cls := "primary",
-              Tr("Continue", "Continuer"),
-              onMountFocus,
-              onClick --> (_ => done())
-            )
+            ContinueButton(() => done()).node
           )
         case Left(reason) => p(cls := "error", reason)
       }

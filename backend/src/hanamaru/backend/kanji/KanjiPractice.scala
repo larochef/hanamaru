@@ -36,6 +36,9 @@ final class KanjiPractice(
 ) {
   private val dueAtMost = 6
   private val newKanjiAtMost = 2
+  // the kanji in their first steps at once, the reading or the writing of
+  // each: no new one while that many are still being learned
+  private val learningAtMost = 4
   private val newWritingsAtMost = 2
   // the kanji chosen gone over in one series, each read and written
   private val chosenAtMost = 5
@@ -82,15 +85,18 @@ final class KanjiPractice(
   private def writtenWith(word: DictionaryWord, literal: String): Boolean =
     Units.carriers(List(word)).exists(_.contains(literal))
 
-  /** The new kanji of a session, each to be learned in a focus, a few at most:
-    * those of the units so far never met, once a word written with them is
-    * stable, or met long enough ago ([[Waiting]]): a word that does not settle
-    * holds its kanji back no longer.
+  /** The new kanji of a session, each to be learned in a focus, a few at most,
+    * and none while four kanji are still in their first steps: those of the
+    * units so far never met, once a word written with them is stable, or met
+    * long enough ago ([[Waiting]]): a word that does not settle holds its kanji
+    * back no longer.
     */
   def toFocus(at: Instant): List[String] = {
     val now = units.standing()
     val words = wordsSoFar
-    val met = learner.cards(ItemKind.Kanji).map(_.key).toSet
+    val cards = learner.cards(ItemKind.Kanji)
+    val met = cards.map(_.key).toSet
+    val learning = cards.filterNot(_.passed).map(_.key).distinct.size
     val wordsMetSince = learner
       .cards(ItemKind.Word)
       .groupMapReduce(_.key)(_.firstReviewed)(_ min _)
@@ -107,7 +113,7 @@ final class KanjiPractice(
         !met(literal) && words
           .exists(word => writtenWith(word, literal) && known(word))
       )
-      .take(newKanjiAtMost)
+      .take(newKanjiAtMost min (learningAtMost - learning))
   }
 
   /** The cards of a focus on a kanji ([[CharacterFocus]]): read in a word and
@@ -124,15 +130,22 @@ final class KanjiPractice(
         .toRight(s"No word of the units is written with $literal")
     } yield {
       val reads = KanjiSight.of(learner).met
-      val readIn = words.map(word =>
+      def shownWord(word: DictionaryWord) =
         ShownWord(word, shown(word), characters(literal, word, reads))
-      )
+      val readIn = words.map(shownWord)
+      val writtenWith = units
+        .wordsMetWith(literal, units.standing())
+        .filterNot(word => words.exists(_.id == word.id))
+        .map(shownWord)
       (0 until CharacterFocus.rounds).toList.flatMap { round =>
         val word = words(round % words.size)
         val first = round == 0
         List(
           exerciseIn(kanji, word, CharacterAsked.Reading, first, reads)
-            .copy(readIn = if (first) readIn else Nil),
+            .copy(
+              readIn = if (first) readIn else Nil,
+              writtenWith = if (first) writtenWith else Nil
+            ),
           exerciseIn(kanji, word, CharacterAsked.Writing, first, reads)
         )
       }
@@ -291,9 +304,10 @@ final class KanjiPractice(
       )
     }
 
-  /** The kanji the learner has met, by unit, in each unit's order; then those
-    * met outside the units' lists, the first met first. Each as far as its
-    * cards are ([[KanjiStage]]).
+  /** The kanji of the units, by unit, in each unit's order: of the units so
+    * far, and of those to come where some are met, those not met yet among
+    * them; then those met outside the units' lists, the first met first. Each
+    * as far as its cards are ([[KanjiStage]]).
     */
   def known(): Either[String, List[KanjiKnown]] =
     book().toRight("The kanji are not ready").map { kanjiBook =>
@@ -310,10 +324,11 @@ final class KanjiPractice(
               now.symbolCardPassed(literal, CardKind.Reading),
               now.symbolCardPassed(literal, CardKind.Writing)
             ) match {
-              case (true, true)   => KanjiStage.Acquired
-              case (true, false)  => KanjiStage.Read
-              case (false, true)  => KanjiStage.Written
-              case (false, false) => KanjiStage.Learning
+              case _ if !firstMet.contains(literal) => KanjiStage.NotMet
+              case (true, true)                     => KanjiStage.Acquired
+              case (true, false)                    => KanjiStage.Read
+              case (false, true)                    => KanjiStage.Written
+              case (false, false)                   => KanjiStage.Learning
             }
           )
         )
@@ -323,9 +338,12 @@ final class KanjiPractice(
         val its = units
           .kanjiOf(point)
           .getOrElse(Nil)
-          .filter(literal => firstMet.contains(literal) && !seen(literal))
+          .filterNot(seen)
         (
-          if (its.isEmpty) done
+          if (
+            !its.exists(firstMet.contains) && unit.place == UnitPlace.Ahead ||
+            its.isEmpty
+          ) done
           else
             done :+ KanjiKnown(
               Some(unit),

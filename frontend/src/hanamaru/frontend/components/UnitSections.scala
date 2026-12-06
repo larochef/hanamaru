@@ -215,6 +215,37 @@ class UnitSections(bus: AppBus, recap: UnitRecap, closed: () => Unit)
       cls := "unit-kanji-readings",
       (each.kanji.on.take(2) ++ each.kanji.kun.take(2)).mkString("、")
     ),
+    // the words met written with it, more as the vocabulary grows
+    Option.when(each.words.nonEmpty)(
+      ul(
+        cls := "unit-kanji-words",
+        aria.label := Tr(
+          "Your words written with it",
+          "Tes mots qui l'emploient"
+        ),
+        each.words.map(word =>
+          li(
+            title := word.firstMeaning,
+            span(
+              lang := "ja",
+              word.writings.headOption
+                .getOrElse("")
+                .map(character =>
+                  if (character.toString == each.kanji.literal)
+                    span(cls := "is-this", character.toString)
+                  else span(character.toString)
+                )
+                .toList
+            ),
+            span(
+              cls := "unit-kanji-word-reading",
+              lang := "ja",
+              word.readings.headOption.getOrElse("")
+            )
+          )
+        )
+      )
+    ),
     // not met yet: learned in a focus, ahead of My lesson
     if (each.standing == KanjiStanding.NotMet)
       opener(Tr("Focus", "Focus"), Practice.Focus(each.kanji.literal))

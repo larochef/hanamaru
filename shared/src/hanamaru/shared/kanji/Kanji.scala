@@ -44,7 +44,9 @@ object KanjiDetail {
   * is asked for the first time (the kanji then shown first, and written guided
   * first). Read, the word's characters (`characters`), the reading of each
   * other kanji the learner does not read yet given, so that only the kanji
-  * asked is read; new in a focus, the words it is read in there (`readIn`).
+  * asked is read; new in a focus, the words it is read in there (`readIn`), and
+  * the other words the learner has met written with it (`writtenWith`): all
+  * asked with it from then on.
   */
 final case class KanjiExercise(
     kanji: Kanji,
@@ -53,7 +55,8 @@ final case class KanjiExercise(
     asked: CharacterAsked,
     isNew: Boolean,
     characters: List[ShownCharacter] = Nil,
-    readIn: List[ShownWord] = Nil
+    readIn: List[ShownWord] = Nil,
+    writtenWith: List[ShownWord] = Nil
 )
 
 /** A character of a word as shown, with its reading (`reading`, in hiragana)

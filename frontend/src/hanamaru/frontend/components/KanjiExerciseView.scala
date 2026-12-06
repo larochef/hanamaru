@@ -31,12 +31,8 @@ class KanjiExerciseView(
   private def readingOf(word: DictionaryWord): String =
     word.readings.headOption.getOrElse("")
 
-  private def continueButton(next: () => Unit): HtmlElement = button(
-    cls := "primary",
-    Tr("Continue", "Continuer"),
-    onMountFocus,
-    onClick --> (_ => next())
-  )
+  private def continueButton(next: () => Unit): HtmlElement =
+    ContinueButton(next).node
 
   private def heading(kanji: Kanji): HtmlElement = div(
     cls := "kanji-heading",
@@ -66,6 +62,30 @@ class KanjiExerciseView(
     span(cls := "unit-meaning", word.firstMeaning)
   )
 
+  // words as a focus shows them, the kanji asked in its colour
+  private def wordsShown(said: String, words: List[ShownWord]): HtmlElement =
+    div(
+      p(cls := "placement-prompt", said),
+      div(
+        cls := "unit-words",
+        words.map(each =>
+          div(
+            cls := "unit-word",
+            span(
+              cls := "word-writing",
+              WordToRead(
+                exercise.kanji.literal,
+                each.shown,
+                each.characters
+              ).node
+            ),
+            span(cls := "word-reading", lang := "ja", readingOf(each.word)),
+            span(cls := "unit-meaning", each.word.firstMeaning)
+          )
+        )
+      )
+    )
+
   private def shown(next: () => Unit): HtmlElement =
     div(
       p(
@@ -78,35 +98,24 @@ class KanjiExerciseView(
       heading(exercise.kanji),
       if (exercise.readIn.isEmpty) wordShown(exercise.word)
       else
-        div(
-          p(
-            cls := "placement-prompt",
-            Tr(
-              "The words you will read it in:",
-              "Les mots où tu vas le lire :"
-            )
-          ),
-          div(
-            cls := "unit-words",
-            exercise.readIn.map(each =>
-              div(
-                cls := "unit-word",
-                span(
-                  cls := "word-writing",
-                  WordToRead(
-                    exercise.kanji.literal,
-                    each.shown,
-                    each.characters
-                  ).node
-                ),
-                span(cls := "word-reading", lang := "ja", readingOf(each.word)),
-                span(cls := "unit-meaning", each.word.firstMeaning)
-              )
-            )
-          )
+        wordsShown(
+          Tr("The words you will read it in:", "Les mots où tu vas le lire :"),
+          exercise.readIn
         ),
-      WritingPractice(bus, exercise.kanji.literal).node,
-      continueButton(next)
+      Option.when(exercise.writtenWith.nonEmpty)(
+        wordsShown(
+          Tr(
+            "Your other words, written with it from now on:",
+            "Tes autres mots, écrits avec lui désormais :"
+          ),
+          exercise.writtenWith
+        )
+      ),
+      WritingPractice(
+        bus,
+        exercise.kanji.literal,
+        DrawingEnd.GoOnAnyTime(next)
+      ).node
     )
 
   private def asked(
@@ -241,8 +250,11 @@ class KanjiExerciseView(
           "Comment il s'écrit : entraîne-toi, puis écris-le de mémoire."
         )
       ),
-      WritingPractice(bus, exercise.kanji.literal).node,
-      continueButton(next)
+      WritingPractice(
+        bus,
+        exercise.kanji.literal,
+        DrawingEnd.GoOnAnyTime(next)
+      ).node
     )
 
   // written, it is corrected in place, and the word shown whole; not
@@ -257,7 +269,7 @@ class KanjiExerciseView(
           val writing = WritingExercise(
             strokes,
             WritingStep.FromMemory,
-            canStartAgain = false,
+            end = DrawingEnd.Done,
             canForget = true
           )
           writing.node.amend(

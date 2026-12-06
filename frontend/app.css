@@ -1606,6 +1606,31 @@ button:disabled {
   color: var(--ink);
 }
 
+/* the words met written with the kanji, the kanji in its colour */
+.unit-kanji-words {
+  align-self: stretch;
+  margin: 0;
+  padding: 0.3rem 0 0;
+  border-top: 1px solid var(--faint);
+  list-style: none;
+  font-size: 1rem;
+}
+
+.unit-kanji-words li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.unit-kanji-words .is-this {
+  color: var(--kanji);
+}
+
+.unit-kanji-word-reading {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 .unit-kanji-card > button {
   align-self: center;
   margin-top: auto;
@@ -1974,13 +1999,22 @@ button:disabled {
   min-width: 0;
 }
 
-.writing-box-main .kana-pad {
+.writing-box-surface {
   padding: 0.5rem;
 }
 
-.writing-box-main .kana-pad .writing-box {
+.stroke-box {
+  display: flex;
+}
+
+.writing-box-surface .writing-box {
   width: 20rem;
   max-width: 100%;
+}
+
+/* one character written whole: room for a kanji's many strokes */
+.writing-exercise .writing-box-surface .writing-box {
+  width: min(60vh, 28rem);
 }
 
 .writing-box-tools {
@@ -1997,6 +2031,19 @@ button:disabled {
   text-align: center;
   font-weight: 600;
   color: var(--mode, var(--ink));
+  white-space: nowrap;
+  /* as wide as the longest it says (ア katakana): the frame never moves */
+  min-width: 5.75rem;
+}
+
+/* a drawing not recognised: said in the tools' line, the box tinted, nothing
+   moved */
+.writing-box-mode.is-unrecognised {
+  color: var(--accent);
+}
+
+.writing-box-frame.is-unrecognised .writing-box {
+  background: #fdf0ee;
 }
 
 .script-modes {
@@ -2091,7 +2138,17 @@ button:disabled {
   margin-top: 0.5rem;
 }
 
-.answer-actions button {
+/* the way on once a step is done, on its own line, clear of the step */
+.continue-actions {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.answer-actions button,
+.continue-actions button {
   min-height: 3rem;
 }
 
@@ -2199,8 +2256,18 @@ button.answer-submit {
 }
 
 .known-item.is-learning {
+  border-style: dotted;
+  border-width: 2px;
+  color: var(--muted);
+}
+
+/* a unit's kanji not met yet: neither gone over nor chosen */
+.known-item.is-not-met {
   border-style: dashed;
   color: var(--muted);
+  background: transparent;
+  opacity: 0.6;
+  cursor: default;
 }
 
 .known-item.is-chosen {

@@ -63,14 +63,8 @@ class CharacterPractice(
   private def finished: HtmlElement = div(
     cls := "series-task",
     h2(Tr("Kana and kanji done", "Kana et kanji terminés")),
-    div(
-      cls := "placement-actions",
-      button(
-        cls := "primary",
-        Tr("Continue", "Continuer"),
-        onMountFocus,
-        onClick --> (_ => goOn())
-      ),
+    ContinueButton(
+      () => goOn(),
       // gone over out of turn: as many series as the learner wants
       Option.when(of != CharactersOf.MyLesson)(
         button(
@@ -78,7 +72,7 @@ class CharacterPractice(
           onClick.mapTo(()) --> again.writer
         )
       )
-    )
+    ).node
   )
 
   override lazy val node: HtmlElement = div(

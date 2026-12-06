@@ -10,9 +10,10 @@ import com.raquo.laminar.codecs.BooleanAsAttrPresenceCodec
 /** What the learner knows of words or kanji (`A`), by unit, as the server lists
   * it (`load`, each time `shown` fires and once a series is closed): each
   * acquired or still learning, those learning shown so, and the acquired alone
-  * on demand. A unit's are gone over in one touch; any of them, chosen with a
-  * touch each, across units, together. A series (`practice`, on the items, and
-  * how to close it) opens in a pop-in, kept as reviews.
+  * on demand; a unit's kanji not met yet shown among them, dashed, neither gone
+  * over nor chosen. A unit's are gone over in one touch; any of them, chosen
+  * with a touch each, across units, together. A series (`practice`, on the
+  * items, and how to close it) opens in a pop-in, kept as reviews.
   */
 class KnownSection[A](
     bus: AppBus,
@@ -60,12 +61,16 @@ class KnownSection[A](
       case UnitPlace.Ahead    => Tr("to come", "à venir")
     }
 
+  private def met(item: A): Boolean = knowing(item) != Knowing.NotMet
+
   private def itemView(item: A): HtmlElement = {
     val id = key(item)
     button(
       typ := "button",
       cls := "known-item",
       cls("is-learning") := knowing(item) == Knowing.Learning,
+      cls("is-not-met") := !met(item),
+      disabled := !met(item),
       cls("is-chosen") <-- chosen.signal.map(_.contains(id)),
       aria.pressed <-- chosen.signal.map(_.contains(id).toString),
       face(item),
@@ -81,6 +86,7 @@ class KnownSection[A](
       underWay: Boolean
   ): HtmlElement = {
     val title = titleOf(unit)
+    val gone = items.filter(met)
     htmlTag("details")(
       cls := "known-unit",
       // the unit under way open, the others folded
@@ -90,18 +96,28 @@ class KnownSection[A](
       htmlTag("summary")(
         span(cls := "known-unit-title", title),
         placeOf(unit).map(place => span(cls := "known-unit-place", place)),
-        span(cls := "known-unit-count", counted(items.size))
+        span(
+          cls := "known-unit-count",
+          if (gone.size == items.size) counted(items.size)
+          else
+            Tr(
+              s"${gone.size} of ${items.size}",
+              s"${gone.size} sur ${items.size}"
+            )
+        )
       ),
-      div(
-        cls := "known-unit-actions",
-        button(
-          cls := "primary",
-          Tr("Go over this unit", "Réviser cette unité"),
-          onClick --> (_ => opened.set(Some(title -> items)))
-        ),
-        button(
-          Tr("Choose them all", "Tout choisir"),
-          onClick --> (_ => chosen.update(_ ++ items.map(key)))
+      Option.when(gone.nonEmpty)(
+        div(
+          cls := "known-unit-actions",
+          button(
+            cls := "primary",
+            Tr("Go over this unit", "Réviser cette unité"),
+            onClick --> (_ => opened.set(Some(title -> gone)))
+          ),
+          button(
+            Tr("Choose them all", "Tout choisir"),
+            onClick --> (_ => chosen.update(_ ++ gone.map(key)))
+          )
         )
       ),
       div(cls := "known-items", items.map(itemView))
@@ -182,15 +198,23 @@ class KnownSection[A](
       case None               => p(cls := "in-english", "…")
       case Some(Left(reason)) => p(cls := "is-failed", reason)
       case Some(Right(all))   =>
-        val items = all.flatMap(_._2)
+        val items = all.flatMap(_._2).filter(met)
         val acquired = items.count(knowing(_) == Knowing.Acquired)
+        val notMet = all.exists(_._2.exists(!met(_)))
         div(
           p(
             cls := "known-count",
             Tr(
-              s"${counted(items.size)} met, $acquired acquired; those still learning are dotted.",
-              s"${counted(items.size)} vus, dont $acquired acquis ; ceux en cours d'apprentissage sont en pointillés."
-            )
+              s"${counted(items.size)} met, $acquired acquired; those still learning are dotted",
+              s"${counted(items.size)} vus, dont $acquired acquis ; ceux en cours d'apprentissage sont en pointillés"
+            ),
+            Option.when(notMet)(
+              Tr(
+                ", those of the units not met yet dashed.",
+                ", ceux des unités pas encore vus en tirets."
+              )
+            ),
+            Option.when(!notMet)(".")
           ),
           chosenBar(items),
           listed(all)

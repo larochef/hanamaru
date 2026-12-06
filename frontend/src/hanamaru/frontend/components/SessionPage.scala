@@ -171,7 +171,7 @@ class SessionPage(bus: AppBus) extends ReactiveElement {
           WritingExercise(
             strokes,
             WritingStep.FromMemory,
-            canStartAgain = false,
+            end = DrawingEnd.Done,
             canForget = true
           )
         exercise.node.amend(
@@ -180,15 +180,9 @@ class SessionPage(bus: AppBus) extends ReactiveElement {
             .filterNot(_.forgotten)
             .map(attempt =>
               Some(
-                button(
-                  cls := "primary",
-                  Tr("Continue", "Continuer"),
-                  onMountFocus,
-                  onClick.mapTo(SessionAnswer.Writing(attempt)) --> (answer(
-                    session,
-                    _
-                  ))
-                )
+                ContinueButton(() =>
+                  answer(session, SessionAnswer.Writing(attempt))
+                ).node
               )
             )
         )

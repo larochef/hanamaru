@@ -181,7 +181,11 @@ class AnswerPanel(
       )
       div(
         pad.written --> (written(_)),
-        WritingBox(pad, mode, mode.signal, available).node
+        WritingBox(
+          pad.node,
+          pad.drawing,
+          pad.taking(mode, mode.signal, available)
+        ).node
       )
     }
   ).node

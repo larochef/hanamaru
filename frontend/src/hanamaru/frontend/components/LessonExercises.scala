@@ -411,12 +411,7 @@ class LessonExercises(
       p(cls := "example-french", exercise.french),
       verdict.explanation
         .map(explanation => p(cls := "tutor-explanation", explanation)),
-      button(
-        cls := "primary",
-        onMountFocus,
-        Tr("Continue", "Continuer"),
-        onClick --> (_ => next(index))
-      )
+      ContinueButton(() => next(index)).node
     )
 
   private def shown(now: Step, all: List[LessonExercise]): HtmlElement =

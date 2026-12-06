@@ -9,29 +9,25 @@ import com.raquo.laminar.api.L.*
   * stroke is judged as it ends: a wrong one is said, erased, and drawn again.
   * From memory, in an empty box, the learner writes the whole character as they
   * think it goes, then says it is done, and only then is it corrected (shown
-  * here when `showCorrection`, else left to the page). Each attempt ended comes
-  * out of `attempts`: what becomes of it is for the page to say.
+  * here when `showCorrection`, else left to the page). Written in the box the
+  * answers are written in ([[WritingBox]]), its whole drawing taken at once.
+  * Each attempt ended comes out of `attempts`: what becomes of it is for the
+  * page to say; under it, what follows it (`end`).
   */
 class WritingExercise(
     character: CharacterStrokes,
     step: WritingStep,
-    canStartAgain: Boolean,
+    end: DrawingEnd,
     showCorrection: Boolean = true,
-    doneLabel: Option[String] = None,
     canForget: Boolean = false
 ) extends ReactiveElement {
-  private val size = CharacterStrokes.boxSize
   private val guided = step == WritingStep.Guided
   private val model =
     character.strokes.map(stroke => SvgPath.points(stroke.path))
 
-  // a stroke shorter than this is a slip of the pen, not a stroke
-  private val shortestStroke = 2.0
-
   // guided: the strokes accepted; from memory: every stroke drawn
   private val accepted = Var(List.empty[List[DrawnPoint]])
   private val corrected = Var(Option.empty[WritingAttempt])
-  private val drawing = Var(Option.empty[List[DrawnPoint]])
   private val judged = Var(List.empty[JudgedStroke])
 
   /** The last wrong stroke: which stroke was expected, and why it was refused.
@@ -45,9 +41,7 @@ class WritingExercise(
   // through: new values are worked out here before they are set.
   private def strokeEnded(points: List[DrawnPoint]): Unit = {
     val line = points.map(_.point)
-    if (StrokeMatcher.length(line) < shortestStroke) {
-      ()
-    } else if (!guided) {
+    if (!guided) {
       accepted.set(accepted.now() :+ points)
     } else {
       val expected = accepted.now().size
@@ -100,7 +94,6 @@ class WritingExercise(
     }
     accepted.set(Nil)
     corrected.set(None)
-    drawing.set(None)
     judged.set(Nil)
     refused.set(None)
     ended.set(false)
@@ -112,26 +105,55 @@ class WritingExercise(
     svg.path(svg.d := character.strokes(index).path, svg.pathLength := "1")
   )
 
-  private def box: SvgElement = svg.svg(
-    svg.viewBox := s"0 0 $size $size",
-    svg.cls := "writing-box",
-    PenStrokes.guide,
-    Option.when(guided)(
-      svg.g(
-        svg.cls := "model",
-        character.strokes.map(stroke => svg.path(svg.d := stroke.path))
+  // guided, the last stroke taken away drops its judgement too, the
+  // refused ones before it kept
+  private def undo(): Unit = {
+    if (guided) {
+      val strokes = judged.now()
+      val last = strokes.lastIndexWhere(
+        _.judgement.verdict == StrokeVerdict.Accepted
       )
+      if (last >= 0) judged.set(strokes.patch(last, Nil, 1))
+      refused.set(None)
+    }
+    accepted.update(_.dropRight(1))
+  }
+
+  // the drawing rubbed out, not ended: guided, what was judged stays, as when
+  // a stroke is refused
+  private def rubbedOut(): Unit = {
+    accepted.set(Nil)
+    refused.set(None)
+  }
+
+  private def box: HtmlElement = WritingBox(
+    StrokeBox(
+      accepted.signal,
+      () => !ended.now(),
+      strokeEnded,
+      under = Option
+        .when(guided)(
+          svg.g(
+            svg.cls := "model",
+            character.strokes.map(stroke => svg.path(svg.d := stroke.path))
+          )
+        )
+        .toList,
+      over = List(
+        child.maybe <-- refused.signal.map(
+          _.map((index, _) => expectedStroke(index))
+        )
+      )
+    ).node,
+    WritingBox.Drawing(
+      accepted.signal
+        .combineWith(ended.signal)
+        .map((strokes, isEnded) => strokes.nonEmpty && !isEnded),
+      () => undo(),
+      () => rubbedOut()
     ),
-    svg.g(
-      svg.cls := "written",
-      children <-- accepted.signal.map(_.map(PenStrokes.polyline)),
-      child.maybe <-- drawing.signal.map(_.map(PenStrokes.polyline))
-    ),
-    child.maybe <-- refused.signal.map(
-      _.map((index, _) => expectedStroke(index))
-    ),
-    PenStrokes(drawing, () => !ended.now(), strokeEnded)
-  )
+    WritingBox.Taking.Whole
+  ).node
 
   private def refusal(index: Int, verdict: StrokeVerdict): String = {
     val number = index + 1
@@ -176,44 +198,25 @@ class WritingExercise(
       case _ => None
     }
 
-  private def freeControls: HtmlElement = div(
-    cls := "writing-controls",
-    ToolButton(
-      ToolButton.Face.Icon(ButtonIcon.Shape.Undo),
-      Tr("Take away the last stroke", "Annuler le dernier trait"),
-      () => accepted.update(_.dropRight(1)),
-      accepted.signal
-        .combineWith(ended.signal)
-        .map((strokes, isEnded) => strokes.nonEmpty && !isEnded)
-    ).node,
-    ToolButton(
-      ToolButton.Face.Icon(ButtonIcon.Shape.Eraser),
-      Tr("Rub out the whole drawing", "Effacer tout le tracé"),
-      () => accepted.set(Nil),
-      accepted.signal
-        .combineWith(ended.signal)
-        .map((strokes, isEnded) => strokes.nonEmpty && !isEnded)
-    ).node,
-    span(cls := "tools-spacer"),
-    button(
-      cls := "primary",
-      doneLabel.getOrElse(Tr("Done", "Terminé")),
-      disabled <-- accepted.signal
-        .combineWith(ended.signal)
-        .map((strokes, isEnded) => strokes.isEmpty || isEnded),
-      onClick --> (_ => finish())
-    ),
-    Option.when(canForget)(
-      button(
-        Tr(
-          "I don't remember it: show me",
-          "Je ne me souviens plus : remontre-le"
-        ),
-        disabled <-- ended.signal,
-        onClick --> (_ => forget())
+  // from memory, the end of the answer, as every answer's ([[AnswerActions]])
+  // when it may be forgotten
+  private def freeControls: HtmlElement = {
+    val ready = accepted.signal
+      .combineWith(ended.signal)
+      .map((strokes, isEnded) => strokes.nonEmpty && !isEnded)
+    if (canForget)
+      AnswerActions(() => forget(), Some(() => finish()), ready).node
+    else
+      div(
+        cls := "writing-controls",
+        button(
+          cls := "primary",
+          Tr("Done", "Terminé"),
+          disabled <-- ready.map(!_),
+          onClick --> (_ => finish())
+        )
       )
-    )
-  )
+  }
 
   override lazy val node: HtmlElement = div(
     cls := "writing-exercise",
@@ -228,12 +231,28 @@ class WritingExercise(
       )
     ),
     Option.when(guided)(child.maybe <-- message),
-    Option.when(canStartAgain)(
-      button(
-        cls := "replay",
-        Tr("Start again", "Recommencer"),
-        onClick --> (_ => restart())
-      )
-    )
+    ending
   )
+
+  private def startAgain: HtmlElement = button(
+    typ := "button",
+    cls := "replay",
+    Tr("Start again", "Recommencer"),
+    onClick --> (_ => restart())
+  )
+
+  // started again once it is ended: till then, the box's frame rubs it out
+  private def ending: Modifier[HtmlElement] = end match {
+    case DrawingEnd.Done       => emptyMod
+    case DrawingEnd.StartAgain =>
+      child.maybe <-- ended.signal.map(Option.when(_)(startAgain))
+    case DrawingEnd.GoOnAnyTime(go) =>
+      child <-- ended.signal.map(isEnded =>
+        ContinueButton(go, Option.when(isEnded)(startAgain)).node
+      )
+    case DrawingEnd.GoOnOnceWritten(go) =>
+      child.maybe <-- ended.signal.map(
+        Option.when(_)(ContinueButton(go, startAgain).node)
+      )
+  }
 }

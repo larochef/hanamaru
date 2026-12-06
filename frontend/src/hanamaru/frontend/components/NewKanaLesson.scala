@@ -24,13 +24,6 @@ class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
   private def answer(sessionAnswer: SessionAnswer): Unit =
     bus.send(AppCommand.AnswerSession(session, sessionAnswer))
 
-  private def continueTo(next: Stage): HtmlElement = button(
-    cls := "primary",
-    Tr("Continue", "Continuer"),
-    onMountFocus,
-    onClick.mapTo(next) --> stage.writer
-  )
-
   private def heading: HtmlElement = div(
     cls := "character-heading",
     span(cls := "character-model", lang := "ja", kana.character),
@@ -43,9 +36,21 @@ class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
   // without the stylus, only shown
   private def shown: HtmlElement = div(
     heading,
-    if (stylus) WritingPractice(bus, kana.character).node
-    else StrokesOf(bus, kana.character, StrokeDemonstration(_).node),
-    continueTo(if (stylus) Stage.Guided else Stage.Read)
+    if (stylus)
+      WritingPractice(
+        bus,
+        kana.character,
+        DrawingEnd.GoOnAnyTime(() => stage.set(Stage.Guided))
+      ).node
+    else
+      StrokesOf(
+        bus,
+        kana.character,
+        StrokeDemonstration(
+          _,
+          DrawingEnd.GoOnAnyTime(() => stage.set(Stage.Read))
+        ).node
+      )
   )
 
   private def guided: HtmlElement = div(
@@ -57,15 +62,11 @@ class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
     StrokesOf(
       bus,
       kana.character,
-      strokes => {
-        val exercise =
-          WritingExercise(strokes, WritingStep.Guided, canStartAgain = true)
-        exercise.node.amend(
-          child.maybe <-- exercise.attempts
-            .filter(_.completed)
-            .map(_ => Some(continueTo(Stage.FromMemory)))
-        )
-      }
+      WritingExercise(
+        _,
+        WritingStep.Guided,
+        DrawingEnd.GoOnOnceWritten(() => stage.set(Stage.FromMemory))
+      ).node
     )
   )
 
@@ -83,17 +84,12 @@ class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
           WritingExercise(
             strokes,
             WritingStep.FromMemory,
-            canStartAgain = false
+            end = DrawingEnd.Done
           )
         exercise.node.amend(
           child.maybe <-- exercise.attempts.map(attempt =>
             Some(
-              button(
-                cls := "primary",
-                Tr("Continue", "Continuer"),
-                onMountFocus,
-                onClick.mapTo(SessionAnswer.Writing(attempt)) --> (answer(_))
-              )
+              ContinueButton(() => answer(SessionAnswer.Writing(attempt))).node
             )
           )
         )

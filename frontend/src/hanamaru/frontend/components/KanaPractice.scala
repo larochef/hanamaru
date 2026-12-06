@@ -50,7 +50,7 @@ class KanaPractice(bus: AppBus, shown: Signal[Option[Kana]])
         case WritingStep.Demonstration => StrokeDemonstration(strokes).node
         case _                         =>
           val exercise =
-            WritingExercise(strokes, shownStep, canStartAgain = true)
+            WritingExercise(strokes, shownStep, DrawingEnd.StartAgain)
           exercise.node.amend(child.maybe <-- recorded(exercise.attempts))
       }
     case Left(reason) =>

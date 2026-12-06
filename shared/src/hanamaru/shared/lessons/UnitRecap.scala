@@ -33,7 +33,14 @@ final case class RecapWord(
     meaning: ShortMeaning
 )
 
-final case class RecapKanji(kanji: Kanji, standing: KanjiStanding)
+/** A unit's kanji, where it stands, and the words the learner has met written
+  * with it, of every unit: those it is asked in once learned.
+  */
+final case class RecapKanji(
+    kanji: Kanji,
+    standing: KanjiStanding,
+    words: List[DictionaryWord]
+)
 
 /** A unit gathered to be gone over: its point (whose lesson is read again and
   * practised) and the first paragraph of its explanation, its theme, its words

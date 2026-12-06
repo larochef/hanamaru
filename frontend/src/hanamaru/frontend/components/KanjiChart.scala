@@ -48,6 +48,7 @@ class KanjiChart(bus: AppBus) extends ReactiveElement {
     .collect { case AppEvent.KnownKanjiLoaded(known) =>
       known
         .flatMap(_.kanji)
+        .filter(_.stage != KanjiStage.NotMet)
         .map(each => each.kanji.literal -> each.stage)
         .toMap
     }
@@ -84,7 +85,9 @@ class KanjiChart(bus: AppBus) extends ReactiveElement {
       known =>
         Seq(
           title := known.kanji.meanings.take(3).mkString(", "),
-          KanjiMark(known.stage).node,
+          Option.when(known.stage != KanjiStage.NotMet)(
+            KanjiMark(known.stage).node
+          ),
           span(cls := "known-kanji", lang := "ja", known.kanji.literal),
           span(
             cls := "known-reading",
@@ -125,9 +128,9 @@ class KanjiChart(bus: AppBus) extends ReactiveElement {
     ),
     div(
       cls := "kanji-marks",
-      KanjiStage.values.toList.map(stage =>
-        span(KanjiMark(stage).node, KanjiMark.said(stage))
-      )
+      KanjiStage.values.toList
+        .filter(_ != KanjiStage.NotMet)
+        .map(stage => span(KanjiMark(stage).node, KanjiMark.said(stage)))
     ),
     div(cls := "kanji-grid", children <-- kanji.map(_.map(cell)))
   )
