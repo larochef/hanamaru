@@ -17,7 +17,7 @@ final case class TypedReading(typed: Option[String], millis: Double)
   * are the page's, given as `more` and guarded by `claimAnswer`.
   */
 class ReadingQuestion(kana: Kana, more: Modifier[HtmlElement]*)
-    extends ReactiveElement {
+    extends ExerciseStep {
   private val shownAt = js.Date.now()
   private val sent = Var(false)
   private val readings = EventBus[TypedReading]()
@@ -44,26 +44,24 @@ class ReadingQuestion(kana: Kana, more: Modifier[HtmlElement]*)
     onMountFocus
   )
 
+  private def typed(): Unit =
+    Option(field.ref.value)
+      .filter(_.trim.nonEmpty)
+      .foreach(reading => send(Some(reading)))
+
+  val actions: Signal[ExerciseFrame.Actions] = Val(
+    ExerciseFrame.Actions.Answering(
+      AnswerActions.GiveUp.Offered(() => send(None)),
+      () => typed(),
+      Val(true)
+    )
+  )
+
   override lazy val node: HtmlElement = div(
     cls := "reading-question",
     p(cls := "placement-prompt", Tr("How is it read?", "Comment se lit-il ?")),
     span(cls := "placement-kana", lang := "ja", kana.character),
-    form(
-      onSubmit.preventDefault --> { _ =>
-        Option(field.ref.value)
-          .filter(_.trim.nonEmpty)
-          .foreach(typed => send(Some(typed)))
-      },
-      field,
-      button(typ := "submit", cls := "primary", Tr("Answer", "Valider"))
-    ),
-    div(
-      cls := "placement-escapes",
-      button(
-        Tr("I don't know", "Je ne sais pas"),
-        onClick --> (_ => send(None))
-      ),
-      more
-    )
+    form(onSubmit.preventDefault --> (_ => typed()), field),
+    Option.when(more.nonEmpty)(div(cls := "placement-escapes", more))
   )
 }

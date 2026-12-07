@@ -100,22 +100,7 @@ class VocabularyPage(bus: AppBus) extends ReactiveElement {
           },
       _.word.id.toString,
       _.knowing,
-      known => {
-        val word = known.word
-        Seq(
-          title := word.firstMeaning,
-          Option
-            .unless(word.usuallyKana)(
-              word.writings.headOption.map(span(lang := "ja", _))
-            )
-            .flatten,
-          span(
-            cls := "known-reading",
-            lang := "ja",
-            word.readings.headOption.getOrElse("")
-          )
-        )
-      },
+      KnownFaces.word,
       count =>
         if (count == 1) Tr("1 word", "1 mot")
         else Tr(s"$count words", s"$count mots"),
@@ -124,8 +109,8 @@ class VocabularyPage(bus: AppBus) extends ReactiveElement {
           bus,
           EventStream.fromValue(()),
           SeriesOf.Chosen(known.map(_.word.id)),
-          Some(close)
-        ).node
+          goOn = Some(close)
+        )
     ).node,
     h2(Tr("All the words", "Tous les mots")),
     p(

@@ -89,27 +89,31 @@ class GrammarPlacementPage(bus: AppBus) extends ReactiveElement {
           )
         )
       )
-    ),
-    div(
-      cls := "placement-escapes",
-      button(
-        Tr("I don't know", "Je ne sais pas"),
-        onClick --> (_ =>
-          answer(
-            GrammarPlacementAnswer
-              .Chosen(question.point.id, question.number, None)
-          )
-        )
-      ),
-      button(
-        Tr(
-          "I know no Japanese grammar",
-          "Je ne connais pas la grammaire japonaise"
-        ),
-        onClick --> (_ => answer(GrammarPlacementAnswer.GiveUp))
-      )
     )
   )
+
+  private def escapes(question: GrammarQuestion): ExerciseFrame.Actions =
+    ExerciseFrame.Actions.Choosing(
+      List(
+        ExerciseFrame.Action(
+          Tr(
+            "I know no Japanese grammar",
+            "Je ne connais pas la grammaire japonaise"
+          ),
+          () => answer(GrammarPlacementAnswer.GiveUp),
+          ExerciseFrame.Emphasis.Plain
+        ),
+        ExerciseFrame.Action(
+          Tr("I don't know", "Je ne sais pas"),
+          () =>
+            answer(
+              GrammarPlacementAnswer
+                .Chosen(question.point.id, question.number, None)
+            ),
+          ExerciseFrame.Emphasis.Plain
+        )
+      )
+    )
 
   private def result(state: GrammarPlacementState): HtmlElement = div(
     cls := "placement-result",
@@ -119,9 +123,9 @@ class GrammarPlacementPage(bus: AppBus) extends ReactiveElement {
       ul(
         state.results.map(result =>
           li(
+            cls := (if (result.passed) "is-right" else "is-wrong"),
             span(
-              cls := (if (result.passed) "last-answer is-right"
-                      else "last-answer is-failed"),
+              cls := "summary-sign",
               if (result.passed) "✓ " else "✗ "
             ),
             result.point.title
@@ -148,29 +152,60 @@ class GrammarPlacementPage(bus: AppBus) extends ReactiveElement {
     introduction(taken = true)
   )
 
+  private val questions: Signal[Option[(GrammarQuestion, Int)]] = state.map {
+    case Some(Right(now)) if now.started =>
+      now.question.map(_ -> now.results.size)
+    case _ => None
+  }
+
+  // the questions one by one, in the frame of every exercise
+  private val run = RunOf(
+    StepsOf(questions.map {
+      case Some((question, _)) =>
+        StepOf(asked(question), Val(escapes(question)))
+      case None => StepOf(div(), Val(ExerciseFrame.Actions.None))
+    }),
+    Val(ExerciseFrame.Progress.Unknown),
+    questions.map(_.isEmpty)
+  )
+
   override lazy val node: HtmlElement = div(
     cls := "placement-page",
-    PageLink(bus, Page.Grammar, cls := "back", Tr("← Grammar", "← Grammaire")),
-    h1(Tr("Grammar placement test", "Test de placement en grammaire")),
-    child <-- state.map {
-      case None => p(cls := "in-english", Tr("Loading…", "Chargement…"))
-      case Some(Left(reason))               => p(cls := "error", reason)
-      case Some(Right(now)) if !now.started => introduction(taken = false)
-      case Some(Right(now))                 =>
-        now.question match {
-          case Some(question) =>
-            div(
-              p(
-                cls := "in-english",
-                Tr(
-                  s"Points decided: ${now.results.size}",
-                  s"Points tranchés : ${now.results.size}"
-                )
-              ),
-              asked(question)
-            )
-          case None => result(now)
-        }
-    }
+    child.maybe <-- state.map {
+      case Some(Right(now)) if now.started && now.question.nonEmpty => None
+      case shown                                                    =>
+        Some(
+          div(
+            PageLink(
+              bus,
+              Page.Grammar,
+              cls := "back",
+              Tr("← Grammar", "← Grammaire")
+            ),
+            h1(Tr("Grammar placement test", "Test de placement en grammaire")),
+            shown match {
+              case None => p(cls := "in-english", Tr("Loading…", "Chargement…"))
+              case Some(Left(reason))               => p(cls := "error", reason)
+              case Some(Right(now)) if !now.started =>
+                introduction(taken = false)
+              case Some(Right(now)) => result(now)
+            }
+          )
+        )
+    },
+    div(
+      hidden <-- questions.map(_.isEmpty),
+      ExerciseFrame(
+        // how many points it has decided, a point taking one question or two
+        questions.map(now =>
+          Tr(
+            s"Grammar placement test · points decided: ${now.fold(0)(_._2)}",
+            s"Test de placement en grammaire · points tranchés : ${now.fold(0)(_._2)}"
+          )
+        ),
+        run,
+        Some(() => bus.send(AppCommand.ShowPage(Page.Grammar)))
+      ).node
+    )
   )
 }

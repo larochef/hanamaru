@@ -1,5 +1,6 @@
 package hanamaru.backend.session
 
+import hanamaru.backend.answers.AnswerReviews
 import hanamaru.backend.learner.*
 import hanamaru.backend.writing.{WritingAttempts, WritingReview}
 import hanamaru.shared.kana.Kana
@@ -66,7 +67,14 @@ final class ExpressSessions(
             at,
             studySession = Some(id)
           )
-          Some(ReadingResult(character, right, Kana.shownReading(kana)))
+          Some(
+            ReadingResult(
+              character,
+              right,
+              Kana.shownReading(kana),
+              AnswerReviews.typed(typed.map(_.toLowerCase), kana.romaji, right)
+            )
+          )
         case SessionAnswer.Writing(attempt) =>
           attempts.record(attempt)
           writing.reviewed(attempt, at, Some(id))

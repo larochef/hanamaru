@@ -82,8 +82,13 @@ object AppCommand {
   /** Asks for exercises on a lesson's point. */
   final case class LoadExercises(point: String) extends AppCommand
 
-  /** Starts a free practice: its first exercise, the others being written. */
-  case object StartFreePractice extends AppCommand
+  /** Asks what a free practice may be on. */
+  case object LoadFreeChoices extends AppCommand
+
+  /** Starts a free practice on what is chosen: its first exercise, the next one
+    * being written.
+    */
+  final case class StartFreePractice(choice: FreeChoice) extends AppCommand
 
   /** Asks for a free practice's exercise, once written. */
   final case class LoadFreeExercise(practice: Long, index: Int)

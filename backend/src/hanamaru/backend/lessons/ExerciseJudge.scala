@@ -1,8 +1,10 @@
 package hanamaru.backend.lessons
 
+import hanamaru.backend.answers.AnswerReviews
 import hanamaru.backend.kanji.{KanjiHand, KanjiReadings}
 import hanamaru.backend.models.LlamaClient
 import hanamaru.backend.reference.{Analyser, SentenceLayout}
+import hanamaru.shared.answers.*
 import hanamaru.shared.kana.Romaji
 import hanamaru.shared.lessons.*
 import hanamaru.shared.text.SentencePart
@@ -14,7 +16,8 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 
 /** An exercise's answer judged: by the code when it is the one expected; else
   * by the tutor, who says whether it is right all the same, corrects it and
-  * explains, in French.
+  * explains, in French; its result said as every exercise says it
+  * ([[ExerciseJudge.reviewed]]).
   */
 final class ExerciseJudge(
     client: LlamaClient,
@@ -23,12 +26,20 @@ final class ExerciseJudge(
 ) {
   import ExerciseJudge.*
 
-  def judged(answer: ExerciseAnswer): ExerciseVerdict = {
+  def judged(answer: ExerciseAnswer): ExerciseVerdict =
+    reviewed(
+      answer,
+      alone(answer),
+      asKana(answer.answer, answer.exercise.parts)
+    )
+
+  // an answer judged, before its result is said
+  private def alone(answer: ExerciseAnswer): Alone = {
     val exercise = answer.exercise
     exercise.kind match {
       case ExerciseKind.Particle => particles(exercise, answer.answer)
       case ExerciseKind.Form if answer.answer == exercise.expected =>
-        ExerciseVerdict(right = true, byTutor = false, None, None)
+        Alone(right = true, byTutor = false, None, None)
       case ExerciseKind.Form =>
         val filled = exercise.parts
           .map(part => if (part.marked) answer.answer else part.text)
@@ -44,9 +55,9 @@ final class ExerciseJudge(
             particleSchema
           )
           .fold(
-            _ => ExerciseVerdict(right = false, byTutor = false, None, None),
+            _ => Alone(right = false, byTutor = false, None, None),
             judgement =>
-              ExerciseVerdict(
+              Alone(
                 judgement.alsoCorrect,
                 byTutor = true,
                 None,
@@ -54,10 +65,10 @@ final class ExerciseJudge(
               )
           )
       case ExerciseKind.Meaning if answer.answer.isBlank =>
-        ExerciseVerdict(right = false, byTutor = false, None, None)
+        Alone(right = false, byTutor = false, None, None)
       case ExerciseKind.Meaning
           if inFrench(answer.answer) == inFrench(exercise.expected) =>
-        ExerciseVerdict(right = true, byTutor = false, None, None)
+        Alone(right = true, byTutor = false, None, None)
       case ExerciseKind.Meaning =>
         client
           .structured[MeaningJudgement](
@@ -71,7 +82,7 @@ final class ExerciseJudge(
           .fold(
             // the tutor away: the learner compares with the meaning shown
             _ =>
-              ExerciseVerdict(
+              Alone(
                 right = false,
                 byTutor = false,
                 None,
@@ -79,23 +90,39 @@ final class ExerciseJudge(
                 toSelfGrade = true
               ),
             judgement =>
-              ExerciseVerdict(
+              Alone(
                 judgement.correct,
                 byTutor = true,
                 None,
                 Some(judgement.explanation)
               )
           )
+      // read in kana, either kana: the reading, not the script, is asked
+      case ExerciseKind.Reading =>
+        val read = normalised(answer.answer)
+        val expected = normalised(exercise.expected)
+        if (read.nonEmpty && read == expected)
+          Alone(right = true, byTutor = false, None, None)
+        else if (read.nonEmpty && asSpoken(read) == asSpoken(expected))
+          Alone(
+            right = true,
+            byTutor = false,
+            None,
+            Some(
+              "Juste, à l'orthographe des particules près : は, へ et を se lisent « wa », « é » et « o » mais s'écrivent ainsi."
+            )
+          )
+        else Alone(right = false, byTutor = false, None, None)
       // a kanji written is kept as the kanji's review, not judged here
       case ExerciseKind.KanjiWriting =>
-        ExerciseVerdict(right = true, byTutor = false, None, None)
+        Alone(right = true, byTutor = false, None, None)
       case ExerciseKind.Translation =>
         // the kanji written read back as the kana they stand for
         val inKana = asKana(answer.answer, exercise.parts)
         val typed = normalised(inKana)
         val expected = normalised(exercise.expected)
         if (written(inKana) == written(exercise.expected)) {
-          ExerciseVerdict(
+          Alone(
             right = true,
             byTutor = false,
             None,
@@ -104,7 +131,7 @@ final class ExerciseJudge(
         } else if (typed == expected) {
           // right, but in the other script: said, the words in katakana named
           val inKatakana = exercise.parts.map(_.text).filter(Romaji.isKatakana)
-          ExerciseVerdict(
+          Alone(
             right = true,
             byTutor = false,
             None,
@@ -120,7 +147,7 @@ final class ExerciseJudge(
         } else if (
           typed.nonEmpty && uncontracted(typed) == uncontracted(expected)
         ) {
-          ExerciseVerdict(
+          Alone(
             right = true,
             byTutor = false,
             None,
@@ -129,7 +156,7 @@ final class ExerciseJudge(
             )
           )
         } else if (typed.nonEmpty && asSpoken(typed) == asSpoken(expected)) {
-          ExerciseVerdict(
+          Alone(
             right = true,
             byTutor = false,
             None,
@@ -138,10 +165,10 @@ final class ExerciseJudge(
             )
           )
         } else if (typed.isEmpty) {
-          ExerciseVerdict(right = false, byTutor = false, None, None)
+          Alone(right = false, byTutor = false, None, None)
         } else if (pointRight(typed, nounsOf(exercise))) {
           val point = exercise.parts.filter(_.marked).map(_.text).distinct
-          ExerciseVerdict(
+          Alone(
             right = true,
             byTutor = false,
             None,
@@ -161,9 +188,9 @@ final class ExerciseJudge(
               maxTokens = 768
             )
             .fold(
-              _ => ExerciseVerdict(right = false, byTutor = false, None, None),
+              _ => Alone(right = false, byTutor = false, None, None),
               judgement =>
-                ExerciseVerdict(
+                Alone(
                   judgement.correct,
                   byTutor = true,
                   Option
@@ -209,16 +236,16 @@ final class ExerciseJudge(
   private def particles(
       exercise: LessonExercise,
       answer: String
-  ): ExerciseVerdict = {
+  ): Alone = {
     val expected = exercise.expected.split(" ", -1).toList
     val typed = answer
       .split(" ", -1)
       .toList
       .map(each => Romaji.asHiragana(Romaji.toKana(each.trim, finished = true)))
       .padTo(expected.size, "")
-    val unjudged = ExerciseVerdict(right = false, byTutor = false, None, None)
+    val unjudged = Alone(right = false, byTutor = false, None, None)
     if (typed == expected) {
-      ExerciseVerdict(right = true, byTutor = false, None, None)
+      Alone(right = true, byTutor = false, None, None)
     } else if (typed.exists(_.isEmpty)) {
       unjudged
     } else if (typed.map(asSpoken) == expected.map(asSpoken)) {
@@ -252,7 +279,7 @@ final class ExerciseJudge(
         .fold(
           _ => unjudged,
           judgement =>
-            ExerciseVerdict(
+            Alone(
               judgement.alsoCorrect,
               byTutor = true,
               None,
@@ -298,6 +325,127 @@ final class ExerciseJudge(
 }
 
 object ExerciseJudge {
+
+  /** An answer judged, as [[ExerciseVerdict]] says it, before its result is
+    * said.
+    */
+  final case class Alone(
+      right: Boolean,
+      byTutor: Boolean,
+      correction: Option[List[SentencePart]],
+      explanation: Option[String],
+      toSelfGrade: Boolean = false
+  )
+
+  /** An answer judged, its result said: what was sent against what was expected
+    * (the tutor's correction, when it gave one), each difference; right but for
+    * differences, nearly; wrong but for details of kana (a tenten, a kana's
+    * size, its script), nearly too, counted as right; judged right by the tutor
+    * in another wording, nothing compared.
+    */
+  def reviewed(
+      answer: ExerciseAnswer,
+      judged: Alone,
+      readBack: String
+  ): ExerciseVerdict = {
+    val exercise = answer.exercise
+    val (sent, expected) = compared(exercise, answer.answer, judged, readBack)
+    val comparison = (sent, expected) match {
+      case (Some(left), Some(right)) =>
+        Some(
+          if (exercise.kind == ExerciseKind.Meaning)
+            Comparison(
+              List(Compared(left, Mark.Same)),
+              List(Compared(right, Mark.Same))
+            )
+          else AnswerReviews.characters(left, right)
+        )
+      case _ => None
+    }
+    val differences = comparison.toList.flatMap(AnswerReviews.faults)
+    val details = differences.nonEmpty &&
+      differences.forall(_.judgement == Judgement.Nearly)
+    // wrong for details alone: nearly, counted as right
+    val right = judged.right || (details && !judged.byTutor &&
+      !judged.toSelfGrade && exercise.kind != ExerciseKind.Meaning)
+    val judgement =
+      if (!right) Judgement.Wrong
+      else if (differences.nonEmpty) Judgement.Nearly
+      else Judgement.Right
+    val empty = answer.answer.forall(each => each.isWhitespace)
+    ExerciseVerdict(
+      right,
+      judged.byTutor,
+      judged.correction,
+      judged.explanation,
+      judged.toSelfGrade,
+      AnswerReview(
+        judgement,
+        Option.when(empty && !right)(AnswerReviews.noAnswer),
+        judged.byTutor,
+        comparison,
+        Option.unless(empty)(differences).toList.flatten,
+        judged.explanation
+      )
+    )
+  }
+
+  // what is compared of an answer: the sentence as filled against the
+  // sentence expected, for particles and forms; the reading, or the sentence
+  // written (`readBack`, its kanji read back in kana), against the expected
+  // one, or the tutor's correction of it; a
+  // meaning against the sentence's, as they are; judged right by the tutor in
+  // another wording, nothing
+  private def compared(
+      exercise: LessonExercise,
+      answer: String,
+      judged: Alone,
+      readBack: String
+  ): (Option[String], Option[String]) = {
+    def filled(blanks: List[String]): String =
+      exercise.parts
+        .foldLeft((List.empty[String], blanks)) {
+          case ((done, next :: rest), part) if part.marked =>
+            (done :+ next, rest)
+          case ((done, left), part) => (done :+ part.text, left)
+        }
+        ._1
+        .mkString
+    val inKana =
+      Romaji.asHiragana(Romaji.toKana(answer.trim, finished = true))
+    val corrected =
+      judged.correction.map(parts => written(parts.map(_.text).mkString))
+    val tutorElsewhere = judged.byTutor && judged.right
+    exercise.kind match {
+      case ExerciseKind.KanjiWriting => (None, None)
+      case _ if tutorElsewhere       => (None, None)
+      case ExerciseKind.Particle     =>
+        val typed = answer
+          .split(" ", -1)
+          .toList
+          .map(each =>
+            Romaji.asHiragana(Romaji.toKana(each.trim, finished = true))
+          )
+        (
+          Some(filled(typed.map(each => if (each.isEmpty) "＿" else each))),
+          Some(filled(exercise.expected.split(" ", -1).toList))
+        )
+      case ExerciseKind.Form =>
+        (Some(filled(List(answer))), Some(filled(List(exercise.expected))))
+      case ExerciseKind.Meaning =>
+        (Some(answer.trim).filter(_.nonEmpty), Some(exercise.french))
+      case ExerciseKind.Reading =>
+        (
+          Some(written(Romaji.asHiragana(inKana))),
+          Some(written(Romaji.asHiragana(exercise.expected)))
+        )
+      case ExerciseKind.Translation =>
+        (
+          Some(written(Romaji.toKana(readBack.trim, finished = true))),
+          corrected.orElse(Some(written(exercise.expected)))
+        )
+    }
+  }
 
   final case class ParticleJudgement(alsoCorrect: Boolean, explanation: String)
 

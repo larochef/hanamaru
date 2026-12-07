@@ -170,8 +170,8 @@ class HomePage(bus: AppBus) extends ReactiveElement {
           Tr("Free practice", "Entraînement libre")
         ),
         Tr(
-          ": sentences on everything learned so far, to translate both ways.",
-          " : des phrases sur tout ce qui est appris, à traduire dans les deux sens."
+          ": sentences and short texts on what you choose of what you have learned, to translate both ways or read.",
+          " : des phrases et de petits textes sur ce que tu choisis de ce que tu as appris, à traduire dans les deux sens ou à lire."
         )
       ),
       li(

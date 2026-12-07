@@ -1,5 +1,6 @@
 package hanamaru.shared.lessons
 
+import hanamaru.shared.answers.AnswerReview
 import hanamaru.shared.kanji.KanjiExercise
 import hanamaru.shared.text.SentencePart
 
@@ -25,6 +26,11 @@ enum ExerciseKind {
     * the tutor, or, without it, by the learner.
     */
   case Meaning
+
+  /** The sentence given in Japanese, the words whose kanji are met in kanji,
+    * without their reading: its reading written in kana.
+    */
+  case Reading
 
   /** A word of the sentence whose kanji is being learned, the kanji written
     * with the stylus: a review of the kanji's writing, not of the point.
@@ -59,33 +65,26 @@ final case class ExerciseAnswer(exercise: LessonExercise, answer: String)
 /** An answer judged: whether it is right, and when the code could not tell by
   * itself, by the tutor (`byTutor`), with its correction (in kana, spaced) and
   * its explanation, in French; or left to the learner (`toSelfGrade`: a
-  * meaning, the tutor away), shown the expected one.
+  * meaning, the tutor away), shown the expected one; its result as every
+  * exercise shows it (`review`).
   */
 final case class ExerciseVerdict(
     right: Boolean,
     byTutor: Boolean,
     correction: Option[List[SentencePart]],
     explanation: Option[String],
-    toSelfGrade: Boolean = false
+    toSelfGrade: Boolean,
+    review: AnswerReview
 )
 
 /** What exercises are on: a lesson's point, recorded as its review once done;
-  * or everything learned so far, freely, recorded as nothing.
+  * or what the learner chose among what they have learned, freely, recorded as
+  * nothing.
   */
 enum ExercisesOf {
   case Lesson(point: String)
-  case Free
+  case Free(choice: FreeChoice)
 }
-
-/** An exercise of a free practice: the one at `index` of `total`, written by
-  * the tutor while the learner answered those before.
-  */
-final case class FreeExercise(
-    practice: Long,
-    index: Int,
-    total: Int,
-    exercise: LessonExercise
-)
 
 /** A lesson's exercises done: each one's kind, and whether it was right. */
 final case class ExercisesDone(point: String, outcomes: List[ExerciseOutcome])
@@ -109,11 +108,6 @@ object ExerciseKind {
 object LessonExercise {
   given JsonValueCodec[List[LessonExercise]] = JsonCodecMaker.make
   given Schema[LessonExercise] = Schema.derived
-}
-
-object FreeExercise {
-  given JsonValueCodec[FreeExercise] = JsonCodecMaker.make
-  given Schema[FreeExercise] = Schema.derived
 }
 
 object ExerciseAnswer {

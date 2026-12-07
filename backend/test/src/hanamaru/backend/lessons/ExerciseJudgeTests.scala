@@ -4,8 +4,9 @@ import hanamaru.backend.reference.Download
 import hanamaru.backend.kanji.{KanjiHand, KanjiHandTests}
 
 import hanamaru.backend.models.*
+import hanamaru.shared.answers.Judgement
 import hanamaru.shared.lessons.*
-import hanamaru.shared.text.{PartWord, SentencePart}
+import hanamaru.shared.text.{KanjiShown, PartWord, SentencePart}
 
 import java.net.http.HttpClient
 import java.nio.file.Files
@@ -53,7 +54,40 @@ object ExerciseJudgeTests extends TestSuite {
   private val form = exercise(ExerciseKind.Form, "ました")
   private val meaning = exercise(ExerciseKind.Meaning, "Je suis étudiant.")
 
+  private val reading = Exercises.reading(
+    "wa",
+    List(
+      SentencePart(
+        "わたし",
+        false,
+        false,
+        None,
+        Some("私"),
+        KanjiShown.WithReading
+      ),
+      SentencePart("は", true, false),
+      SentencePart("がくせい", false, true, None, Some("学生"), KanjiShown.Kanji),
+      SentencePart("です。", false, false)
+    ),
+    "私は学生です。",
+    "Je suis étudiant."
+  )
+
   val tests: Tests = Tests {
+    test("a sentence read: its kanji without their reading, read in kana") {
+      def judged(answer: String) =
+        judge.judged(ExerciseAnswer(reading, answer))
+      assert(
+        reading.parts.forall(_.shownAs != KanjiShown.WithReading),
+        reading.expected == "わたしはがくせいです。",
+        judged("わたし は がくせい です").right,
+        judged("ワタシハガクセイデス").right,
+        judged("わたしわがくせいです").explanation.nonEmpty,
+        judged("わたしわがくせいです").right,
+        !judged("わたしはせんせいです").right,
+        !judged("").right
+      )
+    }
     test("the form expected is right; another, no tutor to judge it, not") {
       assert(judge.judged(ExerciseAnswer(form, "ました")).right)
       assert(!judge.judged(ExerciseAnswer(form, "ます")).right)
@@ -68,13 +102,12 @@ object ExerciseJudgeTests extends TestSuite {
       assert(!none.right, !none.toSelfGrade)
     }
     test("the particle expected is right, by the code") {
+      val verdict = judge.judged(ExerciseAnswer(particle, "は"))
       assert(
-        judge.judged(ExerciseAnswer(particle, "は")) == ExerciseVerdict(
-          right = true,
-          byTutor = false,
-          None,
-          None
-        )
+        verdict.right,
+        !verdict.byTutor,
+        verdict.review.judgement == Judgement.Right,
+        verdict.review.faults.isEmpty
       )
     }
     test("particles typed in romaji or kana, each in its blank") {
@@ -93,18 +126,33 @@ object ExerciseJudgeTests extends TestSuite {
         judge.judged(ExerciseAnswer(two, "の は")).right,
         !judge.judged(ExerciseAnswer(two, "no ")).right
       )
-      // said as heard: wrong, its spelling explained
+      // said as heard: wrong, its spelling explained, the particle marked in
+      // the sentence filled
       val heard = judge.judged(ExerciseAnswer(two, "no wa"))
-      assert(!heard.right, heard.explanation.exists(_.contains("ha, he, wo")))
+      assert(
+        !heard.right,
+        heard.explanation.exists(_.contains("ha, he, wo")),
+        heard.review.faults.map(_.said.french) == List("わ au lieu de は")
+      )
     }
     test("another particle, with no tutor to judge it, is not right") {
       val verdict = judge.judged(ExerciseAnswer(particle, "も"))
       assert(!verdict.right, !verdict.byTutor)
     }
     test("a translation as expected, whatever its spaces and punctuation") {
+      val verdict = judge.judged(ExerciseAnswer(translation, "わたしは がくせいです"))
       assert(
-        judge.judged(ExerciseAnswer(translation, "わたしは がくせいです")) ==
-          ExerciseVerdict(right = true, byTutor = false, None, None)
+        verdict.right,
+        verdict.explanation.isEmpty,
+        verdict.review.judgement == Judgement.Right
+      )
+      // a tenten left out: a detail, nearly, counted as right
+      val detail = judge.judged(ExerciseAnswer(translation, "わたしは かくせいです"))
+      assert(
+        detail.right,
+        detail.review.judgement == Judgement.Nearly,
+        detail.review.faults.map(_.said.french) ==
+          List("か au lieu de が (tenten ou maru)")
       )
     }
     test("a slip in a word: right for the lesson, the slip said") {
@@ -196,13 +244,12 @@ object ExerciseJudgeTests extends TestSuite {
       )
     }
     test("nothing typed is not right, and the tutor is not asked") {
+      val verdict = judge.judged(ExerciseAnswer(translation, ""))
       assert(
-        judge.judged(ExerciseAnswer(translation, "")) == ExerciseVerdict(
-          right = false,
-          byTutor = false,
-          None,
-          None
-        )
+        !verdict.right,
+        !verdict.byTutor,
+        verdict.review.judgement == Judgement.Wrong,
+        verdict.review.summary.exists(_.french == "Pas de réponse donnée")
       )
     }
   }

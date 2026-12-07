@@ -1,5 +1,6 @@
 package hanamaru.shared.vocabulary
 
+import hanamaru.shared.answers.AnswerReview
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.learner.Grade
 import hanamaru.shared.text.SentencePart
@@ -134,12 +135,14 @@ enum Verdict {
   * learner is to say), whether the tutor recognised it as one of the meanings,
   * which it names, missed, how many questions later it is asked again, and,
   * answered in kana where the learner writes some of the word's kanji, the word
-  * as they write it (`inKanji`), to remind them.
+  * as they write it (`inKanji`), to remind them; and the answer's result as
+  * every exercise shows it (`review`).
   */
 final case class VocabularyVerdict(
     verdict: Verdict,
     grade: Option[Grade],
     tutorMatched: Option[String],
+    review: AnswerReview,
     comesBack: Option[Int] = None,
     inKanji: Option[String] = None
 )

@@ -404,6 +404,32 @@
     ]
   },
   {
+    "id": "rentaishi",
+    "level": 5,
+    "title": "大きな, こんな : des mots qui ne vont que devant un nom",
+    "pattern": "大きな〜・こんな〜",
+    "requires": ["i-adjectives", "na-adjectives", "kosoado"],
+    "explanation": [
+      "大きな et 小さな veulent dire « grand » et « petit », comme 大きい et 小さい, mais ils ne se placent que devant un nom : 大きな木, 小さな猫. Devant un nom, les deux se disent : 大きな家, 大きい家.",
+      "En fin de phrase, seuls 大きい et 小さい conviennent : この木は大きいです, jamais 大きなです. 大きな n'est pas un adjectif en な : pas de 大きだ, pas de 大きではありません.",
+      "こんな, そんな, あんな et どんな suivent la série こ・そ・あ・ど et ne vont, eux aussi, que devant un nom : こんな本, « un livre comme celui-ci » ; どんな人ですか, « quel genre de personne est-ce ? ».",
+      "Ces mots à part, qui ne font que qualifier le nom qui les suit, s'appellent 連体詞 (rentaishi) : ils ne se conjuguent pas."
+    ],
+    "examples": [
+      { "japanese": "庭に大きな木があります。", "french": "Il y a un grand arbre dans le jardin." },
+      { "japanese": "小さな猫がいます。", "french": "Il y a un petit chat." },
+      { "japanese": "こんな本は面白いです。", "french": "Ce genre de livre est intéressant." },
+      { "japanese": "どんな人ですか。", "french": "Quel genre de personne est-ce ?" }
+    ],
+    "theme": "Décrire : quelle taille, quel genre",
+    "words": ["大きな", "小さな", "こんな", "そんな", "あんな", "どんな", "色々"],
+    "placement": [
+      { "sentence": "＿木があります。", "french": "Il y a un grand arbre.", "choices": ["おおきな", "おおきだ", "おおきの"], "answer": "おおきな", "written": "大きな" },
+      { "sentence": "＿人ですか。", "french": "Quel genre de personne est-ce ?", "choices": ["どんな", "どう", "どこ"], "answer": "どんな" }
+    ],
+    "signature": [[{ "forms": ["大きな", "小さな", "こんな", "そんな", "あんな", "どんな"], "pos": "連体詞" }]]
+  },
+  {
     "id": "time",
     "level": 5,
     "title": "Les nombres et l'heure : 〜じに",
@@ -515,6 +541,34 @@
       { "sentence": "日本へ行き＿です。", "french": "Je veux aller au Japon.", "choices": ["たい", "ましょう", "ます"], "answer": "たい" }
     ],
     "signature": [[{ "form": "たい", "pos": "助動詞" }]]
+  },
+  {
+    "id": "ni-iku",
+    "level": 5,
+    "title": "〜に行きます : aller faire",
+    "pattern": "〜に行きます・来ます",
+    "requires": ["masu", "ni-he", "wo"],
+    "explanation": [
+      "Pour dire qu'on va quelque part pour y faire quelque chose, on prend le verbe en ます sans ます (買います → 買い), puis に, puis 行きます, 来ます ou 帰ります : 買いに行きます, « je vais acheter ».",
+      "Le verbe garde ce qui le complète : 本を借りに行きます, « je vais emprunter un livre ». Le lieu se dit avant, avec へ ou に, comme d'habitude : 図書館へ本を借りに行きます.",
+      "Avec un nom d'action, celui qui se dit aussi avec する (買い物, 散歩, 旅行), on met le nom seul devant に : 買い物に行きます, « je vais faire les courses »."
+    ],
+    "examples": [
+      { "japanese": "図書館へ本を借りに行きます。", "french": "Je vais à la bibliothèque emprunter un livre." },
+      { "japanese": "駅へ友達を迎えに行きます。", "french": "Je vais chercher mon ami à la gare." },
+      { "japanese": "明日、映画を見に来ますか。", "french": "Tu viens voir un film demain ?" },
+      { "japanese": "日曜日に買い物に行きます。", "french": "Dimanche, je vais faire les courses." }
+    ],
+    "theme": "Les sorties : où l'on va, pour quoi faire",
+    "words": ["迎える", "借りる", "花見", "見物", "プール", "動物園", "美術館", "コンビニ"],
+    "placement": [
+      { "sentence": "本を借り＿行きます。", "french": "Je vais emprunter un livre.", "choices": ["に", "を", "で"], "answer": "に" },
+      { "sentence": "友達を＿に行きます。", "french": "Je vais chercher mon ami.", "choices": ["むかえ", "むかえる", "むかえて"], "answer": "むかえ", "written": "迎え" }
+    ],
+    "signature": [
+      [{ "pos": "動詞", "conjugation": "連用形" }, { "form": "に", "pos": "助詞,格助詞" }, { "forms": ["行く", "来る", "帰る"] }],
+      [{ "pos": "名詞,普通名詞,サ変可能" }, { "form": "に", "pos": "助詞,格助詞" }, { "forms": ["行く", "来る", "帰る"] }]
+    ]
   },
   {
     "id": "mashou",

@@ -60,7 +60,9 @@ enum Page {
   /** The questions asked to the tutor, and a question of one's own. */
   case Questions
 
-  /** Free practice: sentences on everything learned so far, both ways. */
+  /** Free practice: sentences on what the learner chooses, asked as they
+    * choose.
+    */
   case FreePractice
 
   /** The settings: the tutor's server and model. */

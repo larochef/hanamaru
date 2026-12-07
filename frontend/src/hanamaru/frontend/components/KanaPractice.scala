@@ -13,7 +13,7 @@ import com.raquo.laminar.api.L.*
   * memory, it is a review of the kana's writing.
   */
 class KanaPractice(bus: AppBus, shown: Signal[Option[Kana]])
-    extends ReactiveElement {
+    extends ExerciseStep {
 
   private val ready: Signal[Boolean] = bus.events.events
     .collect { case AppEvent.ServerChecked(status) =>
@@ -41,27 +41,39 @@ class KanaPractice(bus: AppBus, shown: Signal[Option[Kana]])
       }
       .startWith(None)
 
-  private def exercise(
-      loaded: Option[AppResult[CharacterStrokes]],
-      shownStep: WritingStep
-  ): Option[HtmlElement] = loaded.map {
-    case Right(strokes) =>
-      shownStep match {
-        case WritingStep.Demonstration => StrokeDemonstration(strokes).node
-        case _                         =>
-          val exercise =
-            WritingExercise(strokes, shownStep, DrawingEnd.StartAgain)
-          exercise.node.amend(child.maybe <-- recorded(exercise.attempts))
+  private val exercise: Signal[Option[ExerciseStep]] =
+    strokes.combineWith(step.signal).map { (loaded, shownStep) =>
+      loaded.map {
+        case Right(strokes) =>
+          shownStep match {
+            case WritingStep.Demonstration => StrokeDemonstration(strokes)
+            case _                         =>
+              val exercise =
+                WritingExercise(bus, strokes, shownStep, DrawingEnd.StartAgain)
+              StepOf(
+                exercise.node.amend(
+                  child.maybe <-- recorded(exercise.attempts)
+                ),
+                exercise.actions
+              )
+          }
+        case Left(reason) =>
+          StepOf(
+            p(
+              cls := "is-failed",
+              Tr(
+                s"The strokes could not be loaded: $reason",
+                s"Les traits n'ont pas pu être chargés : $reason"
+              )
+            ),
+            Val(ExerciseFrame.Actions.None)
+          )
       }
-    case Left(reason) =>
-      p(
-        cls := "is-failed",
-        Tr(
-          s"The strokes could not be loaded: $reason",
-          s"Les traits n'ont pas pu être chargés : $reason"
-        )
-      )
-  }
+    }
+
+  val actions: Signal[ExerciseFrame.Actions] = exercise.flatMapSwitch(
+    _.fold(Val(ExerciseFrame.Actions.None))(_.actions)
+  )
 
   // each attempt kept, and when the character comes back if it was a review
   private def recorded(
@@ -127,6 +139,6 @@ class KanaPractice(bus: AppBus, shown: Signal[Option[Kana]])
     shown.changes.mapTo(WritingStep.Demonstration) --> step.writer,
     child.maybe <-- shown.map(_.map(heading)),
     stepTabs,
-    child.maybe <-- strokes.combineWith(step.signal).map(exercise)
+    child.maybe <-- exercise.map(_.map(_.node))
   )
 }

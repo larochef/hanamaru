@@ -1,6 +1,6 @@
 # 06 — Curriculum and lessons
 
-**Status:** built: units (a point, a theme, its words, its symbols), 71 points covering N5, N4 and the start of N3, lessons with vocabulary, reading texts, exercises, placement and sessions
+**Status:** built: units (a point, a theme, its words, its symbols), 73 points covering N5, N4 and the start of N3, lessons with vocabulary, reading texts, exercises, placement and sessions
 
 ## Intent
 
@@ -131,7 +131,8 @@ can be repeated with fresh content until it is acquired.
   is tapped for its dictionary form, reading and meanings (JMdict's French,
   then its first English sense). ます has no text: with only it learned, a
   text of several sentences cannot be made.
-- **Exercises** (built), asked on the lesson page, in the sentences of the
+- **Exercises** (built), opened from the lesson page ("Practise") in a
+  pop-in over it, in the frame of every exercise ([`09`](09-sessions.md)), in the sentences of the
   point's examples and of a new reading text that show it, each asked once:
   - **the particles typed** (when the point has a particle): the sentence
     with a blank for every particle learned so far it has, the point's and
@@ -179,7 +180,9 @@ can be repeated with fresh content until it is acquired.
   explained); a sentence right but for at most two slips within its nouns,
   as the analyser reads them (にほん for にほんご, たなかさ for たなかさん),
   right, the slip said: the exercises review the point, not the words around
-  it. Its point, particles, endings and conjugated words take no slip: one
+  it. A sentence wrong only for kana details (tenten, small or large kana, a
+  long vowel) is right, nearly, as a typed word is
+  ([`08`](08-vocabulary-practice.md)). Its point, particles, endings and conjugated words take no slip: one
   there is a mistake of grammar (が for は, ません for ます). Anything else goes to the tutor (`ExerciseJudge`), who says
   whether it is right all the same (に for へ, another wording, a subject left
   out), corrects the learner's sentence as little as possible, and explains in
@@ -203,6 +206,15 @@ can be repeated with fresh content until it is acquired.
 - **Repeating a lesson** brings a new text and new exercises on the same point
   and vocabulary. A lesson is *acquired* when its items are stable in the
   learner model, not after a set number of repetitions.
+- **大きな, こんな** (`rentaishi`): words that only go before a noun, after
+  あります rather than with the adjectives. The tutor reaches for 大きな in
+  every free sentence, refused as not learned. A point put before the
+  unit under way would become the unit under way, the first not left: put
+  where it is, it comes next.
+- **〜に行きます** (`ni-iku`, after 〜たい, the verb's ます stem too):
+  added once the tutor wrote 買いに行きますか in free sentences. A pattern
+  no point names is never "not learned yet", so the code let it through;
+  the point's signature now refuses it before its unit.
 - **Explanations are in French.** The skeleton's explanations are reviewed text;
   the tutor adds explanations on demand ("why は and not が here?").
 

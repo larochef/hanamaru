@@ -164,13 +164,13 @@ final class Exercises(
       choices ++ translated ++ meanings ++ kanjiToWrite
     }
 
-  /** What a free practice is on, apart from the lessons: the index of the last
-    * point learned, and `count` targets drawn evenly on everything learned so
-    * far ([[FreePractice.targets]]). Nothing learned yet, none.
+  /** What a free practice draws from ([[FreePractice.Pool]]), with the index of
+    * the last point learned: the points up to it, the words met (verbs and
+    * adjectives once the point that says them is learned), the kanji met that a
+    * word met is written with, its other kanji met too (else it is shown in
+    * kana). Nothing learned yet, nothing.
     */
-  def freeTargets(
-      count: Int
-  ): Either[String, (Int, List[TextWriter.Target])] =
+  def freePool(): Either[String, (Int, FreePractice.Pool)] =
     for {
       analysis <- analyser().toRight("The Japanese analyser is not ready")
       words <- dictionary().toRight("The dictionary is not ready")
@@ -183,83 +183,110 @@ final class Exercises(
     } yield {
       val met = words
         .words(learner.metKeys(ItemKind.Word).flatMap(_.toLongOption).toList)
-        // as usually written first: そう, not 然う
         .map(word =>
-          if (word.usuallyKana) word.readings ++ word.writings
-          else word.writings ++ word.readings
+          word -> FreePractice.Word(
+            word.id,
+            // as usually written first: そう, not 然う
+            if (word.usuallyKana) word.readings ++ word.writings
+            else word.writings ++ word.readings
+          )
         )
-        .filter(_.nonEmpty)
+        .filter(_._2.forms.nonEmpty)
       val learned = points.take(upTo + 1)
       val sayable = learned.map(_.id).toSet
-      // verbs and adjectives drawn apart, the nouns would drown them; none
-      // before the point that says them
-      val needs = met.map(forms =>
-        forms -> analysis
-          .tokens(forms.head)
+      // none before the point that says them
+      val needs = met.map((word, forms) =>
+        (word, forms) -> analysis
+          .tokens(forms.forms.head)
           .headOption
           .flatMap(_.partOfSpeech.headOption)
           .flatMap(FreePractice.doingFrom.get)
       )
       val doing = needs.collect {
-        case (forms, Some(point)) if sayable(point) => forms
+        case ((_, forms), Some(point)) if sayable(point) => forms
       }
-      val others = needs.collect { case (forms, None) => forms }
-      upTo -> FreePractice.targets(
-        learned,
-        doing,
-        others,
-        count,
-        Random
-      )
+      val others = needs.collect { case ((_, forms), None) => forms }
+      val said = (doing ++ others).map(_.id).toSet
+      // a word shown in kanji only once all its kanji are met
+      val seen = KanjiSight.of(learner).met
+      def shown(writing: String) = writing
+        .filter(character =>
+          SentenceLayout.isKanji(character) && character != '々'
+        )
+        .forall(character => seen(character.toString))
+      val kanji = seen.toList.sorted
+        .map(literal =>
+          literal -> met.collect {
+            case (word, forms) if said(word.id) =>
+              val carrying =
+                word.writings.filter(writing =>
+                  writing.contains(literal) && shown(writing)
+                )
+              Option.when(carrying.nonEmpty)(
+                forms.copy(forms =
+                  carrying ++ forms.forms.filterNot(carrying.contains)
+                )
+              )
+          }.flatten
+        )
+        .filter(_._2.nonEmpty)
+        .toMap
+      upTo -> FreePractice.Pool(learned, doing, others, kanji)
     }
 
-  /** A free practice's exercise, the one at `index`, on a sentence the tutor
-    * writes on its target, other than those written `before`: translated from
-    * French or its meaning given, in turn; every point learned up to `upTo`
-    * marked in it, so that a slip is forgiven only in its nouns. None when the
-    * tutor wrote none that fits.
+  /** A free practice's exercise, asked as `kind` says, on sentences the tutor
+    * writes on its target, other than those written `before`; every point
+    * learned up to `upTo` marked in it, so that a slip is forgiven only in its
+    * nouns. With its tokens, to count what it holds; none when the tutor wrote
+    * nothing that fits, or, to be read, nothing shown in kanji.
     */
   def freeExercise(
       target: TextWriter.Target,
+      kind: FreeKind,
       upTo: Int,
-      index: Int,
       before: List[String]
-  ): Option[LessonExercise] =
-    for {
+  ): Option[(LessonExercise, List[Token])] =
+    (for {
       analysis <- analyser()
       words <- dictionary()
-      (_, sentence, tokens) <- lessons
-        .freeSentences(List(target), upTo, analysis, words, before)
-        .headOption
+      written <- lessons.freeSentences(target, upTo, analysis, words, before)
     } yield {
-      val parts = KanjiSight
-        .of(learner)
-        .shown(
+      val glosses = Glosses(words)
+      val sight = KanjiSight.of(learner)
+      val parts = written.flatMap((sentence, tokens) =>
+        sight.shown(
           lessons
             .marking(
               points.take(upTo + 1).flatMap(_.shownIn(tokens)).toSet,
               tokens,
               sentence.french,
-              Glosses(words)
+              glosses
             )
             .parts
         )
-      if (index % 2 == 0)
-        Exercises.translation(
-          target.point.id,
-          parts,
-          sentence.japanese,
-          sentence.french,
-          KanjiHand.of(kanjiBook, learner).writes().toList.sorted
-        )
-      else
-        Exercises.meaning(
-          target.point.id,
-          parts,
-          sentence.japanese,
-          sentence.french
-        )
-    }
+      )
+      val point = target.points.headOption.fold("")(_.id)
+      val japanese = written.map(_._1.japanese).mkString
+      val french = written.map(_._1.french).mkString(" ")
+      val exercise = kind match {
+        case FreeKind.FromFrench =>
+          Exercises.translation(
+            point,
+            parts,
+            japanese,
+            french,
+            KanjiHand.of(kanjiBook, learner).writes().toList.sorted
+          )
+        case FreeKind.ToFrench =>
+          Exercises.meaning(point, parts, japanese, french)
+        case FreeKind.Reading =>
+          Exercises.reading(point, parts, japanese, french)
+      }
+      exercise -> written.flatMap(_._2)
+    }).filter((exercise, _) =>
+      kind != FreeKind.Reading ||
+        exercise.parts.exists(_.shownAs != KanjiShown.Kana)
+    )
 
   private val translationsAtMost = 3
   private val particlesBefore = 2
@@ -415,6 +442,28 @@ object Exercises {
     french,
     Nil,
     french
+  )
+
+  /** A sentence shown, laid out (`parts`), the words whose kanji are met in
+    * kanji without their reading, which is written in kana.
+    */
+  def reading(
+      point: String,
+      parts: List[SentencePart],
+      japanese: String,
+      french: String
+  ): LessonExercise = LessonExercise(
+    point,
+    ExerciseKind.Reading,
+    parts.map(part =>
+      if (part.shownAs == KanjiShown.WithReading)
+        part.copy(shownAs = KanjiShown.Kanji)
+      else part
+    ),
+    japanese,
+    french,
+    Nil,
+    parts.map(_.text).mkString
   )
 
   /** Whether a point is taught by a particle (の, を), as its signature says. */

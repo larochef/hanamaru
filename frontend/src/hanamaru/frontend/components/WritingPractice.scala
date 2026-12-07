@@ -15,9 +15,23 @@ class WritingPractice(
     bus: AppBus,
     character: String,
     end: DrawingEnd = DrawingEnd.StartAgain
-) extends ReactiveElement {
+) extends ExerciseStep {
 
   private val step = Var(WritingStep.Demonstration)
+
+  private val shown: Signal[ExerciseStep] = step.signal.map(each =>
+    StrokesStep(
+      bus,
+      character,
+      strokes =>
+        each match {
+          case WritingStep.Demonstration => StrokeDemonstration(strokes, end)
+          case _ => WritingExercise(bus, strokes, each, end)
+        }
+    )
+  )
+
+  val actions: Signal[ExerciseFrame.Actions] = shown.flatMapSwitch(_.actions)
 
   private def tabs: HtmlElement = div(
     cls := "step-tabs",
@@ -33,18 +47,7 @@ class WritingPractice(
   override lazy val node: HtmlElement = div(
     cls := "writing-practice",
     tabs,
-    child <-- step.signal.map(shown =>
-      StrokesOf(
-        bus,
-        character,
-        strokes =>
-          shown match {
-            case WritingStep.Demonstration =>
-              StrokeDemonstration(strokes, end).node
-            case _ => WritingExercise(strokes, shown, end).node
-          }
-      )
-    )
+    child <-- shown.map(_.node)
   )
 }
 

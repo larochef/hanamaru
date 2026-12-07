@@ -61,5 +61,7 @@
   { "word": 1596930, "form": "確か", "meanings": ["sûr", "certain", "si je me souviens bien"] },
   { "word": 1543130, "form": "予想", "meanings": ["prévision", "prédiction"] },
   { "word": 1532160, "form": "命令", "meanings": ["ordre"] },
-  { "word": 1487400, "form": "必ず", "meanings": ["toujours", "sans faute", "à coup sûr"] }
+  { "word": 1487400, "form": "必ず", "meanings": ["toujours", "sans faute", "à coup sûr"] },
+  { "word": 1000590, "form": "あんな", "meanings": ["ce genre de (là-bas)", "un tel"] },
+  { "word": 1253190, "form": "迎える", "meanings": ["aller chercher", "accueillir"] }
 ]

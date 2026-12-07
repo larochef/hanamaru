@@ -180,19 +180,20 @@ final class Lessons(
     writer.written(index, analysis, known, knownForms, points)
   }
 
-  /** Free sentences on targets ([[TextWriter.onTargets]]), the points learned
-    * being those up to `index`, other than those written `before`.
+  /** A free exercise's sentences on its target ([[TextWriter.onTarget]]), the
+    * points learned being those up to `index`, other than those written
+    * `before`.
     */
   def freeSentences(
-      targets: List[TextWriter.Target],
+      target: TextWriter.Target,
       index: Int,
       analysis: Analyser,
       words: Dictionary,
       before: List[String]
-  ): List[(TextWriter.Target, TextWriter.Written, List[Token])] = {
+  ): Option[List[(TextWriter.Written, List[Token])]] = {
     val (known, knownForms) = knownUpTo(index, analysis, words)
-    writer.onTargets(
-      targets,
+    writer.onTarget(
+      target,
       index,
       analysis,
       known,

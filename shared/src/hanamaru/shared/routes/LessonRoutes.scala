@@ -39,17 +39,29 @@ object LessonRoutes {
       .errorOut(Routes.refused)
       .out(jsonBody[List[LessonExercise]])
 
-  /** A free practice started: sentences written by the tutor on everything
-    * learned so far, drawn evenly, each translated one way or the other; its
-    * first exercise, the others being written.
+  /** What a free practice may be on: the ways of asking, the points, words and
+    * kanji learned.
     */
-  val free: PublicEndpoint[Unit, String, FreeExercise, Any] =
+  val freeChoices: PublicEndpoint[Unit, String, FreeChoices, Any] =
+    Routes.baseRoute.get
+      .in("practice" / "free" / "choices")
+      .errorOut(Routes.refused)
+      .out(jsonBody[FreeChoices])
+
+  /** A free practice started on what the learner chose: sentences or short
+    * texts written by the tutor, each holding some of it, what is not held yet
+    * first; its first exercise, the next ones being written.
+    */
+  val free: PublicEndpoint[FreeChoice, String, FreeExercise, Any] =
     Routes.baseRoute.post
       .in("practice" / "free")
+      .in(jsonBody[FreeChoice])
       .errorOut(Routes.refused)
       .out(jsonBody[FreeExercise])
 
-  /** A free practice's next exercise, once written. */
+  /** A free practice's exercise, once written, the next ones then written: at
+    * most the one after those asked so far.
+    */
   val freeExercise: PublicEndpoint[(Long, Int), String, FreeExercise, Any] =
     Routes.baseRoute.get
       .in("practice" / "free" / path[Long]("practice") / path[Int]("index"))

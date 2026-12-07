@@ -86,14 +86,18 @@ is every kyōiku kanji.
   on next (a test measures it on them). The distance does not tell a right recognition from a wrong one, so
   the pause, not a threshold, decides when a character is taken; only a
   scribble is refused.
-- **One way to write an answer** (built, `AnswerPanel`, `HandwrittenWord`,
-  `WritingBox`), the same in every exercise, each button where it always is,
-  in the frame of what it changes:
+- **One way to write an answer** (built, `AnswerPanel`, `WritingBox`): one
+  component for every answer written, the same in every exercise, each
+  button where it always is, in the frame of what it changes. What differs
+  is data (`AnswerPanel.Entry`): text typed or recognised in kana fields, or
+  characters drawn from memory, one place each (a word, or a single
+  character), whether the keyboard and "I don't know" are offered:
   - **the answer**, under the choice of stylus or keyboard (`InputChoice`), in
     a frame with what changes its text: 小, ゛ and ゜ on the characters
-    selected, else the one before the caret, and ⌫ taking them away (with
-    the stylus, the keyboard's Backspace too); under it, the kana the one
-    written last may be instead. The field wraps and grows with its text;
+    selected, else the one before the caret, 、 and 。 put where the caret
+    is (typed, `,` and `.`, as input methods do), and ⌫ taking them away
+    (with the stylus, the keyboard's Backspace too); under it, the kana the
+    one written last may be instead. The field wraps and grows with its text;
     with the stylus it keeps the focus and its caret, as a field does;
   - **the box written in**, in a frame with what changes its drawing: the last
     stroke taken away and the whole drawing rubbed out, each in its colour
@@ -105,22 +109,28 @@ is every kyōiku kanji.
     colour (blue, brown, green); a script that does not serve stays in its
     place, faded; a drawing not recognised is said there, "✕ Illisible" in
     place of the script (its advice on hover), the box tinted: the box
-    keeps its size, the label as wide as its longest text;
+    keeps its size, the label as wide as its longest text. The scripts
+    are beside the box only, the tools' line under both, across the whole
+    frame;
   - **typed**, the scripts in a row under the field, kanji left to the
     stylus;
-  - at the end, "I don't know", then the answer beside it (on the right, it
-    was under the tutor's button); once answered, "Continue" in the same
-    place and look (`ContinueButton`). Under a character drawn, shown
-    stroke by stroke or written, "Start again" sits on that line before it
-    (`DrawingEnd`), once the drawing is ended (till then, the box's frame
-    rubs it out): the box's frame keeps only what changes the drawing.
+  - the actions in the bottom bar of the exercise's frame
+    ([`09`](09-sessions.md)): "I don't know", then the answer on the
+    right; once answered, "Continue" in the same place and look. Under a
+    character drawn, shown stroke by stroke or written, "Start again" sits
+    in that bar before it (`DrawingEnd.actions`), once the drawing is ended
+    (till then, the box's frame rubs it out): the box's frame keeps only
+    what changes the drawing.
 
-  A character written whole (`WritingExercise`: over its model, or from
-  memory) is written in the same box and frame (`StrokeBox` inside
-  `WritingBox`), with only what changes its drawing (the last stroke taken
-  away, guided its judgement with it; all of it rubbed out), the frame in
-  ink; from memory in a session, it ends as every answer does, "I don't
-  know" (shown again, the review missed) beside the answer.
+  A character written over its model (`WritingExercise`, guided) is written
+  in the same box and frame (`StrokeBox` inside `WritingBox`), with only
+  what changes its drawing (the last stroke taken away, its judgement with
+  it; all of it rubbed out), the frame in ink. From memory, it is an answer
+  like the others, a word of one character drawn (`AnswerPanel`), its
+  correction shown under the page's word; in a session it ends as every
+  answer does, "I don't know" (shown again, the review missed) beside the
+  answer. The last character of a word drawn may be given with the answer
+  itself, still in the box.
 
   With the stylus, the fields never open the screen's keyboard (it moved the
   page at each change of script), and no tool takes the focus.
@@ -222,6 +232,11 @@ is every kyōiku kanji.
   Fréchet distance on real strokes.
 - Whether, from memory, a character written much smaller or larger than the
   model should be brought to its size too, as it is moved to its place.
+- A small kana written alone is not moved to its place, and its size is not
+  judged: one written full size passes, one written small in the box's lower
+  right is refused, its strokes over 22 units from KanjiVG's place; and the
+  prompt says "ya", not that it is small. Likely settled by the yōon written
+  in two boxes ([`02`](02-reference-data.md)), each kana moved to its place.
 - Whether the learner can choose strict or lenient matching, and whether
   strictness grows with the item's stability.
 - Judging *tome / hane / harai* from the end of the stroke's trajectory and

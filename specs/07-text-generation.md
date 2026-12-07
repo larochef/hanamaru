@@ -40,18 +40,50 @@ learned, without anyone writing them by hand.
   again with the problems, three times at most. On the 66 points, 62 had a
   text at the first request (about 5 s; up to 13 s with retries); the others
   usually at the next; ます never does, and has none.
-- **Free sentences** (built, `TextWriter.onTargets`), for free practice
-  ([`09`](09-sessions.md)): the code gives each sentence its target, a point
-  and a word or two, drawn evenly, rather than a list to choose from (where
-  the tutor keeps to the same few). Each sentence is checked against its own
-  target: its point shown, one of its words used, nothing not learned yet
-  (`SentenceGrammar`); those refused are asked again, the problems named,
-  the others kept. Asked one at a time, with the sentences already written
-  (not to be written again), what is the same from one request to the next
-  first, so that the tutor reads it once: a sentence in about 1.5 s, the
-  first ready in 2 s (9 s once, with retries). Early in the curriculum
-  (です, は, の, か), they are short and sometimes odd (いみの ひとは
-  だれですか).
+- **Free sentences and texts** (built, `TextWriter.onTarget`), for free
+  practice ([`09`](09-sessions.md)): the code gives each exercise its
+  target, points, words and kanji, rather than a list to choose from (where
+  the tutor keeps to the same few), and how much it holds: one sentence, or
+  a short text of two or three that follow one another. The tutor is asked
+  for sentences that make sense in everyday life, a word that does not fit
+  left out rather than forced in, each of six words at least: besides who
+  and what, a time, a place, a person or a kind. What it writes is checked
+  by the code against its target: every point shown, at least half its
+  words used (those drawn for its kanji aside, which the kanji demand
+  already: counted with the others, they made a third of the refusals), a
+  word written with one of the kanji it was drawn among (a chosen kanji,
+  any of them; a sentence to read, once ten are learned, three different
+  ones), a single sentence where one is asked (the tutor sometimes wrote
+  two in it), no sentence of six words or fewer, none
+  written before (spaces and punctuation aside) nor close to one: three
+  quarters of its words said in one of the same exercise (the tutor wrote
+  お父さんは…行きます。お母さんも…行きます。), or, the target's words
+  left out, which come back by design, in one written before; split at
+  each 。, the tutor writing two where one is asked; and, sentence by
+  sentence, nothing not learned yet
+  (`SentenceGrammar`); then read again by the tutor for its sense, which
+  the code cannot tell (it refused 大学生はレストランで友達を食べます).
+  Refused, it is asked again, the problems named, three times at most.
+  Asked one exercise at a time, two ahead of the one answered, with the
+  twelve latest sentences already written, from one practice to the next,
+  and the words three of them said, not to be used, save those of the
+  target and those written with its kanji (the tutor otherwise came back to
+  田中さん, 明日, 図書館 in every sentence, sentences shown or not); the
+  word written with a kanji named apart from the others, to be used
+  whatever the others left out (mixed with them, it was left out: 20
+  refusals in 15 exercises). What is the same from one request to the next first, so that the
+  tutor reads it once. Without the sense check
+  and the length, a third of the sentences were odd (父は車をたべます) or
+  bare (ともだちも行きます). With them, on unit 15, 12 exercises on 4
+  points, 5 words and 4 kanji chosen: the first in 3.7 s, the others ready
+  before an answer of 8 s, about two refusals per exercise (大きな, a word
+  not met, the tutor's favourite), a few odd ones left
+  (わたしのかぞくも大学生です); nothing chosen, more varied still. Early
+  in the curriculum, sentences are short and sometimes odd. With the
+  closeness checks, the words worn and a failure counted as held, the same
+  choice, 18 exercises: none failed (four of 15 before a failure counted),
+  one wait of 4 s, no sentence repeated, about three refusals per exercise
+  (大きな a quarter of them, too close a fifth).
 - **What the code refuses is kept** (`refused_sentence`, `Refusals`): a
   word's sentence, a lesson's text, a free sentence, with what it was written
   for and on, the problems named and the model, to be gone over for
@@ -105,3 +137,6 @@ learned, without anyone writing them by hand.
   belongs to the whole word, not to each kanji): how furigana are placed on them.
 - How a hidden review is graded: read without help, or looked up.
 - Text types beyond prose: dialogues, short notices, messages.
+- Free practice: the few odd sentences the sense check lets through; the
+  same words coming back when few are chosen (大きい車, by design); 大きな,
+  a word apart for the analyser, refused as not met though 大きい is.

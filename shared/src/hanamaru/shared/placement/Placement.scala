@@ -1,5 +1,6 @@
 package hanamaru.shared.placement
 
+import hanamaru.shared.answers.AnswerReview
 import hanamaru.shared.kana.Script
 import hanamaru.shared.writing.WritingAttempt
 
@@ -29,11 +30,14 @@ enum PlacementAnswer {
   case SkipScript(script: Script)
 }
 
-/** A reading answered: whether it was right, and the kana's reading. */
+/** A reading answered: whether it was right, the kana's reading, and its result
+  * as every exercise shows it.
+  */
 final case class ReadingResult(
     character: String,
     correct: Boolean,
-    romaji: String
+    romaji: String,
+    review: AnswerReview
 )
 
 object ReadingResult {

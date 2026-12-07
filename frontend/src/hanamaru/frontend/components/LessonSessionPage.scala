@@ -173,11 +173,10 @@ class LessonSessionPage(bus: AppBus) extends ReactiveElement {
     },
     child.maybe <-- reviewing.signal.map(
       Option.when(_)(
-        Modal(
-          Tr("My lesson", "Ma leçon"),
-          LessonSession(bus).node,
-          () => close()
-        ).node
+        {
+          val session = LessonSession(bus)
+          ExercisePopin(session.where, session, () => close()).node
+        }
       )
     )
   )

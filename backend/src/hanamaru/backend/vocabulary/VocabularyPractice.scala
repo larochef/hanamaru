@@ -1,11 +1,14 @@
 package hanamaru.backend.vocabulary
 
+import hanamaru.backend.answers.AnswerReviews
 import hanamaru.backend.kanji.{KanjiHand, KanjiSight}
 import hanamaru.backend.learner.*
 import hanamaru.backend.lessons.{Standing, Units}
 import hanamaru.backend.reference.{Dictionary, SentenceLayout}
 import hanamaru.backend.writing.{WritingAttempts, WritingReview}
+import hanamaru.shared.answers.*
 import hanamaru.shared.dictionary.DictionaryWord
+import hanamaru.shared.kana.Romaji
 import hanamaru.shared.learner.Grade
 import hanamaru.shared.lessons.*
 import hanamaru.shared.vocabulary.*
@@ -311,6 +314,11 @@ final class VocabularyPractice(
         .toRight(s"No word ${answer.word}")
     } yield {
       val ways = kanji.ways(word)
+      // in kanji, those the units teach required, any other may be too
+      lazy val accepted = {
+        val required = kanjiIn(kanji.asTaught(word, units.allKanji))
+        ways.filter(way => required.forall(way.contains))
+      }
       val (verdict, tutorMatched) = answer.direction match {
         case Direction.Production if answer.written.nonEmpty =>
           answer.written.foreach { attempt =>
@@ -335,9 +343,6 @@ final class VocabularyPractice(
             ways
           ) -> None
         case Direction.InKanji =>
-          // its kanji the units teach required, any other may be too
-          val required = kanjiIn(kanji.asTaught(word, units.allKanji))
-          val accepted = ways.filter(way => required.forall(way.contains))
           if (answer.written.nonEmpty) {
             answer.written.foreach { attempt =>
               attempts.record(attempt)
@@ -386,10 +391,18 @@ final class VocabularyPractice(
             )
         )(kanji.asWritten(word, kanji.writes()))
         .flatten
+      val expected = answer.direction match {
+        case Direction.Meaning =>
+          tutorMatched.toList ++ word.frenchFirst.flatMap(_.glosses)
+        case Direction.InKanji    => accepted.toList.sorted
+        case Direction.Production =>
+          (word.readings ++ ways.toList.sorted).distinct
+      }
       VocabularyVerdict(
         verdict,
         grade,
         tutorMatched,
+        VocabularyPractice.review(answer, verdict, tutorMatched, expected),
         VocabularyPractice.comesBack(
           verdict == Verdict.Wrong,
           answer.attempt
@@ -442,6 +455,99 @@ final class VocabularyPractice(
 }
 
 object VocabularyPractice {
+
+  /** An answer's result as every exercise shows it: what was sent, drawn or
+    * typed (romaji as kana), against the closest of the forms `expected` (a
+    * meaning: the tutor's, else the closest gloss), character by character (a
+    * meaning, word by word), and its differences; for a word drawn, each place
+    * against the character it asks for, as its strokes were judged (a wrong one
+    * shown as what it looks like), and each fault of strokes.
+    */
+  def review(
+      answer: VocabularyAnswer,
+      verdict: Verdict,
+      tutorMatched: Option[String],
+      expected: List[String]
+  ): AnswerReview = {
+    val meaning = answer.direction == Direction.Meaning
+    val sent =
+      if (answer.written.nonEmpty) answer.written.map(_.character).mkString
+      else if (meaning || answer.direction == Direction.InKanji)
+        answer.typed.trim
+      else
+        Romaji
+          .toKana(answer.typed.trim, finished = true)
+          .filterNot(_.isWhitespace)
+    val closest =
+      if (meaning)
+        tutorMatched.orElse(
+          expected.minByOption(gloss =>
+            AnswerReviews.faults(AnswerReviews.words(sent, gloss)).size
+          )
+        )
+      else {
+        // kana sent are set against the readings: a short form in kanji would
+        // be closer to a wrong answer than the word as it is spelled
+        val inKanji = sent.exists(SentenceLayout.isKanji)
+        val spelled =
+          expected.filter(_.exists(SentenceLayout.isKanji) == inKanji)
+        AnswerReviews.closest(sent, if (spelled.isEmpty) expected else spelled)
+      }
+    val drawn =
+      Option.when(answer.written.nonEmpty)(
+        DrawnReviews.comparison(answer.written)
+      )
+    val comparison = drawn.orElse(
+      closest.map(form =>
+        if (meaning) AnswerReviews.words(sent, form)
+        else AnswerReviews.characters(sent, form)
+      )
+    )
+    val judgement = verdict match {
+      case Verdict.Right                           => Judgement.Right
+      case Verdict.NearMiss | Verdict.OtherWord(_) => Judgement.Nearly
+      case Verdict.Wrong | Verdict.Unsure          => Judgement.Wrong
+    }
+    val strokes = DrawnReviews.faults(answer.written)
+    val summary = verdict match {
+      case Verdict.OtherWord(other) =>
+        Some(
+          Said(
+            s"$other says it too, but the word asked is another",
+            s"$other le dit aussi, mais le mot demandé est un autre"
+          )
+        )
+      case Verdict.NearMiss if answer.written.nonEmpty =>
+        Some(DrawnReviews.nearlySaid)
+      case Verdict.NearMiss =>
+        Some(
+          Said(
+            "A spelling detail (long vowel, small つ, tenten): counted as known",
+            "Un détail d'orthographe (voyelle longue, petit つ, tenten) : compté comme su"
+          )
+        )
+      case Verdict.Wrong if sent.isEmpty => Some(AnswerReviews.noAnswer)
+      case _                             => None
+    }
+    AnswerReview(
+      judgement,
+      summary,
+      byTutor = tutorMatched.nonEmpty,
+      comparison,
+      Option
+        .when(
+          judgement != Judgement.Right && !meaning && sent.nonEmpty &&
+            drawn.isEmpty
+        )(
+          comparison.toList.flatMap(AnswerReviews.faults)
+        )
+        .toList
+        .flatten ++ strokes,
+      tutorMatched.map(gloss =>
+        s"Le tuteur reconnaît « $gloss » parmi ses sens."
+      )
+    )
+  }
 
   // the words a series asks in kanji at most, those due first; and the new
   // ones a day at most: a kanji learned may open many words at once

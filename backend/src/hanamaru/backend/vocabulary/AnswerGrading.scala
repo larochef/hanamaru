@@ -1,5 +1,6 @@
 package hanamaru.backend.vocabulary
 
+import hanamaru.backend.answers.AnswerReviews
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.*
 import hanamaru.shared.vocabulary.Verdict
@@ -14,8 +15,9 @@ object AnswerGrading {
 
   /** A word typed for its meaning: right when it is one of the word's forms (in
     * either kana script, or one of the `ways` it is written by hand, kanji and
-    * kana mixed), nearly right when only a long vowel, a small つ or a voiced
-    * つ/ち tell it apart, another word when it is one sharing a meaning with it.
+    * kana mixed), nearly right when only a long vowel, a small つ, a voiced つ/ち
+    * or details of kana (a tenten, a maru, a kana's size) tell it apart,
+    * another word when it is one sharing a meaning with it.
     */
   def production(
       typed: String,
@@ -34,7 +36,12 @@ object AnswerGrading {
       ways(answer)
     ) {
       Verdict.Right
-    } else if (readings.exists(reading => loose(reading) == loose(answer))) {
+    } else if (
+      readings.exists(reading =>
+        loose(reading) == loose(answer) ||
+          AnswerReviews.onlyDetails(answer, reading)
+      )
+    ) {
       Verdict.NearMiss
     } else {
       otherWord(answer, word, withForm).fold(Verdict.Wrong)(

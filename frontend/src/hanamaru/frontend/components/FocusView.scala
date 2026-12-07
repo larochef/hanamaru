@@ -13,7 +13,7 @@ import com.raquo.laminar.api.L.*
   * first review, and `done` leads on.
   */
 class FocusView(bus: AppBus, character: String, done: () => Unit)
-    extends ReactiveElement {
+    extends ExerciseRun {
 
   private val answers = Var(List.empty[FocusAnswer])
 
@@ -46,14 +46,14 @@ class FocusView(bus: AppBus, character: String, done: () => Unit)
     answers.update(_ :+ FocusAnswer(exercise, went))
   }
 
-  private def cardView(exercise: CharacterExercise): HtmlElement = {
+  private def cardView(exercise: CharacterExercise): ExerciseStep = {
     val next = () => answeredWith(exercise)
     val answered = (went: CardResult) => result.set(Some(went))
     exercise match {
       case CharacterExercise.Kana(literal, asked, isNew, inWord) =>
         Kana
           .find(literal)
-          .fold(p(cls := "is-failed", literal))(kana =>
+          .fold[ExerciseStep](failed(literal))(kana =>
             KanaExerciseView(
               bus,
               kana,
@@ -63,55 +63,76 @@ class FocusView(bus: AppBus, character: String, done: () => Unit)
               next,
               AnswerKept.InFocus,
               answered
-            ).node
+            )
           )
       case CharacterExercise.Kanji(kanji) =>
-        KanjiExerciseView(bus, kanji, next, AnswerKept.InFocus, answered).node
+        KanjiExerciseView(bus, kanji, next, AnswerKept.InFocus, answered)
       // a focus's cards are kana or kanji exercises
-      case CharacterExercise.Focus(other) => p(cls := "is-failed", other)
+      case CharacterExercise.Focus(other) => failed(other)
     }
   }
 
-  private def finished: HtmlElement = div(
-    cls := "series-task",
-    child <-- bus
-      .request(AppCommand.FinishFocus(focus)) {
-        case AppEvent.FocusFinished(FocusState(`character`, _)) => ()
-      }
-      .map {
-        case Right(_) =>
-          div(
-            h2(
-              Tr(s"Focus on $character done", s"Focus sur $character terminé")
-            ),
-            p(
-              Tr(
-                "Its reading and writing are reviewed from tomorrow on.",
-                "Sa lecture et son écriture seront révisées à partir de demain."
-              )
-            ),
-            ContinueButton(() => done()).node
-          )
-        case Left(reason) => p(cls := "error", reason)
-      }
-  )
+  private def failed(reason: String): ExerciseStep =
+    StepOf(p(cls := "is-failed", reason), Val(ExerciseFrame.Actions.None))
 
-  override lazy val node: HtmlElement = div(
-    cls := "character-focus",
-    p(
-      cls := "in-english",
-      child.text <-- answers.signal.map(answered =>
-        Tr(
-          s"Focus on $character · card ${answered.size + 1}",
-          s"Focus sur $character · carte ${answered.size + 1}"
+  private def finished: ExerciseStep = {
+    val kept = bus.request(AppCommand.FinishFocus(focus)) {
+      case AppEvent.FocusFinished(FocusState(`character`, _)) => ()
+    }
+    StepOf(
+      div(
+        cls := "run-summary",
+        child <-- kept.map {
+          case Right(_) =>
+            div(
+              h2(
+                cls := "summary-title",
+                Tr(s"Focus on $character done", s"Focus sur $character terminé")
+              ),
+              p(
+                Tr(
+                  "Its reading and writing are reviewed from tomorrow on.",
+                  "Sa lecture et son écriture seront révisées à partir de demain."
+                )
+              )
+            )
+          case Left(reason) => p(cls := "error", reason)
+        }
+      ),
+      Val(
+        ExerciseFrame.Actions.Choosing(
+          List(
+            ExerciseFrame.Action(
+              Tr("Continue", "Continuer"),
+              () => done(),
+              ExerciseFrame.Emphasis.Primary
+            )
+          )
         )
       )
-    ),
-    child <-- card.map {
-      case None                             => p(cls := "in-english", "…")
-      case Some((_, Left(reason)))          => p(cls := "error", reason)
-      case Some((_, Right(None)))           => finished
-      case Some((_, Right(Some(exercise)))) => cardView(exercise)
-    }
-  )
+    )
+  }
+
+  private val steps = StepsOf(card.map {
+    case None =>
+      StepOf(p(cls := "in-english", "…"), Val(ExerciseFrame.Actions.None))
+    case Some((_, Left(reason)))          => failed(reason)
+    case Some((_, Right(None)))           => finished
+    case Some((_, Right(Some(exercise)))) => cardView(exercise)
+  })
+
+  val actions: Signal[ExerciseFrame.Actions] = steps.actions
+
+  val progress: Signal[ExerciseFrame.Progress] =
+    answers.signal.map(answered =>
+      ExerciseFrame.Progress.Open(answered.size + 1)
+    )
+
+  val over: Signal[Boolean] = card.map {
+    case Some((_, Right(None))) => true
+    case _                      => false
+  }
+
+  override lazy val node: HtmlElement =
+    div(cls := "character-focus", steps.node)
 }

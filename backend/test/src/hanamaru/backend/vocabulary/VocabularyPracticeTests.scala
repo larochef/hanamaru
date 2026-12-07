@@ -9,9 +9,11 @@ import hanamaru.backend.models.*
 import hanamaru.backend.reference.SampleJmdict
 import hanamaru.backend.storage.Database
 import hanamaru.backend.writing.{WritingAttempts, WritingReview}
+import hanamaru.shared.answers.{Judgement, Mark}
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.learner.Grade
 import hanamaru.shared.vocabulary.*
+import hanamaru.shared.writing.{WritingAttempt, WritingStep}
 
 import java.net.http.HttpClient
 import java.nio.file.Files
@@ -201,17 +203,20 @@ object VocabularyPracticeTests extends TestSuite {
             )
             .toOption
             .get
+        val right = answer(Direction.Production, "neko")
+        val near = answer(Direction.Production, "neeko")
         assert(
-          answer(Direction.Production, "neko") == VocabularyVerdict(
-            Verdict.Right,
-            Some(Grade.Good),
-            None
-          )
+          right.verdict == Verdict.Right,
+          right.grade.contains(Grade.Good),
+          right.review.judgement == Judgement.Right,
+          right.review.faults.isEmpty,
+          near.review.judgement == Judgement.Nearly,
+          near.review.faults.map(_.said.french) == List("え en trop")
         )
         assert(answer(Direction.Meaning, "Chat").verdict == Verdict.Right)
         // not found among the meanings, no tutor: the learner is to say
         val unsure = answer(Direction.Meaning, "félin")
-        assert(unsure == VocabularyVerdict(Verdict.Unsure, None, None))
+        assert(unsure.verdict == Verdict.Unsure, unsure.grade.isEmpty)
         practice.selfGraded(
           SelfGrade(2000002L, Direction.Meaning, "félin", right = true),
           start
@@ -374,6 +379,41 @@ object VocabularyPracticeTests extends TestSuite {
           learner.metKeys(ItemKind.Word).isEmpty
         )
       }
+    }
+
+    test("a word drawn: each place as its strokes were judged") {
+      val drawn = WritingAttempt(
+        "ア",
+        WritingStep.FromMemory,
+        Nil,
+        completed = false,
+        looksLike = List("と")
+      )
+      val review = VocabularyPractice.review(
+        VocabularyAnswer(1, Direction.Production, "", 0, false, List(drawn)),
+        Verdict.Wrong,
+        None,
+        List("ドア")
+      )
+      val compared = review.comparison.get
+      assert(
+        compared.sent.map(each => (each.text, each.mark)) ==
+          List("と" -> Mark.Differs),
+        compared.expected.map(_.text) == List("ア"),
+        review.faults.map(_.said.french) == List(
+          "ア : tracé à revoir, voir ses traits"
+        )
+      )
+    }
+
+    test("a wrong answer in kana is set against the word's reading") {
+      val review = VocabularyPractice.review(
+        VocabularyAnswer(1, Direction.Production, "abc", 0, false, Nil),
+        Verdict.Wrong,
+        None,
+        List("だいどころ", "台所")
+      )
+      assert(review.comparison.get.expected.map(_.text).mkString == "だいどころ")
     }
   }
 }

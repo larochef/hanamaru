@@ -60,6 +60,9 @@ object AnswerGradingTests extends TestSuite {
       assert(production("gakko", school) == Verdict.NearMiss)
       assert(production("kite", cut) == Verdict.NearMiss)
       assert(production("koka", coin) == Verdict.NearMiss)
+      // a tenten left out: a detail, counted as known
+      assert(production("gakkou", school) == Verdict.Right)
+      assert(production("kakkou", school) == Verdict.NearMiss)
     }
     test("production: another word of the same meaning, or a wrong word") {
       assert(production("gakuin", school) == Verdict.OtherWord("がくいん"))

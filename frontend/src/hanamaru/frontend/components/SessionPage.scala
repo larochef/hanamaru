@@ -2,7 +2,9 @@ package hanamaru.frontend.components
 
 import hanamaru.frontend.i18n.Tr
 import hanamaru.frontend.model.*
+import hanamaru.shared.answers.DrawnReviews
 import hanamaru.shared.kana.{Kana, Script}
+import hanamaru.shared.questions.{AskedFrom, QuestionContext}
 import hanamaru.shared.session.*
 import hanamaru.shared.writing.{WritingAttempt, WritingStep}
 
@@ -21,6 +23,7 @@ class SessionPage(bus: AppBus) extends ReactiveElement {
   private val stylus = Var(true)
   private val script = Var(Option.empty[Script])
   private val startedAgain = EventBus[Unit]()
+  private val leaving = EventBus[Unit]()
 
   private val state: Signal[Option[SessionState]] = EventStream
     .merge(
@@ -107,13 +110,16 @@ class SessionPage(bus: AppBus) extends ReactiveElement {
     )
   )
 
+  // the reading just given, judged: a line, the session going on at once
   private def lastReading(state: SessionState): Option[HtmlElement] =
     state.lastReading.map(last =>
       p(
-        cls := (if (last.correct) "last-answer is-right"
-                else "last-answer is-failed"),
+        cls := "session-last",
+        cls := ExerciseFrame.verdictClass(last.review.judgement),
+        span(cls := "summary-sign", ExerciseFrame.sign(last.review.judgement)),
+        " ",
         span(lang := "ja", last.character),
-        if (last.correct) s" : ${last.romaji} ✓"
+        if (last.correct) s" : ${last.romaji}"
         else Tr(s" is read ${last.romaji}", s" se lit ${last.romaji}")
       )
     )
@@ -124,145 +130,219 @@ class SessionPage(bus: AppBus) extends ReactiveElement {
     else Tr(s"$minutesLeft min left", s"Encore $minutesLeft min")
   }
 
-  private def reading(session: Long, kana: Kana): HtmlElement = {
+  private def reading(session: Long, kana: Kana): ExerciseStep = {
     val question = ReadingQuestion(kana)
-    question.node.amend(
-      question.answers.map(reading =>
-        SessionAnswer.Reading(kana.character, reading.typed, reading.millis)
-      ) --> (answer(session, _))
+    StepOf(
+      question.node.amend(
+        question.answers.map(reading =>
+          SessionAnswer.Reading(kana.character, reading.typed, reading.millis)
+        ) --> (answer(session, _))
+      ),
+      question.actions
     )
   }
 
-  // not remembered: shown and written again before the answer, kept as missed,
-  // is sent
-  private def writing(session: Long, kana: Kana): HtmlElement = {
-    val forgotten = Var(Option.empty[WritingAttempt])
-    div(
-      child <-- forgotten.signal.map {
-        case Some(attempt) =>
-          Relearn(
+  private enum Written {
+    case Writing
+    case Done(attempt: WritingAttempt)
+    case Forgotten(attempt: WritingAttempt)
+  }
+
+  // written from memory, its result shown before the answer is sent; not
+  // remembered, shown and written again first, kept as missed
+  private def writing(session: Long, kana: Kana): ExerciseStep = {
+    val written = Var[Written](Written.Writing)
+    StepsOf(written.signal.map {
+      case Written.Writing       => fromMemory(kana, written.writer)
+      case Written.Done(attempt) =>
+        val review = DrawnReviews.review(attempt)
+        StepOf(
+          AnswerResult(
             bus,
-            kana.character,
-            () => answer(session, SessionAnswer.Writing(attempt))
-          ).node
-        case None => fromMemory(session, kana, forgotten.writer)
-      }
-    )
+            review,
+            KanaReading(kana, "placement-reading"),
+            List(attempt),
+            QuestionContext(
+              AskedFrom.Correction,
+              task = Some(
+                s"Write the kana ${kana.character} (${kana.romaji}) from memory"
+              ),
+              verdict = Some(AnswerResult.told(review))
+            )
+          ).node,
+          Val(
+            ExerciseFrame.Actions.Judged(
+              review.judgement,
+              () => answer(session, SessionAnswer.Writing(attempt)),
+              Nil
+            )
+          )
+        )
+      case Written.Forgotten(attempt) =>
+        Relearn(
+          bus,
+          kana.character,
+          () => answer(session, SessionAnswer.Writing(attempt))
+        )
+    })
   }
 
   private def fromMemory(
-      session: Long,
       kana: Kana,
-      forgot: Observer[Option[WritingAttempt]]
-  ): HtmlElement = div(
-    p(
-      cls := "placement-prompt",
-      Tr(
-        s"Write from memory, in ${KanaReading.scriptName(kana.script)}:",
-        s"Écris de mémoire, en ${KanaReading.scriptName(kana.script)} :"
-      )
-    ),
-    KanaReading(kana, "placement-reading"),
-    StrokesOf(
+      written: Observer[Written]
+  ): ExerciseStep = {
+    val writing = StrokesStep(
       bus,
       kana.character,
       strokes => {
-        val exercise =
-          WritingExercise(
-            strokes,
-            WritingStep.FromMemory,
-            end = DrawingEnd.Done,
-            canForget = true
-          )
-        exercise.node.amend(
-          exercise.attempts.filter(_.forgotten).map(Some(_)) --> forgot,
-          child.maybe <-- exercise.attempts
-            .filterNot(_.forgotten)
-            .map(attempt =>
-              Some(
-                ContinueButton(() =>
-                  answer(session, SessionAnswer.Writing(attempt))
-                ).node
-              )
-            )
+        val exercise = WritingExercise(
+          bus,
+          strokes,
+          WritingStep.FromMemory,
+          end = DrawingEnd.Done,
+          showCorrection = false,
+          forgetting = AnswerPanel.Forgetting.Offered
+        )
+        StepOf(
+          exercise.node.amend(
+            exercise.attempts.map(attempt =>
+              if (attempt.forgotten) Written.Forgotten(attempt)
+              else Written.Done(attempt)
+            ) --> written
+          ),
+          exercise.actions
         )
       }
     )
-  )
+    StepOf(
+      div(
+        p(
+          cls := "placement-prompt",
+          Tr(
+            s"Write from memory, in ${KanaReading.scriptName(kana.script)}:",
+            s"Écris de mémoire, en ${KanaReading.scriptName(kana.script)} :"
+          )
+        ),
+        KanaReading(kana, "placement-reading"),
+        writing.node
+      ),
+      writing.actions
+    )
+  }
 
   private def underWay(
       state: SessionState,
       exercise: SessionExercise
-  ): HtmlElement = div(
-    div(
-      cls := "review-bar",
-      h1(Tr("Express session", "Séance express")),
-      span(
-        cls := "review-why",
-        child.text <-- EventStream
-          .periodic(15000)
-          .map(_ => remaining(state.endsAt))
-      ),
-      button(
-        Tr("Stop", "Arrêter"),
-        onClick.mapTo(AppCommand.EndSession(state.id)) --> (bus.send(_))
-      )
-    ),
-    lastReading(state),
-    exercise match {
+  ): ExerciseStep = {
+    val step = exercise match {
       case SessionExercise.Reading(character) =>
         reading(state.id, kanaOf(character))
       case SessionExercise.Writing(character) =>
         writing(state.id, kanaOf(character))
       case SessionExercise.NewKana(character, withStylus) =>
-        NewKanaLesson(bus, state.id, kanaOf(character), withStylus).node
+        NewKanaLesson(bus, state.id, kanaOf(character), withStylus)
     }
-  )
+    StepOf(div(lastReading(state), step.node), step.actions)
+  }
 
-  private def summary(state: SessionState): HtmlElement = div(
-    h1(Tr("Session over", "Séance terminée")),
-    lastReading(state),
-    p(
-      Tr(
-        s"Reviews: ${state.summary.reviewed}, right: ${state.summary.right}.",
-        s"Révisions : ${state.summary.reviewed}, réussies : ${state.summary.right}."
-      )
-    ),
-    Option.when(state.summary.introduced.nonEmpty)(
-      p(
-        Tr("New kana: ", "Nouveaux kana : "),
-        span(lang := "ja", state.summary.introduced.mkString(" "))
-      )
-    ),
+  private def summary(state: SessionState): ExerciseStep = StepOf(
     div(
-      cls := "placement-actions",
-      PageLink(
-        bus,
-        Page.Home,
-        cls := "button primary",
-        Tr("Back to today", "Retour à Aujourd'hui")
+      cls := "run-summary",
+      h2(cls := "summary-title", Tr("Session over", "Séance terminée")),
+      lastReading(state),
+      div(
+        cls := "summary-score",
+        div(
+          span(cls := "summary-count", state.summary.reviewed.toString),
+          Tr("reviews", "révisions")
+        ),
+        div(
+          cls := "is-right",
+          span(cls := "summary-count", state.summary.right.toString),
+          Tr("right", "réussies")
+        )
       ),
-      PageLink(
-        bus,
-        Page.Chart,
-        cls := "button",
-        Tr("See the chart", "Voir le tableau")
-      ),
-      button(
-        Tr("Another session", "Nouvelle séance"),
-        onClick.mapTo(()) --> startedAgain.writer
+      Option.when(state.summary.introduced.nonEmpty)(
+        p(
+          Tr("New kana: ", "Nouveaux kana : "),
+          span(lang := "ja", state.summary.introduced.mkString(" "))
+        )
+      )
+    ),
+    Val(
+      ExerciseFrame.Actions.Choosing(
+        List(
+          ExerciseFrame.Action(
+            Tr("See the chart", "Voir le tableau"),
+            () => bus.send(AppCommand.ShowPage(Page.Chart)),
+            ExerciseFrame.Emphasis.Plain
+          ),
+          ExerciseFrame.Action(
+            Tr("Another session", "Nouvelle séance"),
+            () => startedAgain.writer.onNext(()),
+            ExerciseFrame.Emphasis.Plain
+          ),
+          ExerciseFrame.Action(
+            Tr("Back to today", "Retour à Aujourd'hui"),
+            () => bus.send(AppCommand.ShowPage(Page.Home)),
+            ExerciseFrame.Emphasis.Primary
+          )
+        )
       )
     )
   )
 
+  // the session under way, each exercise built once, then its summary
+  private val run = RunOf(
+    StepsOf(
+      state.map {
+        case Some(now) =>
+          now.exercise.fold(summary(now))(underWay(now, _))
+        case None => StepOf(div(), Val(ExerciseFrame.Actions.None))
+      }
+    ),
+    state.map(
+      _.fold(ExerciseFrame.Progress.Unknown)(now =>
+        ExerciseFrame.Progress.Open(now.summary.reviewed + 1)
+      )
+    ),
+    state.map(_.forall(_.exercise.isEmpty))
+  )
+
+  // how long is left, said every 15 seconds
+  private val where: Signal[String] = state
+    .flatMapSwitch {
+      case Some(now) if now.exercise.nonEmpty =>
+        EventStream
+          .periodic(15000)
+          .map(_ =>
+            s"${Tr("Express session", "Séance express")} · ${remaining(now.endsAt)}"
+          )
+          .toSignal(Tr("Express session", "Séance express"))
+      case _ => Val(Tr("Express session", "Séance express"))
+    }
+
   override lazy val node: HtmlElement = div(
     cls := "session-page",
     child.maybe <-- failure.map(_.map(reason => p(cls := "is-failed", reason))),
-    child <-- state.map {
-      case None =>
+    child.maybe <-- state.map(now =>
+      Option.when(now.isEmpty)(
         div(h1(Tr("Express session", "Séance express")), startForm)
-      case Some(state) =>
-        state.exercise.fold(summary(state))(underWay(state, _))
+      )
+    ),
+    div(
+      hidden <-- state.map(_.isEmpty),
+      ExerciseFrame(
+        where,
+        run,
+        Some(() => leaving.writer.onNext(()))
+      ).node
+    ),
+    // left under way, the session ends; over, the page starts again
+    leaving.events.sample(state) --> {
+      case Some(now) if now.exercise.nonEmpty =>
+        bus.send(AppCommand.EndSession(now.id))
+      case _ => startedAgain.writer.onNext(())
     }
   )
 }

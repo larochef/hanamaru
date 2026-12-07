@@ -35,22 +35,38 @@ and a free afternoon are both useful.
   - Then, smaller, what can be practised or looked up freely: a series of
     words, **free practice** (below), the grammar's lessons, the vocabulary,
     the kanji, the kana chart.
-- **Free practice** (built, `/practice`): apart from the lessons, six
-  sentences the tutor writes on everything learned so far, each asked one
-  way, translated from French and its meaning given in turn, judged as the
-  lessons' are. So that the unit under way is no more there than the rest,
-  the code draws what each sentence is on ([`07`](07-text-generation.md)):
-  a point among those up to the last one met, each as often as the others,
-  and two words met, one that says what is done or how (a verb, an
-  adjective, once the point that says it is learned) and one other, none
-  twice. Every learned point in a sentence is
-  marked, so a slip is forgiven only in its nouns. The sentences are written
-  one after the other (`FreePractices`): the first as the practice starts,
-  the next while the learner answers, each told those before so as not to
-  repeat them; a target the tutor writes nothing for is replaced by the next
-  drawn. Only the latest practice is written. Recorded as nothing: it
-  changes no review. Even only in expectation, one practice after another:
-  nothing remembers what earlier ones were on.
+- **Free practice** (built, `/practice`): apart from the lessons, the
+  learner chooses how sentences are asked, in turn: translated from French,
+  their meaning given in French, or read (the words whose kanji are met in
+  kanji, without their reading, the reading typed or written in kana and
+  judged by the code, either kana, は read わ forgiven and said; offered
+  once a kanji met is written in a word met). If they wish, they also choose
+  grammar points, words and kanji among those the server lists
+  (`FreePractices.choices`: the points learned, the words met a sentence can
+  say, verbs and adjectives once the point that says them is learned, the
+  kanji met written in them, by unit, chosen as in "Those I know",
+  `ChoosableGroup`); nothing chosen of a kind, all of it, evenly. The tutor
+  then writes, as long as the learner goes on, one sentence, a little richer
+  than the lessons', or every third exercise a short text of two or three,
+  save a sentence to read, always one (three unrelated sentences were too
+  long to read) ([`07`](07-text-generation.md)). The code draws what each is on
+  (`FreePractice.target`): one point (two in a text), two words (three), of
+  those chosen, else one that says what is done or how and others, and a
+  kanji (two) in a word met written with it, when kanji are chosen or the
+  sentence is to be read; a sentence to read, once ten kanji are learned
+  (or chosen), shows three different ones at least, each drawn in a word. Those held least so far come first, one the tutor
+  could not write on counted as held (else, among few chosen, the same
+  target failed again and again); once written, everything the sentences hold
+  counts, asked or not (`FreePractice.held`), so that what no sentence has
+  held yet comes next, then each in turn. Every learned point in a sentence
+  is marked, so a slip is forgiven only in its nouns. Each exercise is
+  written while the learner answers those before, two ahead, told the latest
+  sentences so as not to repeat them; a target the tutor writes nothing for
+  counts as failed and another is drawn, four at most. Only the latest
+  practice is written. The learner stops when they wish ("M'arrêter là",
+  beside Continue), shown how many were right; recorded as nothing: it
+  changes no review. Nothing remembers what earlier practices were on, nor
+  the choices.
 
   The menu: Today and My lesson, where the learner goes on; then, quieter,
   "Look up": the kana (until they are settled: 90% known, their memory
@@ -131,9 +147,9 @@ and a free afternoon are both useful.
   first sense that fit a short line, their asides in parentheses left out),
   its senses unfolded on demand, the server deciding both. Each section has
   its own practice (a series on the unit's words or kanji, its exercises), and
-  a Review button the session: each opens in a pop-in over the page, closed by
-  its × alone (a stroke slipping off a pad must not close it), the unit asked
-  again once it is. The units before are a click away: the one before by an arrow, any of
+  a Review button the session: each opens in a pop-in over the whole page,
+  the frame of every exercise, left by its Leave alone (a stroke slipping
+  off a pad must not close it), the unit asked again once it is. The units before are a click away: the one before by an arrow, any of
   them in a menu on the unit's name, on one line however many there are. A session is planned
   from where the learner stands, each time it opens:
   1. the grammar points due for review, two at most, in the curriculum's
@@ -227,6 +243,46 @@ and a free afternoon are both useful.
   context: nothing in it is spoken; the stylus is a choice within the series
   and exercises, and needed for the kanji. The vocabulary and grammar pages keep their own
   series and lessons, for practice out of turn.
+- **One frame for every exercise** (built): the learner writes with the
+  stylus on a screen laid flat, in portrait, so every exercise, wherever it
+  is, is the same column: a thin bar (where, how far, leave), the question,
+  the answer ([`05`](05-writing.md)) and the box under it, and the actions
+  in a bar fixed at the bottom ("I don't know", the answer, then
+  "Continue"), Enter answering then going on (the bar's main button takes
+  the focus, unless a field written in has it). The outermost screen holds
+  the frame (`ExerciseFrame`); what it holds is a step (`ExerciseStep`: a
+  body and the actions it wants) or a run of them (`ExerciseRun`: also how
+  far, and whether it is over), the frame drawing the one bar, so that bars
+  never nest; a step shown alone, on a kana or kanji page, draws its
+  actions on a line under it (`ActionBar`). Run from a page (a lesson's
+  exercises, My lesson's session, a unit's practices, the known words
+  chosen), the frame opens in a pop-in over the whole screen
+  (`ExercisePopin`), leaving it returning to the page as it was; dedicated
+  pages (rapid series, Express session, review, placement tests, free
+  practice) hold it in the page, the page's menus put away while it runs.
+  My lesson's session is a run of its steps, its bar saying which ("step 2
+  of 4: the words"), each step's own progress shown; a new lesson is read,
+  then practised in the same pop-in. Once answered, the same result
+  everywhere: the verdict, in three (right, nearly, wrong) decided by the
+  server, large, and the whole bottom bar in its colour and sign (buttons
+  and progress are in ink, colours are the verdict's alone); then what was
+  asked, what was sent and what was expected, aligned character by
+  character (word by word in French) by the server, by edit distance (an
+  index comparison marks all after a missing character), kana sent set
+  against the readings (a short form in kanji would be closer to a wrong
+  answer), each difference marked; for a sentence the tutor judged,
+  expected is its correction of the learner's own sentence, not the
+  reference, so that another right wording shows nothing wrong; written
+  with the stylus, each place compared as its strokes were judged (a wrong
+  place shown as what it looks like), the ink of each character under what
+  was sent, each opening its stroke correction; the differences listed;
+  the tutor's comment apart; and a field to ask the tutor about this
+  answer, which it knows. The server says its summary and differences in
+  both languages (`Said`), the page picks. A kana detail alone (tenten,
+  small or large kana, a long vowel) is nearly: the word counts as known,
+  and comes back sooner; a lesson exercise wrong for details alone is
+  right, nearly. At the end of a run, its summary in the same frame: how
+  it went, each miss with what was answered, what comes next.
 
 ## Open
 
@@ -241,3 +297,9 @@ and a free afternoon are both useful.
   session).
 - My lesson's next steps: the kana reviews due once the kana are settled, and
   a time given at the start.
+- Kana and kanji alone, again: "Another session" plans a whole session
+  (grammar, words, kana and kanji); nothing runs the kana and kanji due on
+  their own. Leaning: a second action at the session's end, "More kana and
+  kanji" (those due, else the unit's kanji), and the kana and kanji step no
+  longer offering "Another series" within My lesson. The same for the words,
+  maybe.

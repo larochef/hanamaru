@@ -4,7 +4,7 @@ import hanamaru.frontend.i18n.Tr
 import hanamaru.frontend.model.*
 import hanamaru.shared.kana.Kana
 import hanamaru.shared.placement.*
-import hanamaru.shared.writing.WritingStep
+import hanamaru.shared.writing.{WritingAttempt, WritingStep}
 
 import com.raquo.laminar.api.L.*
 
@@ -65,18 +65,21 @@ class PlacementPage(bus: AppBus) extends ReactiveElement {
     )
   )
 
+  // the reading just given, judged: a line, the test going on at once
   private def lastReading(state: PlacementState): Option[HtmlElement] =
     state.lastReading.map(last =>
       p(
-        cls := (if (last.correct) "last-answer is-right"
-                else "last-answer is-failed"),
+        cls := "session-last",
+        cls := ExerciseFrame.verdictClass(last.review.judgement),
+        span(cls := "summary-sign", ExerciseFrame.sign(last.review.judgement)),
+        " ",
         span(lang := "ja", last.character),
-        if (last.correct) s" : ${last.romaji} ✓"
+        if (last.correct) s" : ${last.romaji}"
         else Tr(s" is read ${last.romaji}", s" se lit ${last.romaji}")
       )
     )
 
-  private def reading(state: PlacementState, kana: Kana): HtmlElement = {
+  private def reading(state: PlacementState, kana: Kana): ExerciseStep = {
     lazy val question: ReadingQuestion = ReadingQuestion(
       kana,
       button(
@@ -92,69 +95,75 @@ class PlacementPage(bus: AppBus) extends ReactiveElement {
         }
       )
     )
-    div(
-      cls := "placement-question",
-      lastReading(state),
-      question.node.amend(
-        question.answers.map(reading =>
-          PlacementAnswer.Reading(kana.character, reading.typed, reading.millis)
-        ) --> (answer(_))
-      )
+    StepOf(
+      div(
+        cls := "placement-question",
+        lastReading(state),
+        question.node.amend(
+          question.answers.map(reading =>
+            PlacementAnswer
+              .Reading(kana.character, reading.typed, reading.millis)
+          ) --> (answer(_))
+        )
+      ),
+      question.actions
     )
   }
 
-  private def writing(kana: Kana): HtmlElement = div(
-    cls := "placement-question",
-    p(
-      cls := "placement-prompt",
-      Tr(
-        s"Write from memory, in ${KanaReading.scriptName(kana.script)}:",
-        s"Écris de mémoire, en ${KanaReading.scriptName(kana.script)} :"
-      )
-    ),
-    KanaReading(kana, "placement-reading"),
-    child.maybe <-- bus
-      .request(AppCommand.LoadStrokes(kana.character)) {
-        case AppEvent.StrokesLoaded(strokes)
-            if strokes.character == kana.character =>
-          strokes
+  // written, corrected in place, then sent
+  private def writing(kana: Kana): ExerciseStep = {
+    val written = Var(Option.empty[WritingAttempt])
+    val exercise = StrokesStep(
+      bus,
+      kana.character,
+      strokes => {
+        val writing = WritingExercise(
+          bus,
+          strokes,
+          WritingStep.FromMemory,
+          end = DrawingEnd.Done
+        )
+        StepOf(
+          writing.node.amend(writing.attempts.map(Some(_)) --> written.writer),
+          writing.actions
+        )
       }
-      .map {
-        case Right(strokes) =>
-          val exercise =
-            WritingExercise(
-              strokes,
-              WritingStep.FromMemory,
-              end = DrawingEnd.Done
-            )
-          Some(
-            exercise.node.amend(
-              child.maybe <-- exercise.attempts.map(attempt =>
-                Some(
-                  ContinueButton(() =>
-                    answer(PlacementAnswer.Writing(attempt))
-                  ).node
+    )
+    StepOf(
+      div(
+        cls := "placement-question",
+        p(
+          cls := "placement-prompt",
+          Tr(
+            s"Write from memory, in ${KanaReading.scriptName(kana.script)}:",
+            s"Écris de mémoire, en ${KanaReading.scriptName(kana.script)} :"
+          )
+        ),
+        KanaReading(kana, "placement-reading"),
+        exercise.node
+      ),
+      written.signal.flatMapSwitch {
+        case Some(attempt) =>
+          Val(
+            ExerciseFrame.Actions.Choosing(
+              List(
+                ExerciseFrame.Action(
+                  Tr("Continue", "Continuer"),
+                  () => answer(PlacementAnswer.Writing(attempt)),
+                  ExerciseFrame.Emphasis.Primary
                 )
               )
             )
           )
-        case Left(reason) =>
-          Some(
-            p(
-              cls := "is-failed",
-              Tr(
-                s"The strokes could not be loaded: $reason",
-                s"Les traits n'ont pas pu être chargés : $reason"
-              )
-            )
-          )
+        case None => exercise.actions
       }
-  )
+    )
+  }
 
   private def question(
       state: PlacementState,
       asked: PlacementQuestion
-  ): HtmlElement =
+  ): ExerciseStep =
     asked match {
       case PlacementQuestion.Reading(character) =>
         reading(
@@ -207,39 +216,69 @@ class PlacementPage(bus: AppBus) extends ReactiveElement {
     )
   )
 
-  private def summary(state: PlacementState): HtmlElement = div(
-    p(Tr("The test is over.", "Le test est terminé.")),
-    state.scripts.map(scriptSummary),
+  private def summary(state: PlacementState): ExerciseStep = StepOf(
     div(
-      cls := "placement-actions",
-      PageLink(
-        bus,
-        Page.Home,
-        cls := "button primary",
-        Tr("Back to today", "Retour à Aujourd'hui")
-      ),
-      PageLink(
-        bus,
-        Page.Chart,
-        cls := "button",
-        Tr("See the chart", "Voir le tableau")
-      ),
-      button(
-        Tr("Take the test again", "Repasser le test"),
-        onClick.mapTo(AppCommand.StartPlacement) --> (bus.send(_))
+      cls := "run-summary",
+      h2(cls := "summary-title", Tr("The test is over", "Le test est terminé")),
+      state.scripts.map(scriptSummary)
+    ),
+    Val(
+      ExerciseFrame.Actions.Choosing(
+        List(
+          ExerciseFrame.Action(
+            Tr("Take the test again", "Repasser le test"),
+            () => bus.send(AppCommand.StartPlacement),
+            ExerciseFrame.Emphasis.Plain
+          ),
+          ExerciseFrame.Action(
+            Tr("See the chart", "Voir le tableau"),
+            () => bus.send(AppCommand.ShowPage(Page.Chart)),
+            ExerciseFrame.Emphasis.Plain
+          ),
+          ExerciseFrame.Action(
+            Tr("Back to today", "Retour à Aujourd'hui"),
+            () => bus.send(AppCommand.ShowPage(Page.Home)),
+            ExerciseFrame.Emphasis.Primary
+          )
+        )
       )
     )
   )
 
+  private val started: Signal[Boolean] = state.map(_.exists(_.started))
+
+  // the questions one by one, each built once, then the summary
+  private val run = RunOf(
+    StepsOf(state.map {
+      case Some(now) if now.started =>
+        now.question.fold(summary(now))(question(now, _))
+      case _ => StepOf(div(), Val(ExerciseFrame.Actions.None))
+    }),
+    Val(ExerciseFrame.Progress.Unknown),
+    state.map(_.forall(now => !now.started || now.question.isEmpty))
+  )
+
   override lazy val node: HtmlElement = div(
     cls := "placement-page",
-    h1(Tr("Kana placement test", "Test de placement des kana")),
     child.maybe <-- failure.map(_.map(reason => p(cls := "is-failed", reason))),
-    child <-- state.map {
-      case None                          => p(Tr("Loading…", "Chargement…"))
-      case Some(state) if !state.started => introduction
-      case Some(state)                   =>
-        state.question.fold(summary(state))(question(state, _))
-    }
+    child.maybe <-- state.map {
+      case None                      => Some(p(Tr("Loading…", "Chargement…")))
+      case Some(now) if !now.started =>
+        Some(
+          div(
+            h1(Tr("Kana placement test", "Test de placement des kana")),
+            introduction
+          )
+        )
+      case _ => None
+    },
+    div(
+      hidden <-- started.map(!_),
+      ExerciseFrame(
+        Val(Tr("Kana placement test", "Test de placement des kana")),
+        run,
+        Some(() => bus.send(AppCommand.ShowPage(Page.Home)))
+      ).node
+    )
   )
 }

@@ -3,7 +3,7 @@ package hanamaru.shared.kana
 /** Typing Japanese without the system's input method: romaji turned into
   * hiragana as it is typed, the way input methods do it (Hepburn and its usual
   * variants: `si`, `tu`, `hu`; a doubled consonant for っ; `nn` or `n'` for ん;
-  * `x` or `l` before a small kana; `-` for ー).
+  * `x` or `l` before a small kana; `-` for ー; `,` and `.` for 、 and 。).
   */
 object Romaji {
 
@@ -97,7 +97,9 @@ object Romaji {
       "dhi" -> "でぃ",
       "nn" -> "ん",
       "n'" -> "ん",
-      "-" -> "ー"
+      "-" -> "ー",
+      "," -> "、",
+      "." -> "。"
     )
     (regular ++ combined ++ smalls ++ others).toMap
   }

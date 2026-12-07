@@ -35,8 +35,14 @@ class LessonService(bus: AppBus, apiClient: ApiClient) {
         case Left(reason) =>
           bus.publish(AppEvent.RequestFailed(command, reason))
       }
-    case command @ AppCommand.StartFreePractice =>
-      AppStreams.runOnce(apiClient.startFreePractice()) {
+    case command @ AppCommand.LoadFreeChoices =>
+      AppStreams.runOnce(apiClient.freeChoices()) {
+        case Right(choices) => bus.publish(AppEvent.FreeChoicesLoaded(choices))
+        case Left(reason)   =>
+          bus.publish(AppEvent.RequestFailed(command, reason))
+      }
+    case command @ AppCommand.StartFreePractice(choice) =>
+      AppStreams.runOnce(apiClient.startFreePractice(choice)) {
         case Right(first) => bus.publish(AppEvent.FreePracticeStarted(first))
         case Left(reason) =>
           bus.publish(AppEvent.RequestFailed(command, reason))

@@ -88,6 +88,9 @@ object AppEvent {
       exercises: List[LessonExercise]
   ) extends AppEvent
 
+  /** What a free practice may be on. */
+  final case class FreeChoicesLoaded(choices: FreeChoices) extends AppEvent
+
   /** A free practice started, with its first exercise. */
   final case class FreePracticeStarted(first: FreeExercise) extends AppEvent
 

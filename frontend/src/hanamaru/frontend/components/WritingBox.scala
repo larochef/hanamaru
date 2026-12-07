@@ -96,44 +96,45 @@ class WritingBox(
           )
         case Taking.Whole => emptyMod
       },
+      // the box and what it recognises side by side, the tools under both
       div(
-        cls := "writing-box-main",
+        cls := "writing-box-top",
         div(cls := "writing-box-surface", surface),
-        div(
-          cls := "writing-box-tools",
-          ToolButton(
-            ToolButton.Face.Icon(ButtonIcon.Shape.Undo),
-            Tr("Take away the last stroke", "Annuler le dernier trait"),
-            drawing.undo,
-            drawing.canChange
-          ).node.amend(cls := "is-undo"),
-          ToolButton(
-            ToolButton.Face.Icon(ButtonIcon.Shape.Eraser),
-            Tr(
-              "Rub out the whole drawing",
-              "Effacer tout le tracé de la case"
-            ),
-            drawing.clear,
-            drawing.canChange
-          ).node.amend(cls := "is-rub-out"),
-          taking match {
-            case recognition: Taking.Recognised =>
-              recognitionTools(recognition)
-            case Taking.Whole => List.empty[HtmlElement]
-          }
-        )
+        taking match {
+          case recognition: Taking.Recognised =>
+            ScriptModes(
+              recognition.mode,
+              recognition.recognised,
+              recognition.available,
+              ScriptModes.Layout.Column,
+              drawing.clear
+            ).node
+          case Taking.Whole => emptyMod
+        }
       ),
-      taking match {
-        case recognition: Taking.Recognised =>
-          ScriptModes(
-            recognition.mode,
-            recognition.recognised,
-            recognition.available,
-            ScriptModes.Layout.Column,
-            drawing.clear
-          ).node
-        case Taking.Whole => emptyMod
-      }
+      div(
+        cls := "writing-box-tools",
+        ToolButton(
+          ToolButton.Face.Icon(ButtonIcon.Shape.Undo),
+          Tr("Take away the last stroke", "Annuler le dernier trait"),
+          drawing.undo,
+          drawing.canChange
+        ).node.amend(cls := "is-undo"),
+        ToolButton(
+          ToolButton.Face.Icon(ButtonIcon.Shape.Eraser),
+          Tr(
+            "Rub out the whole drawing",
+            "Effacer tout le tracé de la case"
+          ),
+          drawing.clear,
+          drawing.canChange
+        ).node.amend(cls := "is-rub-out"),
+        taking match {
+          case recognition: Taking.Recognised =>
+            recognitionTools(recognition)
+          case Taking.Whole => List.empty[HtmlElement]
+        }
+      )
     )
   )
 }

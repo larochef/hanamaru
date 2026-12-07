@@ -96,9 +96,13 @@ the application's storage and queried by the backend.
 ## Open
 
 - When to add the kana combinations (yōon: きゃ, しゅ, ちょ…), the long-vowel
-  mark ー and the extended katakana (ティ, ファ…): reading them is a skill of
-  its own, writing them is not. Not with the first kana; later, likely with
-  vocabulary.
+  mark ー and the extended katakana (ティ, ファ…). Leaning, for the yōon: a
+  row of the chart (33 per script), each a card of its own, read (しゅ, typed
+  "shu") and written in two boxes, the small kana beside its large one;
+  open once both kana are known; the small ゃ ゅ ょ then no longer cards
+  alone (a small kana never stands alone), their cards retired by a
+  migration. っ practised in words (きって), not alone. Katakana at once, or
+  after the hiragana.
 
 - Whether KanjiVG's kana are drawn in a style close enough to textbook
   handwriting, or need small corrections.

@@ -89,6 +89,25 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
   /** What is drawn taken as a character now, recognised or not. */
   def takeNow(): Unit = if (drawn.now().nonEmpty) take(anyway = true)
 
+  /** What is drawn, if anything, as a character, the box cleared: given back at
+    * once rather than through `written`, for an answer given with it.
+    */
+  def drawnNow(): Option[Written] = {
+    stopWaiting()
+    val strokesDrawn = drawn.now()
+    Option.when(strokesDrawn.nonEmpty) {
+      drawn.set(Nil)
+      unrecognised.set(false)
+      Written(
+        strokesDrawn,
+        recogniser
+          .ranked(strokesDrawn.map(_.map(_.point)))
+          .take(candidates)
+          .map(_.character)
+      )
+    }
+  }
+
   private def stopWaiting(): Unit = {
     resting.foreach(clearTimeout)
     resting = None

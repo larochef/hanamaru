@@ -18,6 +18,8 @@ object RomajiTests extends TestSuite {
       assert(kana("matcha") == "まっちゃ")
       assert(kana("ra-men") == "らーめん")
       assert(kana("sensei") == "せんせい")
+      assert(kana("hai,sou.") == "はい、そう。")
+      assert(kana("hon.") == "ほん。")
     }
     test("variants and small kana") {
       assert(kana("sitatu") == "したつ")

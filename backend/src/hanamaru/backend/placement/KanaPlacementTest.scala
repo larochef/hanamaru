@@ -1,5 +1,6 @@
 package hanamaru.backend.placement
 
+import hanamaru.backend.answers.AnswerReviews
 import hanamaru.backend.learner.*
 import hanamaru.backend.writing.WritingAttempts
 import hanamaru.shared.kana.Kana
@@ -146,7 +147,8 @@ final class KanaPlacementTest(
           ReadingResult(
             character,
             correct,
-            Kana.find(character).fold("")(Kana.shownReading)
+            Kana.find(character).fold("")(Kana.shownReading),
+            AnswerReviews.judgedOnly(correct)
           )
       }
     )

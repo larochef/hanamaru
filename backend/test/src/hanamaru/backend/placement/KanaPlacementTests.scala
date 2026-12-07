@@ -216,7 +216,10 @@ object KanaPlacementTests extends TestSuite {
         )
         assert(
           resumed.lastReading
-            .contains(ReadingResult(first.character, true, first.romaji))
+            .exists(last =>
+              last.character == first.character && last.correct &&
+                last.romaji == first.romaji
+            )
         )
       }
     }

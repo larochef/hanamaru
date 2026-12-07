@@ -46,7 +46,8 @@ varied practice, and whole sessions can be devoted to it ([`09`](09-sessions.md)
   and *meaning* (the word given, its meaning typed), each reviewed by FSRS.
 - **Production is graded by code**: right when the answer is any reading or
   written form of the word, hiragana and katakana alike; *nearly* (graded
-  *hard*) when only a long vowel, a small っ, ー, ず/づ or じ/ぢ tell it apart;
+  *hard*) when only a long vowel, a small っ, ー, ず/づ or じ/ぢ tell it
+  apart, or kana details alone (tenten or maru, a small or large kana);
   *another word* when it is a word sharing a meaning with the one asked
   (よる for ばん, both « nuit, soir »), otherwise missed. Another word is not
   graded the first time: it is said to mean it too, and the tutor writes a

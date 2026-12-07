@@ -92,7 +92,19 @@ class KanaInput(
         )
       )
     case Place.InSentence =>
-      Right(input(cls := "particle-input", attributes))
+      Right(
+        input(
+          cls := "particle-input",
+          attributes,
+          // Enter answers: a form of many fields has no button to take it
+          onKeyDown
+            .filter(key => key.key == "Enter" && !key.isComposing)
+            .preventDefault --> { key =>
+            Option(key.target.asInstanceOf[dom.HTMLInputElement].form)
+              .foreach(_.asInstanceOf[js.Dynamic].requestSubmit())
+          }
+        )
+      )
   }
 
   private def textField = element.left.toOption.get.ref

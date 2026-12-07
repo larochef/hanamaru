@@ -1,34 +1,41 @@
 package hanamaru.frontend.components
 
+import hanamaru.frontend.components.KanaInput.Mode
 import hanamaru.frontend.i18n.Tr
+import hanamaru.frontend.model.AppBus
+import hanamaru.shared.kana.{Kana, Script}
 import hanamaru.shared.writing.*
 
 import com.raquo.laminar.api.L.*
 
 /** A character written with the stylus. Guided, over its faint model, each
-  * stroke is judged as it ends: a wrong one is said, erased, and drawn again.
-  * From memory, in an empty box, the learner writes the whole character as they
-  * think it goes, then says it is done, and only then is it corrected (shown
-  * here when `showCorrection`, else left to the page). Written in the box the
-  * answers are written in ([[WritingBox]]), its whole drawing taken at once.
-  * Each attempt ended comes out of `attempts`: what becomes of it is for the
-  * page to say; under it, what follows it (`end`).
+  * stroke is judged as it ends: a wrong one is said, erased, and drawn again,
+  * in the box the answers are written in ([[WritingBox]]). From memory, it is
+  * written as every answer is ([[AnswerPanel]]), a word of one character: the
+  * learner writes it as they think it goes, then gives it, and only then is it
+  * corrected (shown here when `showCorrection`, else left to the page); they
+  * may say they do not remember when `forgetting` offers it. Each attempt ended
+  * comes out of `attempts`: what becomes of it is for the page to say; in its
+  * actions, what follows it (`end`).
   */
 class WritingExercise(
+    bus: AppBus,
     character: CharacterStrokes,
     step: WritingStep,
     end: DrawingEnd,
     showCorrection: Boolean = true,
-    canForget: Boolean = false
-) extends ReactiveElement {
+    forgetting: AnswerPanel.Forgetting = AnswerPanel.Forgetting.Not
+) extends ExerciseStep {
   private val guided = step == WritingStep.Guided
   private val model =
     character.strokes.map(stroke => SvgPath.points(stroke.path))
 
-  // guided: the strokes accepted; from memory: every stroke drawn
+  // guided: the strokes accepted
   private val accepted = Var(List.empty[List[DrawnPoint]])
   private val corrected = Var(Option.empty[WritingAttempt])
   private val judged = Var(List.empty[JudgedStroke])
+  // from memory, each start its own answer
+  private val rounds = Var(0)
 
   /** The last wrong stroke: which stroke was expected, and why it was refused.
     */
@@ -40,26 +47,21 @@ class WritingExercise(
   // A Var set while an event is handled takes its value once the event is
   // through: new values are worked out here before they are set.
   private def strokeEnded(points: List[DrawnPoint]): Unit = {
-    val line = points.map(_.point)
-    if (!guided) {
-      accepted.set(accepted.now() :+ points)
-    } else {
-      val expected = accepted.now().size
-      val judgement = StrokeMatcher.judge(line, model, expected)
-      val judgedSoFar =
-        judged.now() :+ JudgedStroke(points, expected, judgement)
-      judged.set(judgedSoFar)
-      if (judgement.verdict == StrokeVerdict.Accepted) {
-        val acceptedSoFar = accepted.now() :+ points
-        accepted.set(acceptedSoFar)
-        refused.set(None)
-        if (acceptedSoFar.size == model.size) {
-          ended.set(true)
-          record(judgedSoFar, completed = true)
-        }
-      } else {
-        refused.set(Some(expected -> judgement.verdict))
+    val expected = accepted.now().size
+    val judgement = StrokeMatcher.judge(points.map(_.point), model, expected)
+    val judgedSoFar =
+      judged.now() :+ JudgedStroke(points, expected, judgement)
+    judged.set(judgedSoFar)
+    if (judgement.verdict == StrokeVerdict.Accepted) {
+      val acceptedSoFar = accepted.now() :+ points
+      accepted.set(acceptedSoFar)
+      refused.set(None)
+      if (acceptedSoFar.size == model.size) {
+        ended.set(true)
+        record(judgedSoFar, completed = true)
       }
+    } else {
+      refused.set(Some(expected -> judgement.verdict))
     }
   }
 
@@ -68,25 +70,25 @@ class WritingExercise(
       WritingAttempt(character.character, step, strokes, completed, model.size)
     )
 
-  // from memory: the character written as it stands, corrected
-  private def finish(): Unit = {
-    val attempt =
-      WritingCorrection.attempt(character.character, accepted.now(), model)
+  // from memory: the character as written, corrected; or not remembered,
+  // said so rather than guessed, what was drawn till then kept
+  private def answered(drawn: AnswerPanel.Drawn): Unit = {
+    val attempt = drawn match {
+      case AnswerPanel.Drawn.Written(_, characters) =>
+        characters.headOption.getOrElse(notDrawn)
+      case AnswerPanel.Drawn.Forgotten(_, characters) =>
+        characters.headOption.getOrElse(notDrawn).copy(forgotten = true)
+    }
     ended.set(true)
-    corrected.set(Some(attempt))
+    drawn match {
+      case AnswerPanel.Drawn.Written(_, _)   => corrected.set(Some(attempt))
+      case AnswerPanel.Drawn.Forgotten(_, _) => ()
+    }
     attemptsEnded.writer.onNext(attempt)
   }
 
-  // from memory: not remembered, said so rather than guessed; the strokes
-  // drawn till then kept
-  private def forget(): Unit = {
-    ended.set(true)
-    attemptsEnded.writer.onNext(
-      WritingCorrection
-        .attempt(character.character, accepted.now(), model)
-        .copy(forgotten = true)
-    )
-  }
+  private def notDrawn: WritingAttempt =
+    WritingCorrection.attempt(character.character, Nil, model)
 
   private def restart(): Unit = {
     if (guided && !ended.now() && judged.now().nonEmpty) {
@@ -97,6 +99,7 @@ class WritingExercise(
     judged.set(Nil)
     refused.set(None)
     ended.set(false)
+    rounds.update(_ + 1)
   }
 
   // the stroke that was expected, drawn from its start, so its direction shows
@@ -105,40 +108,36 @@ class WritingExercise(
     svg.path(svg.d := character.strokes(index).path, svg.pathLength := "1")
   )
 
-  // guided, the last stroke taken away drops its judgement too, the
-  // refused ones before it kept
+  // the last stroke taken away drops its judgement too, the refused ones
+  // before it kept
   private def undo(): Unit = {
-    if (guided) {
-      val strokes = judged.now()
-      val last = strokes.lastIndexWhere(
-        _.judgement.verdict == StrokeVerdict.Accepted
-      )
-      if (last >= 0) judged.set(strokes.patch(last, Nil, 1))
-      refused.set(None)
-    }
+    val strokes = judged.now()
+    val last = strokes.lastIndexWhere(
+      _.judgement.verdict == StrokeVerdict.Accepted
+    )
+    if (last >= 0) judged.set(strokes.patch(last, Nil, 1))
+    refused.set(None)
     accepted.update(_.dropRight(1))
   }
 
-  // the drawing rubbed out, not ended: guided, what was judged stays, as when
-  // a stroke is refused
+  // the drawing rubbed out, not ended: what was judged stays, as when a
+  // stroke is refused
   private def rubbedOut(): Unit = {
     accepted.set(Nil)
     refused.set(None)
   }
 
-  private def box: HtmlElement = WritingBox(
+  private def guidedBox: HtmlElement = WritingBox(
     StrokeBox(
       accepted.signal,
       () => !ended.now(),
       strokeEnded,
-      under = Option
-        .when(guided)(
-          svg.g(
-            svg.cls := "model",
-            character.strokes.map(stroke => svg.path(svg.d := stroke.path))
-          )
+      under = List(
+        svg.g(
+          svg.cls := "model",
+          character.strokes.map(stroke => svg.path(svg.d := stroke.path))
         )
-        .toList,
+      ),
       over = List(
         child.maybe <-- refused.signal.map(
           _.map((index, _) => expectedStroke(index))
@@ -154,6 +153,30 @@ class WritingExercise(
     ),
     WritingBox.Taking.Whole
   ).node
+
+  // the script the character is written in, the box recognising it in
+  private def script: Mode =
+    Kana.find(character.character).map(_.script) match {
+      case Some(Script.Hiragana) => Mode.Hiragana
+      case Some(Script.Katakana) => Mode.Katakana
+      case None                  => Mode.Kanji
+    }
+
+  // from memory, a new answer each time it is started again
+  private val panel: Signal[AnswerPanel] = rounds.signal.map(_ =>
+    AnswerPanel(
+      bus,
+      Var(true),
+      Var(script),
+      Set(script),
+      AnswerPanel.Entry.Drawn(
+        Map(script -> character.character),
+        AnswerPanel.Keyboard.Never,
+        forgetting,
+        answered
+      )
+    )
+  )
 
   private def refusal(index: Int, verdict: StrokeVerdict): String = {
     val number = index + 1
@@ -198,61 +221,33 @@ class WritingExercise(
       case _ => None
     }
 
-  // from memory, the end of the answer, as every answer's ([[AnswerActions]])
-  // when it may be forgotten
-  private def freeControls: HtmlElement = {
-    val ready = accepted.signal
-      .combineWith(ended.signal)
-      .map((strokes, isEnded) => strokes.nonEmpty && !isEnded)
-    if (canForget)
-      AnswerActions(() => forget(), Some(() => finish()), ready).node
+  val actions: Signal[ExerciseFrame.Actions] =
+    if (guided)
+      ended.signal.map(DrawingEnd.actions(end, () => restart(), _))
     else
-      div(
-        cls := "writing-controls",
-        button(
-          cls := "primary",
-          Tr("Done", "Terminé"),
-          disabled <-- ready.map(!_),
-          onClick --> (_ => finish())
-        )
+      ended.signal.flatMapSwitch(isEnded =>
+        if (isEnded) Val(DrawingEnd.actions(end, () => restart(), ended = true))
+        else panel.flatMapSwitch(_.actions)
       )
-  }
 
   override lazy val node: HtmlElement = div(
     cls := "writing-exercise",
-    child <-- corrected.signal.map {
-      case Some(attempt) if showCorrection =>
-        CorrectionView(character, attempt).node
-      case _ => div(box)
-    },
-    Option.when(!guided)(
-      child.maybe <-- ended.signal.map(isEnded =>
-        Option.unless(isEnded)(freeControls)
+    if (guided)
+      Seq(
+        child <-- corrected.signal.map {
+          case Some(attempt) if showCorrection =>
+            CorrectionView(character, attempt).node
+          case _ => div(guidedBox)
+        },
+        child.maybe <-- message
       )
-    ),
-    Option.when(guided)(child.maybe <-- message),
-    ending
+    else
+      // kept as it is once given
+      child <-- panel
+        .combineWith(corrected.signal.map(_.filter(_ => showCorrection)))
+        .map {
+          case (_, Some(attempt)) => CorrectionView(character, attempt).node
+          case (answering, _)     => answering.node
+        }
   )
-
-  private def startAgain: HtmlElement = button(
-    typ := "button",
-    cls := "replay",
-    Tr("Start again", "Recommencer"),
-    onClick --> (_ => restart())
-  )
-
-  // started again once it is ended: till then, the box's frame rubs it out
-  private def ending: Modifier[HtmlElement] = end match {
-    case DrawingEnd.Done       => emptyMod
-    case DrawingEnd.StartAgain =>
-      child.maybe <-- ended.signal.map(Option.when(_)(startAgain))
-    case DrawingEnd.GoOnAnyTime(go) =>
-      child <-- ended.signal.map(isEnded =>
-        ContinueButton(go, Option.when(isEnded)(startAgain)).node
-      )
-    case DrawingEnd.GoOnOnceWritten(go) =>
-      child.maybe <-- ended.signal.map(
-        Option.when(_)(ContinueButton(go, startAgain).node)
-      )
-  }
 }

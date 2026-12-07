@@ -16,17 +16,20 @@ import com.raquo.laminar.api.L.*
   * it, then asked twice for itself; a word missed comes back a few questions
   * later. After each answer the whole word is shown. A series is asked each
   * time `starts` fires; once it is over, `goOn`, when given, leads on to what
-  * follows it. Its words are those `of` says ([[SeriesOf]]).
+  * follows it. Its words are those `of` says ([[SeriesOf]]). It is shown in the
+  * frame of every exercise ([[ExerciseFrame]]), `where` the learner is, left
+  * with `leave` when it is not in a window of its own.
   */
 class VocabularySeries(
     bus: AppBus,
     starts: EventStream[Unit],
     of: SeriesOf,
     goOn: Option[() => Unit] = None
-) extends ReactiveElement {
+) extends ExerciseRun {
 
   private enum Phase {
     case Asking
+    case Judging
     case Judged(
         task: SeriesTask.Ask,
         answer: VocabularyAnswer,
@@ -59,6 +62,12 @@ class VocabularySeries(
   // the word asked for itself is written with the stylus, or typed
   private val stylus = Var(true)
   private val tally = Var(Tally(0, 0, 0))
+  // the answers not right, for the series' summary
+  private val missed =
+    Var(List.empty[(SeriesTask.Ask, VocabularyAnswer, VocabularyVerdict)])
+  // the actions of the question under way, as its answer is written
+  private val answering =
+    Var[ExerciseFrame.Actions](ExerciseFrame.Actions.None)
   private val startedAgain = EventBus[Unit]()
   private val submitted = EventBus[VocabularyAnswer]()
   private val selfGraded = EventBus[SelfGrade]()
@@ -96,6 +105,8 @@ class VocabularySeries(
     queue.set(tasks)
     known.set(Set.empty)
     tally.set(Tally(0, 0, 0))
+    missed.set(Nil)
+    answering.set(ExerciseFrame.Actions.None)
     phase.set(if (tasks.isEmpty) Phase.Done else Phase.Asking)
   }
 
@@ -118,6 +129,7 @@ class VocabularySeries(
       case (Nil, _)       => Nil
     }
     queue.set(remaining)
+    answering.set(ExerciseFrame.Actions.None)
     phase.set(if (remaining.isEmpty) Phase.Done else Phase.Asking)
   }
 
@@ -151,6 +163,9 @@ class VocabularySeries(
         case Verdict.Unsure => counted
       }
     )
+    if (verdict.verdict != Verdict.Right && verdict.verdict != Verdict.Unsure) {
+      missed.update(_ :+ (ask, answer, verdict))
+    }
     phase.set(
       if (verdict.verdict == Verdict.Unsure)
         Phase.SelfGrading(ask, answer.typed)
@@ -172,7 +187,6 @@ class VocabularySeries(
   private def apartView(other: String): HtmlElement = div(
     cls := "series-task",
     p(
-      cls := "last-answer is-near",
       span(lang := "ja", other),
       Tr(
         " says it too, but it is not the word asked.",
@@ -248,20 +262,7 @@ class VocabularySeries(
     cls := "series-task",
     p(cls := "placement-prompt", Tr("A new word:", "Un nouveau mot :")),
     wordShown(word.word),
-    meaningsShown(word),
-    div(
-      cls := "placement-actions",
-      button(
-        cls := "primary",
-        Tr("Noted", "C'est noté"),
-        onMountFocus,
-        onClick --> (_ => movedOn(None))
-      ),
-      button(
-        Tr("I already know it", "Je le connais déjà"),
-        onClick --> (_ => alreadyKnown(word))
-      )
-    )
+    meaningsShown(word)
   )
 
   private def sentenceLoaded(
@@ -310,7 +311,7 @@ class VocabularySeries(
       .get(word.id)
       .map(other =>
         p(
-          cls := "last-answer is-near",
+          cls := "apart-note",
           span(lang := "ja", other),
           Tr(
             " says it too: the word asked is another.",
@@ -352,34 +353,42 @@ class VocabularySeries(
   ): HtmlElement = {
     val word = task.word.word
     val reading = word.readings.headOption.getOrElse("")
-    val writing = HandwrittenWord(
+    val forms = Map(
+      KanaInput.Mode.Hiragana -> reading,
+      KanaInput.Mode.Katakana -> reading
+    ) ++ task.word.inKanji.map(KanaInput.Mode.Kanji -> _)
+    val panel = AnswerPanel(
       bus,
-      Map(
-        KanaInput.Mode.Hiragana -> reading,
-        KanaInput.Mode.Katakana -> reading
-      ) ++ task.word.inKanji.map(KanaInput.Mode.Kanji -> _),
-      if (task.word.inKanji.nonEmpty) KanaInput.Mode.Kanji
-      else KanaInput.Mode.Hiragana,
-      () => submit(""),
-      Some(stylus)
-    )
-    writing.node.amend(
-      writing.written --> ((form, characters) =>
-        submitted.writer.onNext(
-          VocabularyAnswer(
-            word.id,
-            Direction.Production,
-            form,
-            js.Date.now() - shownAt,
-            alreadyKnown = known.now().contains(word.id),
-            written = characters,
-            sentence = sentence,
-            attempt = task.attempt,
-            apartFrom = apartFrom(task)
-          )
-        )
+      stylus,
+      Var(
+        if (task.word.inKanji.nonEmpty) KanaInput.Mode.Kanji
+        else KanaInput.Mode.Hiragana
+      ),
+      forms.keySet,
+      AnswerPanel.Entry.Drawn(
+        forms,
+        AnswerPanel.Keyboard.Offered,
+        AnswerPanel.Forgetting.Offered,
+        {
+          case AnswerPanel.Drawn.Written(form, characters) =>
+            submitted.writer.onNext(
+              VocabularyAnswer(
+                word.id,
+                Direction.Production,
+                form,
+                js.Date.now() - shownAt,
+                alreadyKnown = known.now().contains(word.id),
+                written = characters,
+                sentence = sentence,
+                attempt = task.attempt,
+                apartFrom = apartFrom(task)
+              )
+            )
+          case AnswerPanel.Drawn.Forgotten(_, _) => submit("")
+        }
       )
     )
+    panel.node.amend(panel.actions --> answering.writer)
   }
 
   // the word asked for itself, typed, its script said
@@ -402,15 +411,22 @@ class VocabularySeries(
       form(
         cls := "written-answer",
         onSubmit.preventDefault --> (_ => submit(field.value)),
+        onMountCallback(_ =>
+          answering.set(
+            ExerciseFrame.Actions.Answering(
+              AnswerActions.GiveUp.Offered(() => submit("")),
+              () => submit(field.value),
+              Val(true)
+            )
+          )
+        ),
         AnswerPanel(
           bus,
-          () => field,
           stylus,
           mode,
           Set(KanaInput.Mode.Hiragana, KanaInput.Mode.Katakana),
-          field.node
-        ).node,
-        AnswerActions(() => submit("")).node
+          AnswerPanel.Entry.Typed(() => field, field.node)
+        ).node
       )
     )
   }
@@ -438,12 +454,6 @@ class VocabularySeries(
       case Direction.InKanji =>
         val (meanings, _) = frenchFirst(word)
         val form = task.word.inKanji.getOrElse(written(word).mkString)
-        val writing = HandwrittenWord(
-          bus,
-          Map(KanaInput.Mode.Kanji -> form),
-          KanaInput.Mode.Kanji,
-          () => submit("")
-        )
         div(
           cls := "series-task",
           p(
@@ -468,22 +478,35 @@ class VocabularySeries(
             cls := "word-reading",
             lang := "ja",
             word.readings.headOption.getOrElse("")
-          ),
-          writing.node.amend(
-            writing.written --> ((_, characters) =>
-              submitted.writer.onNext(
-                VocabularyAnswer(
-                  word.id,
-                  Direction.InKanji,
-                  characters.map(_.character).mkString,
-                  js.Date.now() - shownAt,
-                  alreadyKnown = false,
-                  written = characters,
-                  attempt = task.attempt
-                )
+          ), {
+            val panel = AnswerPanel(
+              bus,
+              Var(true),
+              Var(KanaInput.Mode.Kanji),
+              Set(KanaInput.Mode.Kanji),
+              AnswerPanel.Entry.Drawn(
+                Map(KanaInput.Mode.Kanji -> form),
+                AnswerPanel.Keyboard.Never,
+                AnswerPanel.Forgetting.Offered,
+                {
+                  case AnswerPanel.Drawn.Written(_, characters) =>
+                    submitted.writer.onNext(
+                      VocabularyAnswer(
+                        word.id,
+                        Direction.InKanji,
+                        characters.map(_.character).mkString,
+                        js.Date.now() - shownAt,
+                        alreadyKnown = false,
+                        written = characters,
+                        attempt = task.attempt
+                      )
+                    )
+                  case AnswerPanel.Drawn.Forgotten(_, _) => submit("")
+                }
               )
             )
-          )
+            panel.node.amend(panel.actions --> answering.writer)
+          }
         )
       case Direction.Production =>
         val (meanings, inEnglish) = frenchFirst(word)
@@ -528,64 +551,52 @@ class VocabularySeries(
           wordShown(word),
           form(
             onSubmit.preventDefault --> (_ => submit(field.ref.value)),
-            field,
-            button(typ := "submit", cls := "primary", Tr("Answer", "Valider"))
-          ),
-          button(
-            Tr("I don't know", "Je ne sais pas"),
-            onClick --> (_ => submit(""))
+            onMountCallback(_ =>
+              answering.set(
+                ExerciseFrame.Actions.Answering(
+                  AnswerActions.GiveUp.Offered(() => submit("")),
+                  () => submit(field.ref.value),
+                  Val(true)
+                )
+              )
+            ),
+            field
           )
         )
     }
   }
 
-  private def verdictLine(verdict: VocabularyVerdict): HtmlElement =
-    verdict.verdict match {
-      case Verdict.Right =>
-        p(
-          cls := "last-answer is-right",
-          Tr("Right!", "Juste !"),
-          verdict.tutorMatched.map(gloss =>
-            span(
-              cls := "tutor-note",
-              Tr(
-                s" The tutor recognises « $gloss ».",
-                s" Le tuteur reconnaît « $gloss »."
-              )
-            )
-          )
+  // what was asked, in a line, for the answer's result
+  private def askedShown(task: SeriesTask.Ask): HtmlElement = {
+    val word = task.word.word
+    val (meanings, _) = frenchFirst(word)
+    val meaning = meanings.headOption.fold("")(_.glosses.take(3).mkString(", "))
+    task.direction match {
+      case Direction.Production => span(meaning)
+      case Direction.InKanji    =>
+        span(
+          span(lang := "ja", word.readings.headOption.getOrElse("")),
+          s" · $meaning"
         )
-      case Verdict.NearMiss =>
-        p(
-          cls := "last-answer is-near",
-          Tr(
-            "Nearly: mind the spelling.",
-            "Presque : attention à l'orthographe."
-          )
-        )
-      case Verdict.OtherWord(other) =>
-        p(
-          cls := "last-answer is-near",
-          span(lang := "ja", other),
-          Tr(
-            " says it too, but the word asked is:",
-            " le dit aussi, mais le mot demandé est :"
-          )
-        )
-      case Verdict.Wrong | Verdict.Unsure =>
-        p(
-          cls := "last-answer is-failed",
-          Tr("Missed. The word is:", "Raté. Le mot est :")
+      case Direction.Meaning =>
+        span(
+          lang := "ja",
+          (written(word) ++ word.readings.take(1)).mkString(" · ")
         )
     }
+  }
 
   private def judgedView(
       task: SeriesTask.Ask,
       answer: VocabularyAnswer,
       verdict: VocabularyVerdict
-  ): HtmlElement = div(
-    cls := "series-task",
-    verdictLine(verdict),
+  ): HtmlElement = AnswerResult(
+    bus,
+    verdict.review,
+    askedShown(task),
+    answer.written,
+    toldOf(queue.now(), Phase.Judged(task, answer, verdict), sentences.now())
+      .getOrElse(QuestionContext(AskedFrom.Correction)),
     // answered in kana: the word as the learner writes it, kanji and all
     verdict.inKanji.map(written =>
       p(
@@ -597,23 +608,11 @@ class VocabularySeries(
         span(lang := "ja", written)
       )
     ),
-    Option.when(verdict.verdict != Verdict.Right && answer.typed.nonEmpty)(
-      YouWrote(answer.typed).node
+    div(
+      cls := "result-word",
+      wordShown(task.word.word),
+      meaningsShown(task.word)
     ),
-    // asked in kanji, missed: how it is written
-    Option.when(
-      task.direction == Direction.InKanji && verdict.verdict != Verdict.Right
-    )(
-      task.word.inKanji.map(form =>
-        p(
-          cls := "kanji-reminder",
-          Tr("In kanji: ", "En kanji : "),
-          span(lang := "ja", form)
-        )
-      )
-    ),
-    wordShown(task.word.word),
-    meaningsShown(task.word),
     // asked in a sentence: the sentence whole, and in French
     answer.sentence
       .flatMap(_ => sentences.now().get(task.word.word.id))
@@ -623,22 +622,8 @@ class VocabularySeries(
           sentenceShown(sentence, revealed = true),
           p(cls := "in-english", sentence.french)
         )
-      ),
-    // written with the stylus: each character corrected
-    Option.when(answer.written.nonEmpty)(
-      div(
-        cls := "corrections",
-        answer.written.map(attempt =>
-          StrokesOf(
-            bus,
-            attempt.character,
-            CorrectionView(_, attempt).node
-          ).node
-        )
       )
-    ),
-    ContinueButton(() => movedOn(verdict.comesBack)).node
-  )
+  ).node
 
   private def selfGrading(task: SeriesTask.Ask, typed: String): HtmlElement =
     div(
@@ -650,70 +635,179 @@ class VocabularySeries(
         )
       ),
       wordShown(task.word.word),
-      meaningsShown(task.word),
-      div(
-        cls := "placement-actions",
-        Seq(
-          true -> Tr("Yes, the same", "Oui, la même"),
-          false -> Tr("No", "Non")
-        )
-          .map((right, label) =>
-            button(
-              cls := (if (right) "primary" else ""),
-              label,
-              onClick.mapTo(
-                SelfGrade(
-                  task.word.word.id,
-                  task.direction,
-                  typed,
-                  right,
-                  task.attempt
-                )
-              ) --> selfGraded.writer
-            )
-          )
-      )
+      meaningsShown(task.word)
     )
 
-  private def done: HtmlElement = div(
-    cls := "series-task",
-    h2(Tr("Series over", "Série terminée")),
-    child.text <-- tally.signal.map(counted =>
-      Tr(
-        s"Right: ${counted.right}, nearly: ${counted.near}, missed: ${counted.missed}.",
-        s"Justes : ${counted.right}, presque : ${counted.near}, ratées : ${counted.missed}."
-      )
-    ),
-    goOn.fold(
-      div(
-        cls := "placement-actions",
-        button(
-          cls := "primary",
-          Tr("Another series", "Nouvelle série"),
-          onClick.mapTo(()) --> startedAgain.writer
-        ),
-        PageLink(
-          bus,
-          Page.Vocabulary,
-          cls := "button",
-          Tr("Vocabulary", "Vocabulaire")
+  private def selfGradingActions(
+      task: SeriesTask.Ask,
+      typed: String
+  ): ExerciseFrame.Actions = {
+    def graded(right: Boolean)(): Unit = selfGraded.writer.onNext(
+      SelfGrade(task.word.word.id, task.direction, typed, right, task.attempt)
+    )
+    ExerciseFrame.Actions.Choosing(
+      List(
+        ExerciseFrame
+          .Action(Tr("No", "Non"), graded(false), ExerciseFrame.Emphasis.Plain),
+        ExerciseFrame.Action(
+          Tr("Yes, the same", "Oui, la même"),
+          graded(true),
+          ExerciseFrame.Emphasis.Primary
         )
       )
-    )(next =>
+    )
+  }
+
+  // what was answered, in a few words
+  private def yours(answer: VocabularyAnswer): String = {
+    val sent =
+      if (answer.written.nonEmpty) answer.written.map(_.character).mkString
+      else answer.typed.trim
+    if (sent.isEmpty) Tr("“I don't know”", "« je ne sais pas »")
+    else Tr(s"you answered: $sent", s"tu as répondu : $sent")
+  }
+
+  private def done: HtmlElement = div(
+    cls := "run-summary",
+    h2(cls := "summary-title", Tr("Series over", "Série terminée")),
+    child <-- tally.signal.map(counted =>
       div(
-        cls := "placement-actions",
-        button(
-          cls := "primary",
-          Tr("Go on", "Continuer"),
-          onClick --> (_ => next())
+        cls := "summary-score",
+        div(
+          cls := "is-right",
+          span(cls := "summary-count", counted.right.toString),
+          Tr("right", "justes")
         ),
-        button(
-          Tr("Another series", "Nouvelle série"),
-          onClick.mapTo(()) --> startedAgain.writer
+        div(
+          cls := "is-near",
+          span(cls := "summary-count", counted.near.toString),
+          Tr("nearly", "presque")
+        ),
+        div(
+          cls := "is-wrong",
+          span(cls := "summary-count", counted.missed.toString),
+          Tr("missed, they come back", "ratés, ils reviennent")
+        )
+      )
+    ),
+    child.maybe <-- missed.signal.map(answers =>
+      Option.when(answers.nonEmpty)(
+        div(
+          p(cls := "frame-label", Tr("To go over", "À revoir")),
+          div(
+            cls := "summary-rows",
+            answers.map((task, answer, verdict) =>
+              div(
+                cls := "summary-row",
+                cls := ExerciseFrame.verdictClass(verdict.review.judgement),
+                span(
+                  cls := "summary-sign",
+                  ExerciseFrame.sign(verdict.review.judgement)
+                ),
+                span(
+                  cls := "summary-word",
+                  lang := "ja",
+                  (written(task.word.word) ++ task.word.word.readings.take(1))
+                    .mkString(" ")
+                ),
+                span(task.word.word.firstMeaning),
+                span(cls := "summary-yours", yours(answer))
+              )
+            )
+          )
         )
       )
     )
   )
+
+  private val doneActions: ExerciseFrame.Actions = {
+    val again = ExerciseFrame.Action(
+      Tr("Another series", "Nouvelle série"),
+      () => startedAgain.writer.onNext(()),
+      ExerciseFrame.Emphasis.Plain
+    )
+    ExerciseFrame.Actions.Choosing(
+      goOn.fold(
+        List(
+          ExerciseFrame.Action(
+            Tr("Vocabulary", "Vocabulaire"),
+            () => bus.send(AppCommand.ShowPage(Page.Vocabulary)),
+            ExerciseFrame.Emphasis.Plain
+          ),
+          again.copy(emphasis = ExerciseFrame.Emphasis.Primary)
+        )
+      )(next =>
+        List(
+          again,
+          ExerciseFrame
+            .Action(
+              Tr("Go on", "Continuer"),
+              next,
+              ExerciseFrame.Emphasis.Primary
+            )
+        )
+      )
+    )
+  }
+
+  // what the frame's bottom bar holds, as the series goes
+  val actions: Signal[ExerciseFrame.Actions] = queue.signal
+    .combineWith(phase.signal, answering.signal)
+    .map { (tasks, now, asked) =>
+      now match {
+        case Phase.Asking =>
+          tasks.headOption match {
+            case Some(SeriesTask.Intro(word)) =>
+              ExerciseFrame.Actions.Choosing(
+                List(
+                  ExerciseFrame.Action(
+                    Tr("I already know it", "Je le connais déjà"),
+                    () => alreadyKnown(word),
+                    ExerciseFrame.Emphasis.Plain
+                  ),
+                  ExerciseFrame.Action(
+                    Tr("Noted", "C'est noté"),
+                    () => movedOn(None),
+                    ExerciseFrame.Emphasis.Primary
+                  )
+                )
+              )
+            case Some(_: SeriesTask.Ask) => asked
+            case None                    => doneActions
+          }
+        case Phase.Judging =>
+          ExerciseFrame.Actions.Waiting(Tr("Checking…", "Vérification…"))
+        case Phase.Judged(_, _, verdict) =>
+          ExerciseFrame.Actions.Judged(
+            verdict.review.judgement,
+            () => movedOn(verdict.comesBack),
+            Nil
+          )
+        case Phase.SelfGrading(task, typed) => selfGradingActions(task, typed)
+        case Phase.Apart(_, _)              =>
+          ExerciseFrame.Actions.Waiting(
+            Tr("The tutor writes a sentence…", "Le tuteur écrit une phrase…")
+          )
+        case Phase.Done => doneActions
+      }
+    }
+
+  // how far the series is: the answers given, of those and the questions left
+  val over: Signal[Boolean] = phase.signal.map(_ == Phase.Done)
+
+  val progress: Signal[ExerciseFrame.Progress] = tally.signal
+    .combineWith(queue.signal, phase.signal)
+    .map { (counted, tasks, now) =>
+      val answered = counted.right + counted.near + counted.missed
+      val left = tasks.count {
+        case _: SeriesTask.Ask => true
+        case _                 => false
+      } - (now match {
+        case Phase.Judged(_, _, _) => 1
+        case _                     => 0
+      })
+      ExerciseFrame.Progress.Counted(answered, answered + left.max(0))
+    }
 
   /** Each time a series is over. */
   val finished: EventStream[Unit] =
@@ -722,6 +816,7 @@ class VocabularySeries(
   private def shown(tasks: List[SeriesTask], now: Phase): HtmlElement =
     now match {
       case Phase.Done                          => done
+      case Phase.Judging                       => div()
       case Phase.Judged(task, answer, verdict) =>
         judgedView(task, answer, verdict)
       case Phase.SelfGrading(task, typed) => selfGrading(task, typed)
@@ -736,70 +831,77 @@ class VocabularySeries(
 
   // the word under way, as the tutor is told it: shown, asked one way (in
   // its sentence, if any), then answered and judged
+  private def toldOf(
+      tasks: List[SeriesTask],
+      now: Phase,
+      written: Map[Long, WordSentence]
+  ): Option[QuestionContext] = {
+    def about(word: DictionaryWord, task: String) = {
+      val sentence = written.get(word.id)
+      QuestionContext(
+        AskedFrom.Exercise,
+        word = this.written(word).headOption,
+        sentence = sentence.map(_.japanese),
+        french = sentence.map(_.french),
+        task = Some(task)
+      )
+    }
+    def taskOf(ask: SeriesTask.Ask) = ask.direction match {
+      case Direction.Production =>
+        s"Write in Japanese the word meaning: ${ask.word.word.firstMeaning}${ask.word.clue
+            .fold("")(clue => s" ($clue)")} (expected: ${this.written(ask.word.word).mkString(" or ")})"
+      case Direction.Meaning =>
+        s"Give the meaning, in French, of: ${this.written(ask.word.word).mkString(", ")}"
+      case Direction.InKanji =>
+        s"Write in kanji, from memory, the word read ${ask.word.word.readings.headOption.getOrElse("")}, meaning: ${ask.word.word.firstMeaning} (expected: ${ask.word.inKanji.getOrElse("")})"
+    }
+    (tasks, now) match {
+      case (SeriesTask.Intro(word) :: _, Phase.Asking) =>
+        Some(about(word.word, "A new word, shown with its meanings"))
+      case ((ask: SeriesTask.Ask) :: _, Phase.Asking) =>
+        Some(about(ask.word.word, taskOf(ask)))
+      case (Nil, Phase.Asking)                      => None
+      case (_, Phase.Judged(task, answer, verdict)) =>
+        Some(
+          about(task.word.word, taskOf(task)).copy(
+            from = AskedFrom.Correction,
+            answer = Some(
+              if (answer.written.nonEmpty)
+                answer.written.map(_.character).mkString
+              else answer.typed
+            ).filter(_.nonEmpty),
+            verdict = Some(verdict.verdict.toString)
+          )
+        )
+      case (_, Phase.SelfGrading(task, typed)) =>
+        Some(
+          about(task.word.word, taskOf(task)).copy(
+            from = AskedFrom.Correction,
+            answer = Some(typed),
+            verdict = Some("not judged: the learner compares their answer")
+          )
+        )
+      case (_, Phase.Apart(task, other)) =>
+        Some(
+          about(task.word.word, taskOf(task)).copy(
+            from = AskedFrom.Correction,
+            answer = Some(other),
+            verdict = Some(
+              "another word with this meaning: asked again in a sentence only the expected word fits"
+            )
+          )
+        )
+      case (_, Phase.Done | Phase.Judging) => None
+    }
+  }
+
   private val told: Signal[Option[QuestionContext]] = queue.signal
     .combineWith(phase.signal, sentences.signal)
-    .map { (tasks, now, written) =>
-      def about(word: DictionaryWord, task: String) = {
-        val sentence = written.get(word.id)
-        QuestionContext(
-          AskedFrom.Exercise,
-          word = this.written(word).headOption,
-          sentence = sentence.map(_.japanese),
-          french = sentence.map(_.french),
-          task = Some(task)
-        )
-      }
-      def taskOf(ask: SeriesTask.Ask) = ask.direction match {
-        case Direction.Production =>
-          s"Write in Japanese the word meaning: ${ask.word.word.firstMeaning}${ask.word.clue
-              .fold("")(clue => s" ($clue)")} (expected: ${this.written(ask.word.word).mkString(" or ")})"
-        case Direction.Meaning =>
-          s"Give the meaning, in French, of: ${this.written(ask.word.word).mkString(", ")}"
-        case Direction.InKanji =>
-          s"Write in kanji, from memory, the word read ${ask.word.word.readings.headOption.getOrElse("")}, meaning: ${ask.word.word.firstMeaning} (expected: ${ask.word.inKanji.getOrElse("")})"
-      }
-      (tasks, now) match {
-        case (SeriesTask.Intro(word) :: _, Phase.Asking) =>
-          Some(about(word.word, "A new word, shown with its meanings"))
-        case ((ask: SeriesTask.Ask) :: _, Phase.Asking) =>
-          Some(about(ask.word.word, taskOf(ask)))
-        case (Nil, Phase.Asking)                      => None
-        case (_, Phase.Judged(task, answer, verdict)) =>
-          Some(
-            about(task.word.word, taskOf(task)).copy(
-              from = AskedFrom.Correction,
-              answer = Some(
-                if (answer.written.nonEmpty)
-                  answer.written.map(_.character).mkString
-                else answer.typed
-              ).filter(_.nonEmpty),
-              verdict = Some(verdict.verdict.toString)
-            )
-          )
-        case (_, Phase.SelfGrading(task, typed)) =>
-          Some(
-            about(task.word.word, taskOf(task)).copy(
-              from = AskedFrom.Correction,
-              answer = Some(typed),
-              verdict = Some("not judged: the learner compares their answer")
-            )
-          )
-        case (_, Phase.Apart(task, other)) =>
-          Some(
-            about(task.word.word, taskOf(task)).copy(
-              from = AskedFrom.Correction,
-              answer = Some(other),
-              verdict = Some(
-                "another word with this meaning: asked again in a sentence only the expected word fits"
-              )
-            )
-          )
-        case (_, Phase.Done) => None
-      }
-    }
+    .map(toldOf)
 
   override lazy val node: HtmlElement = div(
     cls := "vocabulary-series",
+    cls("is-over") <-- phase.signal.map(_ == Phase.Done),
     TutorContext(bus, told).node,
     loaded.collect { case Right(words) => words } --> (started(_)),
     bus.events.events.collect {
@@ -819,6 +921,7 @@ class VocabularySeries(
         }
         .collect { case Right(verdict) => answer -> verdict }
     ) --> ((answer, verdict) => judged(answer, verdict)),
+    submitted.events.mapTo(Phase.Judging) --> phase.writer,
     selfGraded.events.flatMapSwitch(grade =>
       bus
         .request(AppCommand.SelfGradeVocabulary(grade)) {
@@ -832,18 +935,6 @@ class VocabularySeries(
       movedOn(comesBack.after)
     },
     child.maybe <-- failure.map(_.map(reason => p(cls := "is-failed", reason))),
-    p(
-      cls := "series-progress",
-      child.text <-- queue.signal.combineWith(phase.signal).map {
-        (tasks, now) =>
-          if (now == Phase.Done) ""
-          else
-            Tr(
-              s"${tasks.size} questions left",
-              s"Encore ${tasks.size} questions"
-            )
-      }
-    ),
     child <-- queue.signal.combineWith(phase.signal).map(shown)
   )
 }

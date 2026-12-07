@@ -6,8 +6,8 @@ import hanamaru.shared.vocabulary.SeriesOf
 
 import com.raquo.laminar.api.L.*
 
-/** A rapid series of words, with the unit they come from: asked each time the
-  * page is shown.
+/** A rapid series of words, asked each time the page is shown, and once it is
+  * over, the unit they come from.
   */
 class SeriesPage(bus: AppBus) extends ReactiveElement {
 
@@ -18,9 +18,12 @@ class SeriesPage(bus: AppBus) extends ReactiveElement {
 
   override lazy val node: HtmlElement = div(
     cls := "series-page",
-    // where the unit stands, and again once a series is over
-    UnitBanner(bus, EventStream.merge(pageShown, series.finished)),
-    div(cls := "review-bar", h1(Tr("Rapid series", "Série rapide"))),
-    series
+    ExerciseFrame(
+      Val(Tr("Rapid series", "Série rapide")),
+      series,
+      Some(() => bus.send(AppCommand.ShowPage(Page.Home)))
+    ).node,
+    // where the unit stands, once a series is over
+    UnitBanner(bus, EventStream.merge(pageShown, series.finished))
   )
 }

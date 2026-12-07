@@ -20,7 +20,9 @@ tailored to a particular learner.
   questions about it. "I don't know" is always an answer, and it counts as a
   failure without penalty.
 - **Kana** (built, its own page, offered on the Today page and the chart
-  until it is over):
+  until it is over; its questions in the frame of every exercise,
+  [`09`](09-sessions.md), the reading just judged said in a line above the
+  next):
   hiragana then katakana, from the easiest rows to the hardest (basic sounds,
   voiced, small kana), by **blocks of three rows whose kana come in a random
   order**, different from one test and one script to the next: the chart's
@@ -48,7 +50,8 @@ tailored to a particular learner.
 - **Vocabulary**: a quick sort of the core word list, by frequency, into
   *known / unsure / unknown*. *Known* words are not trusted: they enter the
   reviews as *to confirm*, so a wrong answer brings them back to *learning*.
-- **Grammar** (built, its own page, reached from the grammar page): the
+- **Grammar** (built, its own page, reached from the grammar page; its
+  questions in the frame of every exercise, the points decided in its bar): the
   curriculum's points in order, **two questions each**, written by hand in the
   curriculum file ([`06`](06-curriculum-and-lessons.md)): a sentence with a
   blank, its French, three choices in kana, the wrong ones wrong for that

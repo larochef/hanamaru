@@ -1,10 +1,12 @@
 package hanamaru.backend.kanji
 
+import hanamaru.backend.answers.AnswerReviews
 import hanamaru.backend.characters.CharacterFocus
 import hanamaru.backend.learner.*
 import hanamaru.backend.lessons.{Standing, Units}
 import hanamaru.backend.reference.{KanjiBook, SentenceLayout}
 import hanamaru.backend.writing.{WritingAttempts, WritingReview}
+import hanamaru.shared.answers.{Judgement, Said}
 import hanamaru.shared.characters.{AnswerKept, CharacterAsked}
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.Romaji
@@ -438,7 +440,24 @@ final class KanjiPractice(
             at
           )
         }
-        KanjiReadingVerdict(right, reading, kanjiRead)
+        val review =
+          AnswerReviews.typed(Some(typed), Romaji.asHiragana(reading), right)
+        KanjiReadingVerdict(
+          right,
+          reading,
+          kanjiRead,
+          kanjiRead.fold(review)(part =>
+            review.copy(
+              judgement = Judgement.Nearly,
+              summary = Some(
+                Said(
+                  s"${answer.kanji} is read right ($part); the word reads $reading",
+                  s"${answer.kanji} est bien lu ($part) ; le mot se lit $reading"
+                )
+              )
+            )
+          )
+        )
       }
 
   /** A kanji written: kept, and, written from memory, a review of its writing,

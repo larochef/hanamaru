@@ -1,6 +1,5 @@
 package hanamaru.frontend.components
 
-import hanamaru.frontend.i18n.Tr
 import hanamaru.shared.writing.CharacterStrokes
 
 import com.raquo.laminar.api.L.*
@@ -12,7 +11,7 @@ import com.raquo.laminar.api.L.*
 class StrokeDemonstration(
     character: CharacterStrokes,
     end: DrawingEnd = DrawingEnd.StartAgain
-) extends ReactiveElement {
+) extends ExerciseStep {
   private val secondsPerStroke = 1.0
   private val size = CharacterStrokes.boxSize
   private val replays = EventBus[Unit]()
@@ -69,21 +68,11 @@ class StrokeDemonstration(
     )
   )
 
+  val actions: Signal[ExerciseFrame.Actions] =
+    Val(DrawingEnd.actions(end, () => replays.writer.onNext(()), ended = true))
+
   override lazy val node: HtmlElement = div(
     cls := "demonstration",
-    child <-- replays.events.startWith(()).map(_ => drawing),
-    end match {
-      case DrawingEnd.Done                => emptyNode
-      case DrawingEnd.StartAgain          => startAgain
-      case DrawingEnd.GoOnAnyTime(go)     => ContinueButton(go, startAgain).node
-      case DrawingEnd.GoOnOnceWritten(go) => ContinueButton(go, startAgain).node
-    }
-  )
-
-  private def startAgain: HtmlElement = button(
-    typ := "button",
-    cls := "replay",
-    Tr("Start again", "Recommencer"),
-    onClick.mapTo(()) --> replays.writer
+    child <-- replays.events.startWith(()).map(_ => drawing)
   )
 }

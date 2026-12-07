@@ -149,7 +149,11 @@ object Main extends OxApp {
         LessonApi(
           lessons,
           exercises,
-          FreePractices(exercises),
+          FreePractices(
+            exercises,
+            () => vocabulary.known(),
+            () => kanji.known()
+          ),
           ExerciseJudge(
             tutor,
             () => reference.analyser,

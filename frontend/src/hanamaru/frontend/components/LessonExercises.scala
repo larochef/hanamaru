@@ -4,7 +4,7 @@ import hanamaru.frontend.i18n.Tr
 import hanamaru.frontend.model.*
 import hanamaru.shared.lessons.*
 import hanamaru.shared.questions.{AskedFrom, QuestionContext}
-import hanamaru.shared.text.SentencePart
+import hanamaru.shared.text.{KanjiShown, SentencePart}
 
 import com.raquo.laminar.api.L.*
 
@@ -14,17 +14,19 @@ import com.raquo.laminar.api.L.*
   * tutor (a meaning, the tutor away, by the learner), then the series recorded
   * as one review of the point (the kanji written are the kanji's reviews);
   * `onDone` offers to go on, in a session. Free ([[ExercisesOf.Free]]), they
-  * are recorded as nothing, only counted, and come one by one, each written by
-  * the tutor while the learner answers those before.
+  * start at once, are recorded as nothing, only counted, and come one by one,
+  * each written by the tutor while the learner answers the one before, as long
+  * as the learner goes on; a sentence may also be read, in kana. They start
+  * once shown; each answer's result is shown as every answer's
+  * ([[AnswerResult]]).
   */
 class LessonExercises(
     bus: AppBus,
     of: ExercisesOf,
     onDone: Option[() => Unit] = None
-) extends ReactiveElement {
+) extends ExerciseRun {
 
   private enum Step {
-    case Idle
     case Loading
     case Writing(index: Int)
     case Asking(index: Int)
@@ -34,17 +36,18 @@ class LessonExercises(
     case Failed(reason: String)
   }
 
-  // exercises as they come, how many there are, and the free practice
+  // exercises as they come, and the free practice
   final private case class Loaded(
       exercises: List[LessonExercise],
-      total: Int,
       practice: Option[Long]
   )
 
-  private val step = Var[Step](Step.Idle)
+  private val step = Var[Step](Step.Loading)
   private val exercises = Var(List.empty[LessonExercise])
-  private val total = Var(0)
   private val practice = Var(Option.empty[Long])
+  // the free practice's last exercise asked, as the server counts them: one
+  // it wrote nothing for is passed
+  private val asked = Var(0)
   private val toWrite = EventBus[(Long, Int)]()
   // how each exercise went, sent once all are done: the server counts them
   private val outcomes = Var(List.empty[ExerciseOutcome])
@@ -59,26 +62,51 @@ class LessonExercises(
     answers.writer.onNext(ExerciseAnswer(exercises.now()(index), answer))
   }
 
-  private def kept(kind: ExerciseKind, right: Boolean): Unit =
-    outcomes.update(_ :+ ExerciseOutcome(kind, right))
+  // how the exercise went kept, and all kept so far: a Var set while an event
+  // is handled takes its value once the event is through
+  private def kept(
+      kind: ExerciseKind,
+      right: Boolean
+  ): List[ExerciseOutcome] = {
+    val done = outcomes.now() :+ ExerciseOutcome(kind, right)
+    outcomes.set(done)
+    done
+  }
 
-  // the next exercise (free, once written), or the series recorded (free,
-  // only counted)
-  private def next(index: Int): Unit =
+  // the next exercise (free, once written), or the series recorded, with how
+  // each went (`done`: kept in the same event, the Var not set yet)
+  private def next(
+      index: Int,
+      done: List[ExerciseOutcome] = outcomes.now()
+  ): Unit =
     if (index + 1 < exercises.now().size) {
       step.set(Step.Asking(index + 1))
-    } else if (index + 1 < total.now()) {
-      step.set(Step.Writing(index + 1))
-      practice.now().foreach(id => toWrite.writer.onNext(id -> (index + 1)))
     } else
-      of match {
-        case ExercisesOf.Lesson(point) =>
+      (of, practice.now()) match {
+        case (ExercisesOf.Lesson(point), _) =>
           step.set(Step.Loading)
-          finished.writer.onNext(ExercisesDone(point, outcomes.now()))
-        case ExercisesOf.Free =>
-          val done = outcomes.now()
-          step.set(Step.Done(done.count(_.right), done.size))
+          finished.writer.onNext(ExercisesDone(point, done))
+        case (ExercisesOf.Free(_), Some(id)) => writeNext(id)
+        case (ExercisesOf.Free(_), None)     => stop()
       }
+
+  private def writeNext(id: Long): Unit = {
+    val next = asked.now() + 1
+    asked.set(next)
+    step.set(Step.Writing(exercises.now().size))
+    toWrite.writer.onNext(id -> next)
+  }
+
+  // a free practice left: only counted
+  private def stop(): Unit = {
+    val done = outcomes.now()
+    step.set(Step.Done(done.count(_.right), done.size))
+  }
+
+  private def free: Boolean = of match {
+    case ExercisesOf.Free(_)   => true
+    case ExercisesOf.Lesson(_) => false
+  }
 
   // the exercise under way, as the tutor is told it
   private def asking(exercise: LessonExercise): QuestionContext =
@@ -111,7 +139,7 @@ class LessonExercises(
   private def particlesAsked(
       index: Int,
       exercise: LessonExercise
-  ): HtmlElement = {
+  ): ExerciseStep = {
     // particles are written in hiragana, all blanks alike
     val mode = Var(KanaInput.Mode.Hiragana)
     val fields = exercise.parts
@@ -151,58 +179,87 @@ class LessonExercises(
     }
     val panel = AnswerPanel(
       bus,
-      () => fields(current.now()),
       stylus,
       mode,
       Set(KanaInput.Mode.Hiragana),
-      p(cls := "word-sentence", lang := "ja", shown),
-      // a blank written as long as its particle: on to the next one
-      afterWriting = () => {
-        val at = current.now()
-        if (at + 1 < fields.size && fields(at).value.length >= lengths(at)) {
-          current.set(at + 1)
-          fields(at + 1).focus()
+      AnswerPanel.Entry.Typed(
+        () => fields(current.now()),
+        p(cls := "word-sentence", lang := "ja", shown),
+        // a blank written as long as its particle: on to the next one
+        afterWriting = () => {
+          val at = current.now()
+          if (at + 1 < fields.size && fields(at).value.length >= lengths(at)) {
+            current.set(at + 1)
+            fields(at + 1).focus()
+          }
         }
-      }
+      )
     )
-    div(
-      p(
-        cls := "placement-prompt",
-        if (fields.size == 1)
-          Tr("Write the particle:", "Écris la particule :")
-        else Tr("Write the particles:", "Écris les particules :")
+    def answered(): Unit = {
+      panel.keep(typed.filterNot(_.isWhitespace))
+      submit(index, typed)
+    }
+    StepOf(
+      div(
+        p(
+          cls := "placement-prompt",
+          if (fields.size == 1)
+            Tr("Write the particle:", "Écris la particule :")
+          else Tr("Write the particles:", "Écris les particules :")
+        ),
+        p(cls := "example-french", exercise.french),
+        form(
+          cls := "written-answer",
+          onMountCallback(_ => fields.headOption.foreach(_.focus())),
+          onSubmit.preventDefault --> (_ => answered()),
+          panel.node
+        )
       ),
-      p(cls := "example-french", exercise.french),
-      form(
-        cls := "written-answer",
-        onMountCallback(_ => fields.headOption.foreach(_.focus())),
-        onSubmit.preventDefault --> { _ =>
-          panel.keep(typed.filterNot(_.isWhitespace))
-          submit(index, typed)
-        },
-        panel.node,
-        AnswerActions(() =>
-          submit(index, fields.map(_ => "").mkString(" "))
-        ).node
+      answering(
+        () => submit(index, fields.map(_ => "").mkString(" ")),
+        () => answered()
       )
     )
   }
 
-  private def asked(index: Int, exercise: LessonExercise): HtmlElement =
+  // the actions of an exercise answered with the keyboard or the stylus
+  private def answering(
+      dontKnow: () => Unit,
+      answer: () => Unit
+  ): Signal[ExerciseFrame.Actions] =
+    Val(
+      ExerciseFrame.Actions
+        .Answering(AnswerActions.GiveUp.Offered(dontKnow), answer, Val(true))
+    )
+
+  private def asked(index: Int, exercise: LessonExercise): ExerciseStep =
     exercise.kind match {
       case ExerciseKind.Particle => particlesAsked(index, exercise)
       case ExerciseKind.Form     =>
-        div(
-          p(cls := "placement-prompt", Tr("Which form?", "Quelle forme ?")),
-          sentence(exercise.parts, blanked = true),
-          p(cls := "example-french", exercise.french),
+        StepOf(
           div(
-            cls := "exercise-choices",
-            exercise.choices.map(choice =>
-              button(
-                lang := "ja",
-                choice,
-                onClick --> (_ => submit(index, choice))
+            p(cls := "placement-prompt", Tr("Which form?", "Quelle forme ?")),
+            sentence(exercise.parts, blanked = true),
+            p(cls := "example-french", exercise.french),
+            div(
+              cls := "exercise-choices",
+              exercise.choices.map(choice =>
+                button(
+                  lang := "ja",
+                  choice,
+                  onClick --> (_ => submit(index, choice))
+                )
+              )
+            )
+          ),
+          Val(
+            ExerciseFrame.Actions.Choosing(
+              List(
+                ExerciseFrame.Action(
+                  Tr("I don't know", "Je ne sais pas"),
+                  () => submit(index, ""),
+                  ExerciseFrame.Emphasis.Plain
+                )
               )
             )
           )
@@ -214,40 +271,73 @@ class LessonExercises(
           autoComplete := "off",
           onMountFocus
         )
-        div(
-          p(
-            cls := "placement-prompt",
-            Tr("What does it mean?", "Que veut dire :")
+        StepOf(
+          div(
+            p(
+              cls := "placement-prompt",
+              Tr("What does it mean?", "Que veut dire :")
+            ),
+            sentence(exercise.parts, blanked = false),
+            form(
+              onSubmit.preventDefault --> (_ => submit(index, field.ref.value)),
+              field
+            )
           ),
-          sentence(exercise.parts, blanked = false),
-          form(
-            onSubmit.preventDefault --> (_ => submit(index, field.ref.value)),
-            field,
-            button(typ := "submit", cls := "primary", Tr("Answer", "Valider"))
-          ),
-          button(
-            Tr("I don't know", "Je ne sais pas"),
-            onClick --> (_ => submit(index, ""))
+          answering(
+            () => submit(index, ""),
+            () => submit(index, field.ref.value)
           )
         )
-      case ExerciseKind.KanjiWriting =>
-        div(
-          p(
-            cls := "placement-prompt",
-            Tr("A kanji to write, in:", "Un kanji à écrire, dans :")
+      case ExerciseKind.Reading =>
+        val mode = Var(KanaInput.Mode.Hiragana)
+        val field = KanaInput(mode, stylus = stylus.signal)
+        val panel = AnswerPanel(
+          bus,
+          stylus,
+          mode,
+          Set(KanaInput.Mode.Hiragana, KanaInput.Mode.Katakana),
+          AnswerPanel.Entry.Typed(() => field, field.node)
+        )
+        def answered(): Unit = {
+          panel.keep(field.value)
+          submit(index, field.value)
+        }
+        StepOf(
+          div(
+            p(
+              cls := "placement-prompt",
+              Tr("Read it, in kana:", "Lis-la, en kana :")
+            ),
+            sentence(exercise.parts, blanked = false),
+            form(
+              cls := "written-answer",
+              onSubmit.preventDefault --> (_ => answered()),
+              panel.node
+            )
           ),
-          sentence(exercise.parts, blanked = false),
-          p(cls := "example-french", exercise.french),
-          exercise.kanji.map(kanji =>
-            KanjiExerciseView(
-              bus,
-              kanji,
-              () => {
-                kept(ExerciseKind.KanjiWriting, right = true)
-                next(index)
-              }
-            ).node
+          answering(() => submit(index, ""), () => answered())
+        )
+      case ExerciseKind.KanjiWriting =>
+        val writing = exercise.kanji.map(kanji =>
+          KanjiExerciseView(
+            bus,
+            kanji,
+            () => {
+              next(index, kept(ExerciseKind.KanjiWriting, right = true))
+            }
           )
+        )
+        StepOf(
+          div(
+            p(
+              cls := "placement-prompt",
+              Tr("A kanji to write, in:", "Un kanji à écrire, dans :")
+            ),
+            sentence(exercise.parts, blanked = false),
+            p(cls := "example-french", exercise.french),
+            writing.map(_.node)
+          ),
+          writing.fold(Val(ExerciseFrame.Actions.None))(_.actions)
         )
       case ExerciseKind.Translation =>
         val mode = Var(KanaInput.Mode.Hiragana)
@@ -255,55 +345,57 @@ class LessonExercises(
           KanaInput(mode, kanji = exercise.kanjiWritten, stylus = stylus.signal)
         val panel = AnswerPanel(
           bus,
-          () => field,
           stylus,
           mode,
           Set(KanaInput.Mode.Hiragana, KanaInput.Mode.Katakana) ++
             Option.when(exercise.kanjiWritten.nonEmpty)(KanaInput.Mode.Kanji),
-          field.node
+          AnswerPanel.Entry.Typed(() => field, field.node)
         )
+        def answered(): Unit = {
+          panel.keep(field.value)
+          submit(index, field.value)
+        }
         val inKatakana = exercise.wordsInKatakana
-        div(
-          p(
-            cls := "placement-prompt",
-            if (exercise.kanjiWritten.isEmpty)
-              Tr(
-                "Say it in Japanese, in kana:",
-                "Dis-le en japonais, en kana :"
+        StepOf(
+          div(
+            p(
+              cls := "placement-prompt",
+              if (exercise.kanjiWritten.isEmpty)
+                Tr(
+                  "Say it in Japanese, in kana:",
+                  "Dis-le en japonais, en kana :"
+                )
+              else
+                Tr(
+                  "Say it in Japanese, with the kanji you write:",
+                  "Dis-le en japonais, avec les kanji que tu sais écrire :"
+                )
+            ),
+            div(cls := "series-meaning", exercise.french),
+            p(
+              cls := "expected-script",
+              Tr("Written in ", "Écrit en "),
+              span(cls := "script-name", "hiragana"),
+              Option.when(inKatakana > 0)(
+                List[Modifier[HtmlElement]](
+                  if (inKatakana == 1)
+                    Tr(", with one word in ", ", avec un mot en ")
+                  else
+                    Tr(
+                      s", with $inKatakana words in ",
+                      s", avec $inKatakana mots en "
+                    ),
+                  span(cls := "script-name", "katakana")
+                )
               )
-            else
-              Tr(
-                "Say it in Japanese, with the kanji you write:",
-                "Dis-le en japonais, avec les kanji que tu sais écrire :"
-              )
-          ),
-          div(cls := "series-meaning", exercise.french),
-          p(
-            cls := "expected-script",
-            Tr("Written in ", "Écrit en "),
-            span(cls := "script-name", "hiragana"),
-            Option.when(inKatakana > 0)(
-              List[Modifier[HtmlElement]](
-                if (inKatakana == 1)
-                  Tr(", with one word in ", ", avec un mot en ")
-                else
-                  Tr(
-                    s", with $inKatakana words in ",
-                    s", avec $inKatakana mots en "
-                  ),
-                span(cls := "script-name", "katakana")
-              )
+            ),
+            form(
+              cls := "written-answer",
+              onSubmit.preventDefault --> (_ => answered()),
+              panel.node
             )
           ),
-          form(
-            cls := "written-answer",
-            onSubmit.preventDefault --> { _ =>
-              panel.keep(field.value)
-              submit(index, field.value)
-            },
-            panel.node,
-            AnswerActions(() => submit(index, "")).node
-          )
+          answering(() => submit(index, ""), () => answered())
         )
     }
 
@@ -312,209 +404,254 @@ class LessonExercises(
       index: Int,
       exercise: LessonExercise,
       answer: String
-  ): HtmlElement = div(
-    p(
-      Tr("You wrote: ", "Tu as écrit : "),
-      span(cls := "typed-answer", answer)
-    ),
-    p(Tr("It means: ", "Elle veut dire : "), exercise.french),
-    p(
-      cls := "in-english",
-      Tr(
-        "The tutor is away: say whether your meaning is the same.",
-        "Le tuteur est absent : dis si ton sens est le même."
+  ): ExerciseStep = StepOf(
+    div(
+      cls := "result-comparison",
+      span(cls := "result-key", Tr("Asked", "Énoncé")),
+      div(cls := "result-value", sentence(exercise.parts, blanked = false)),
+      div(cls := "result-line"),
+      span(cls := "result-key", Tr("Sent", "Envoyé")),
+      div(cls := "result-value", answer),
+      span(cls := "result-key", Tr("It means", "Elle veut dire")),
+      div(cls := "result-value", exercise.french),
+      p(
+        cls := "in-english self-grade-note",
+        Tr(
+          "The tutor is away: say whether your meaning is the same.",
+          "Le tuteur est absent : dis si ton sens est le même."
+        )
       )
     ),
-    div(
-      cls := "placement-actions",
-      button(
-        cls := "primary",
-        Tr("Same meaning", "Même sens"),
-        onClick --> { _ =>
-          kept(exercise.kind, right = true)
-          next(index)
-        }
-      ),
-      button(
-        Tr("Not quite", "Pas tout à fait"),
-        onClick --> { _ =>
-          kept(exercise.kind, right = false)
-          next(index)
-        }
+    Val(
+      ExerciseFrame.Actions.Choosing(
+        List(
+          ExerciseFrame.Action(
+            Tr("Not quite", "Pas tout à fait"),
+            () => next(index, kept(exercise.kind, right = false)),
+            ExerciseFrame.Emphasis.Plain
+          ),
+          ExerciseFrame.Action(
+            Tr("Same meaning", "Même sens"),
+            () => next(index, kept(exercise.kind, right = true)),
+            ExerciseFrame.Emphasis.Primary
+          )
+        )
       )
     )
   )
+
+  // what was asked, in a line, for the answer's result
+  private def askedShown(exercise: LessonExercise): HtmlElement =
+    exercise.kind match {
+      case ExerciseKind.Particle | ExerciseKind.Form =>
+        div(
+          sentence(exercise.parts, blanked = true),
+          p(cls := "example-french", exercise.french)
+        )
+      case ExerciseKind.Translation => span(exercise.french)
+      case _                        => sentence(exercise.parts, blanked = false)
+    }
 
   private def judged(
       index: Int,
       exercise: LessonExercise,
       answer: String,
       verdict: ExerciseVerdict
-  ): HtmlElement = if (verdict.toSelfGrade) {
-    selfGraded(index, exercise, answer)
-  } else
-    div(
-      p(
-        cls := (if (verdict.right) "last-answer is-right"
-                else "last-answer is-failed"),
-        if (verdict.right) Tr("Right!", "Juste !")
-        else Tr("Not quite.", "Pas tout à fait."),
-        Option.when(verdict.byTutor)(
-          span(
-            cls := "in-english",
-            Tr(" (the tutor's judgement)", " (selon le tuteur)")
-          )
-        )
-      ),
-      Option.when(
-        exercise.kind == ExerciseKind.Particle && !verdict.right &&
-          answer.exists(!_.isWhitespace)
-      )(
-        p(
-          Tr("You typed: ", "Tu as tapé : "),
-          span(
-            lang := "ja",
-            cls := "typed-answer",
-            answer
-              .split(" ", -1)
-              .map(each => if (each.isEmpty) "…" else each)
-              .mkString("、")
-          )
-        )
-      ),
-      Option.when(
-        answer.nonEmpty && (exercise.kind == ExerciseKind.Translation ||
-          exercise.kind == ExerciseKind.Meaning)
-      )(
-        p(
-          Tr("You wrote: ", "Tu as écrit : "),
-          span(
-            Option.when(exercise.kind == ExerciseKind.Translation)(
-              lang := "ja"
-            ),
-            cls := "typed-answer",
-            answer
-          )
-        )
-      ),
-      verdict.correction.map(corrected =>
-        div(
-          p(
-            cls := "in-english",
-            Tr("Your sentence, corrected:", "Ta phrase corrigée :")
+  ): ExerciseStep =
+    if (verdict.toSelfGrade) selfGraded(index, exercise, answer)
+    else
+      StepOf(
+        AnswerResult(
+          bus,
+          verdict.review,
+          askedShown(exercise),
+          Nil,
+          LessonExercises.toldOf(exercise, answer, verdict),
+          // the tutor's correction of the learner's own sentence
+          verdict.correction.map(corrected =>
+            div(
+              p(
+                cls := "frame-label",
+                Tr("Your sentence, corrected", "Ta phrase corrigée")
+              ),
+              sentence(corrected, blanked = false)
+            )
           ),
-          sentence(corrected, blanked = false)
+          div(
+            cls := "result-word",
+            p(cls := "frame-label", Tr("The sentence", "La phrase")),
+            sentence(
+              if (exercise.kind == ExerciseKind.Reading)
+                withReadings(exercise.parts)
+              else exercise.parts,
+              blanked = false
+            ),
+            p(cls := "example-french", exercise.french)
+          )
+        ).node,
+        Val(
+          ExerciseFrame.Actions.Judged(
+            verdict.review.judgement,
+            () => next(index),
+            Option
+              .when(free)(
+                ExerciseFrame.Action(
+                  Tr("Stop here", "M'arrêter là"),
+                  () => stop(),
+                  ExerciseFrame.Emphasis.Plain
+                )
+              )
+              .toList
+          )
         )
-      ),
-      p(cls := "in-english", Tr("The sentence:", "La phrase :")),
-      sentence(exercise.parts, blanked = false),
-      p(cls := "example-french", exercise.french),
-      verdict.explanation
-        .map(explanation => p(cls := "tutor-explanation", explanation)),
-      ContinueButton(() => next(index)).node
+      )
+
+  // the sentence read, its words in kanji with their reading above
+  private def withReadings(parts: List[SentencePart]): List[SentencePart] =
+    parts.map(part =>
+      if (part.shownAs == KanjiShown.Kanji)
+        part.copy(shownAs = KanjiShown.WithReading)
+      else part
     )
 
-  private def shown(now: Step, all: List[LessonExercise]): HtmlElement =
+  private def waiting(what: String): ExerciseStep =
+    StepOf(div(), Val(ExerciseFrame.Actions.Waiting(what)))
+
+  private def shown(now: Step, all: List[LessonExercise]): ExerciseStep =
     now match {
-      case Step.Idle =>
-        button(
-          cls := "primary",
-          Tr("Practise", "S'exercer"),
-          onClick --> (_ => loads.writer.onNext(()))
-        )
       case Step.Loading =>
-        p(
-          cls := "in-english",
+        waiting(
           Tr(
             "The tutor prepares the exercises…",
             "Le tuteur prépare les exercices…"
           )
         )
-      case Step.Writing(index) =>
-        div(
-          progress(index),
-          p(
-            cls := "in-english",
-            Tr(
-              "The tutor writes the next sentence…",
-              "Le tuteur écrit la phrase suivante…"
-            )
+      case Step.Writing(_) =>
+        waiting(
+          Tr(
+            "The tutor writes the next sentence…",
+            "Le tuteur écrit la phrase suivante…"
           )
         )
-      case Step.Asking(index) =>
-        div(progress(index), asked(index, all(index)))
-      case Step.Judging(index) =>
-        div(
-          progress(index),
-          p(cls := "in-english", Tr("Checking…", "Correction…"))
-        )
+      case Step.Asking(index) => asked(index, all(index))
+      case Step.Judging(_)    => waiting(Tr("Checking…", "Correction…"))
       case Step.Judged(index, answer, verdict) =>
-        div(
-          progress(index),
-          judged(index, all(index), answer, verdict)
-        )
+        judged(index, all(index), answer, verdict)
       case Step.Done(rightOnes, total) =>
-        div(
-          p(
-            Tr(
-              s"$rightOnes right out of $total.",
-              s"$rightOnes justes sur $total."
+        StepOf(
+          div(
+            cls := "run-summary",
+            h2(
+              cls := "summary-title",
+              Tr("Exercises over", "Exercices terminés")
+            ),
+            div(
+              cls := "summary-score",
+              div(
+                cls := "is-right",
+                span(cls := "summary-count", rightOnes.toString),
+                Tr("right", "justes")
+              ),
+              div(
+                cls := "is-wrong",
+                span(cls := "summary-count", (total - rightOnes).toString),
+                Tr("missed", "ratés")
+              )
             )
           ),
-          button(
-            Tr("Practise again", "Recommencer"),
-            onClick --> (_ => loads.writer.onNext(()))
-          ),
-          onDone.map(goOn =>
-            button(
-              cls := "primary",
-              Tr("Go on", "Continuer la séance"),
-              onClick --> (_ => goOn())
+          Val(
+            ExerciseFrame.Actions.Choosing(
+              ExerciseFrame.Action(
+                Tr("Practise again", "Recommencer"),
+                () => loads.writer.onNext(()),
+                if (onDone.isEmpty) ExerciseFrame.Emphasis.Primary
+                else ExerciseFrame.Emphasis.Plain
+              ) :: onDone.toList.map(goOn =>
+                ExerciseFrame.Action(
+                  Tr("Go on", "Continuer la séance"),
+                  () => goOn(),
+                  ExerciseFrame.Emphasis.Primary
+                )
+              )
             )
           )
         )
       case Step.Failed(reason) =>
-        div(
+        StepOf(
           p(cls := "error", reason),
-          button(
-            Tr("Try again", "Réessayer"),
-            onClick --> (_ => loads.writer.onNext(()))
+          Val(
+            ExerciseFrame.Actions.Choosing(
+              List(
+                ExerciseFrame.Action(
+                  Tr("Try again", "Réessayer"),
+                  // free, under way: the practice goes on, with the next
+                  // exercise
+                  () =>
+                    practice
+                      .now()
+                      .filter(_ => free && exercises.now().nonEmpty)
+                      .fold(loads.writer.onNext(()))(writeNext),
+                  ExerciseFrame.Emphasis.Primary
+                )
+              )
+            )
           )
         )
     }
 
-  private def progress(index: Int) =
-    p(
-      cls := "in-english",
-      child.text <-- total.signal.map(count =>
-        Tr(
-          s"Exercise ${index + 1} of $count",
-          s"Exercice ${index + 1} sur $count"
-        )
-      )
-    )
+  // each step built once, the exercises it is on as they were then
+  private val steps = StepsOf(
+    step.signal.map(now => shown(now, exercises.now()))
+  )
+
+  val actions: Signal[ExerciseFrame.Actions] = steps.actions
+
+  val progress: Signal[ExerciseFrame.Progress] =
+    step.signal.combineWith(exercises.signal).map { (now, all) =>
+      val done = now match {
+        case Step.Asking(index)       => index
+        case Step.Judging(index)      => index
+        case Step.Writing(index)      => index
+        case Step.Judged(index, _, _) => index + 1
+        case Step.Done(_, total)      => total
+        case _                        => 0
+      }
+      // free: the exercise shown, its result included
+      val shown = now match {
+        case Step.Judged(index, _, _) => index + 1
+        case _                        => done + 1
+      }
+      if (free) ExerciseFrame.Progress.Open(shown)
+      else ExerciseFrame.Progress.Counted(done, all.size)
+    }
+
+  val over: Signal[Boolean] = step.signal.map {
+    case Step.Done(_, _) => true
+    case _               => false
+  }
 
   override lazy val node: HtmlElement = div(
     cls := "lesson-exercises",
-    h2(Tr("Exercises", "Exercices")),
     loads.events --> (_ => step.set(Step.Loading)),
+    // started once shown
+    onMountCallback(_ => loads.writer.onNext(())),
     loads.events.flatMapSwitch(_ =>
       of match {
         case ExercisesOf.Lesson(point) =>
           bus.request(AppCommand.LoadExercises(point)) {
             case AppEvent.ExercisesLoaded(`point`, loaded) =>
-              Loaded(loaded, loaded.size, None)
+              Loaded(loaded, None)
           }
-        case ExercisesOf.Free =>
-          bus.request(AppCommand.StartFreePractice) {
+        case ExercisesOf.Free(choice) =>
+          bus.request(AppCommand.StartFreePractice(choice)) {
             case AppEvent.FreePracticeStarted(first) =>
-              Loaded(List(first.exercise), first.total, Some(first.practice))
+              Loaded(List(first.exercise), Some(first.practice))
           }
       }
     ) --> {
       case Right(loaded) =>
         exercises.set(loaded.exercises)
-        total.set(loaded.total)
+        asked.set(0)
         practice.set(loaded.practice)
         outcomes.set(Nil)
         step.set(
@@ -530,8 +667,11 @@ class LessonExercises(
       }
     ) --> {
       case Right(written) =>
-        exercises.update(_ :+ written)
-        step.set(Step.Asking(exercises.now().size - 1))
+        // a Var set while an event is handled takes its value once the event
+        // is through: now() would still give the list without it
+        val all = exercises.now() :+ written
+        exercises.set(all)
+        step.set(Step.Asking(all.size - 1))
       case Left(reason) => step.set(Step.Failed(reason))
     },
     answers.events.flatMapSwitch(answer =>
@@ -556,7 +696,7 @@ class LessonExercises(
       case Right(tally) => step.set(Step.Done(tally.right, tally.total))
       case Left(reason) => step.set(Step.Failed(reason))
     },
-    child <-- step.signal.combineWith(exercises.signal).map(shown),
+    steps.node,
     // what the tutor is told: the exercise under way, then the answer and
     // its verdict
     TutorContext(
@@ -567,13 +707,7 @@ class LessonExercises(
         case (Step.Judged(index, answer, verdict), all) =>
           all
             .lift(index)
-            .map(exercise =>
-              asking(exercise).copy(
-                from = AskedFrom.Correction,
-                answer = Some(answer).filter(_.exists(!_.isWhitespace)),
-                verdict = Some(LessonExercises.verdictSaid(exercise, verdict))
-              )
-            )
+            .map(LessonExercises.toldOf(_, answer, verdict))
         case _ => None
       }
     ).node
@@ -596,18 +730,37 @@ object LessonExercises {
         s"Translate into Japanese, in kana: ${exercise.french} (expected: ${exercise.expected})"
       case ExerciseKind.Meaning =>
         s"Give the French meaning of: ${exercise.japanese}"
+      case ExerciseKind.Reading =>
+        s"Write the reading, in kana, of: ${exercise.japanese} (expected: ${exercise.expected})"
       case ExerciseKind.KanjiWriting =>
         s"Write the kanji ${exercise.expected} of the marked word, in: ${exercise.japanese}"
     }
   }
+
+  /** An exercise answered, as the tutor is told it: what was asked, the answer,
+    * and its verdict.
+    */
+  def toldOf(
+      exercise: LessonExercise,
+      answer: String,
+      verdict: ExerciseVerdict
+  ): QuestionContext =
+    QuestionContext(
+      AskedFrom.Correction,
+      Some(exercise.point),
+      Some(exercise.japanese),
+      Some(exercise.french),
+      task = Some(taskSaid(exercise)),
+      answer = Some(answer).filter(_.exists(!_.isWhitespace)),
+      verdict = Some(verdictSaid(exercise, verdict))
+    )
 
   /** A verdict as the learner was shown it, in words, for the tutor. */
   def verdictSaid(exercise: LessonExercise, verdict: ExerciseVerdict): String =
     List(
       Some(
         if (verdict.toSelfGrade) "not judged (the tutor was away)"
-        else if (verdict.right) "right"
-        else "wrong"
+        else AnswerResult.told(verdict.review)
       ),
       verdict.correction.map(parts =>
         s"the answer corrected: ${parts.map(_.text).mkString}"

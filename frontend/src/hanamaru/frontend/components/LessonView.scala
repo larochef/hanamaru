@@ -9,14 +9,17 @@ import hanamaru.shared.text.PartWord
 import com.raquo.laminar.api.L.*
 
 /** A grammar point's lesson as shown: its explanation, in French, its examples
-  * in kana, the grammar they show marked, a reading text, and its exercises;
-  * `onExercisesDone` offers to go on once they are done (in a session).
+  * in kana, the grammar they show marked, a reading text, and its exercises,
+  * opened over it ([[ExercisePopin]]), or left to the session it is in
+  * (`exercises`).
   */
 class LessonView(
     bus: AppBus,
     lesson: GrammarLesson,
-    onExercisesDone: Option[() => Unit] = None
+    exercises: LessonView.Exercises = LessonView.Exercises.Offered
 ) extends ReactiveElement {
+
+  private val practising = Var(false)
 
   // A sentence in kana, the point's grammar marked; a word of the dictionary
   // is shown, tapped, in `selected`.
@@ -196,11 +199,27 @@ class LessonView(
       h2(Tr("Examples", "Exemples")),
       lesson.examples.map(example(_, selected)),
       Option.when(lesson.hasText)(readingText(lesson.point.id, selected)),
-      LessonExercises(
-        bus,
-        ExercisesOf.Lesson(lesson.point.id),
-        onExercisesDone
-      ),
+      exercises match {
+        case LessonView.Exercises.Offered =>
+          div(
+            cls := "lesson-practice",
+            button(
+              cls := "primary",
+              Tr("Practise", "S'exercer"),
+              onClick --> (_ => practising.set(true))
+            ),
+            child.maybe <-- practising.signal.map(
+              Option.when(_)(
+                ExercisePopin(
+                  Val(lesson.point.title),
+                  LessonExercises(bus, ExercisesOf.Lesson(lesson.point.id)),
+                  () => practising.set(false)
+                ).node
+              )
+            )
+          )
+        case LessonView.Exercises.InSession => emptyNode
+      },
       wordShown(selected),
       navTag(
         cls := "lesson-nav",
@@ -214,6 +233,12 @@ class LessonView(
 }
 
 object LessonView {
+
+  /** Whether a lesson offers its exercises, or its session gives them after it.
+    */
+  enum Exercises {
+    case Offered, InSession
+  }
 
   // Japanese in the explanation, set apart from the French around it
   private val japanese = "[぀-ヿ一-鿿〜・ー]+(?: [぀-ヿ一-鿿〜・ー]+)*".r

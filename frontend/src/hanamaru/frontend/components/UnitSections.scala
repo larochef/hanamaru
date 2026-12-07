@@ -47,38 +47,51 @@ class UnitSections(bus: AppBus, recap: UnitRecap, closed: () => Unit)
       Tr(s"Focus on $literal", s"Focus sur $literal")
   }
 
-  private def contentOf(practice: Practice): HtmlElement = practice match {
-    case Practice.Lesson =>
-      div(
-        child <-- bus
-          .request(AppCommand.LoadLesson(recap.point.id)) {
-            case AppEvent.LessonLoaded(lesson)
-                if lesson.point.id == recap.point.id =>
-              lesson
-          }
-          .map {
-            case Right(lesson) => LessonView(bus, lesson).node
-            case Left(reason)  => p(cls := "error", reason)
-          }
-      )
+  private def lesson: HtmlElement = div(
+    child <-- bus
+      .request(AppCommand.LoadLesson(recap.point.id)) {
+        case AppEvent.LessonLoaded(lesson)
+            if lesson.point.id == recap.point.id =>
+          lesson
+      }
+      .map {
+        case Right(lesson) => LessonView(bus, lesson).node
+        case Left(reason)  => p(cls := "error", reason)
+      }
+  )
+
+  // a practice that is a run of exercises, in the frame of every exercise
+  private def runOf(practice: Practice): Option[ExerciseRun] = practice match {
+    case Practice.Lesson    => None
     case Practice.Exercises =>
-      LessonExercises(bus, ExercisesOf.Lesson(recap.point.id)).node
+      Some(LessonExercises(bus, ExercisesOf.Lesson(recap.point.id)))
     case Practice.Words =>
-      VocabularySeries(
-        bus,
-        EventStream.fromValue(()),
-        SeriesOf.OfUnit(recap.point.id),
-        Some(() => close())
-      ).node
+      Some(
+        VocabularySeries(
+          bus,
+          EventStream.fromValue(()),
+          SeriesOf.OfUnit(recap.point.id),
+          goOn = Some(() => close())
+        )
+      )
     case Practice.Kanji =>
-      CharacterPractice(
-        bus,
-        () => close(),
-        CharactersOf.OfUnit(recap.point.id)
-      ).node
-    case Practice.Write(literal) => WritingPractice(bus, literal).node
+      Some(
+        CharacterPractice(
+          bus,
+          () => close(),
+          CharactersOf.OfUnit(recap.point.id)
+        )
+      )
+    case Practice.Write(literal) =>
+      Some(
+        RunOf(
+          WritingPractice(bus, literal),
+          Val(ExerciseFrame.Progress.Unknown),
+          Val(false)
+        )
+      )
     case Practice.Focus(literal) =>
-      FocusView(bus, literal, () => close()).node
+      Some(FocusView(bus, literal, () => close()))
   }
 
   private def grammarSection: HtmlElement = sectionTag(
@@ -293,7 +306,11 @@ class UnitSections(bus: AppBus, recap: UnitRecap, closed: () => Unit)
     div(cls := "unit-column", wordsSection),
     child.maybe <-- opened.signal.map(
       _.map(practice =>
-        Modal(headingOf(practice), contentOf(practice), () => close()).node
+        runOf(practice).fold(
+          Modal(headingOf(practice), lesson, () => close()).node
+        )(run =>
+          ExercisePopin(Val(headingOf(practice)), run, () => close()).node
+        )
       )
     )
   )

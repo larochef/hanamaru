@@ -118,8 +118,13 @@ class ApiClient(baseUri: Uri) {
   def exercises(point: String): EventStream[AppResult[List[LessonExercise]]] =
     call(LessonRoutes.exercises, point)
 
-  def startFreePractice(): EventStream[AppResult[FreeExercise]] =
-    call(LessonRoutes.free, ())
+  def freeChoices(): EventStream[AppResult[FreeChoices]] =
+    call(LessonRoutes.freeChoices, ())
+
+  def startFreePractice(
+      choice: FreeChoice
+  ): EventStream[AppResult[FreeExercise]] =
+    call(LessonRoutes.free, choice)
 
   def freeExercise(
       practice: Long,

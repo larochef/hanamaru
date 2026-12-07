@@ -85,16 +85,17 @@ class KanjiPage(bus: AppBus) extends ReactiveElement {
           )
         )
       ),
-      child <-- step.signal.map(now =>
-        StrokesOf(
+      child <-- step.signal.map { now =>
+        val practised = StrokesStep(
           bus,
           literal,
           strokes =>
             if (now == WritingStep.Demonstration)
-              StrokeDemonstration(strokes).node
-            else WritingExercise(strokes, now, DrawingEnd.StartAgain).node
-        ).node
-      )
+              StrokeDemonstration(strokes)
+            else WritingExercise(bus, strokes, now, DrawingEnd.StartAgain)
+        )
+        div(practised.node, ActionBar(practised.actions).node)
+      }
     )
   }
 

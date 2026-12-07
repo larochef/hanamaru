@@ -1,5 +1,6 @@
 package hanamaru.shared.kanji
 
+import hanamaru.shared.answers.AnswerReview
 import hanamaru.shared.characters.{AnswerKept, CharacterAsked}
 import hanamaru.shared.dictionary.DictionaryWord
 
@@ -83,12 +84,13 @@ final case class KanjiReadingAnswer(
 
 /** A reading judged: right or not, the word's reading, and, the word wrong but
   * the kanji's own part of it right, that part (`kanjiRead`): the kanji is read
-  * right.
+  * right; its result as every exercise shows it.
   */
 final case class KanjiReadingVerdict(
     right: Boolean,
     reading: String,
-    kanjiRead: Option[String] = None
+    kanjiRead: Option[String],
+    review: AnswerReview
 )
 
 object KanjiExercise {

@@ -82,25 +82,14 @@ class KanjiChart(bus: AppBus) extends ReactiveElement {
           },
       _.kanji.literal,
       _.stage.knowing,
-      known =>
-        Seq(
-          title := known.kanji.meanings.take(3).mkString(", "),
-          Option.when(known.stage != KanjiStage.NotMet)(
-            KanjiMark(known.stage).node
-          ),
-          span(cls := "known-kanji", lang := "ja", known.kanji.literal),
-          span(
-            cls := "known-reading",
-            known.kanji.meanings.headOption.getOrElse("")
-          )
-        ),
+      KnownFaces.kanji,
       count => Tr(s"$count kanji", s"$count kanji"),
       (known, close) =>
         CharacterPractice(
           bus,
           close,
           CharactersOf.Chosen(known.map(_.kanji.literal))
-        ).node
+        )
     ).node,
     h2(Tr("The school kanji", "Les kanji de l'école")),
     p(

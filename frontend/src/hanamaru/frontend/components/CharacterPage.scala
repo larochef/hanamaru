@@ -23,7 +23,9 @@ class CharacterPage(bus: AppBus) extends ReactiveElement {
       Page.Chart,
       cls := "back",
       Tr("← Kana chart", "← Tableau des kana")
-    ),
-    KanaPractice(bus, shown)
+    ), {
+      val practice = KanaPractice(bus, shown)
+      div(practice.node, ActionBar(practice.actions).node)
+    }
   )
 }

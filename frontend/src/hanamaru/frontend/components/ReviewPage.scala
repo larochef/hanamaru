@@ -52,29 +52,54 @@ class ReviewPage(bus: AppBus) extends ReactiveElement {
     )
   )
 
+  private val practice = KanaPractice(bus, kana)
+
+  // the kana practised, then the next one, in the frame of every exercise
+  private val run = RunOf(
+    StepOf(
+      div(
+        child.maybe <-- current.map(
+          _.map(review => p(cls := "review-why", why(review)))
+        ),
+        practice.node
+      ),
+      practice.actions.combineWith(current).map {
+        case (ExerciseFrame.Actions.Choosing(choices), Some(review)) =>
+          ExerciseFrame.Actions.Choosing(choices :+ nextKana(review))
+        case (ExerciseFrame.Actions.None, Some(review)) =>
+          ExerciseFrame.Actions.Choosing(List(nextKana(review)))
+        case (other, _) => other
+      }
+    ),
+    Val(ExerciseFrame.Progress.Unknown),
+    picked.map {
+      case Some(Right(Some(_))) => false
+      case _                    => true
+    }
+  )
+
+  private def nextKana(review: KanaToReview): ExerciseFrame.Action =
+    ExerciseFrame.Action(
+      Tr("Next kana", "Kana suivant"),
+      () => asked.writer.onNext(Some(review.character)),
+      ExerciseFrame.Emphasis.Primary
+    )
+
   override lazy val node: HtmlElement = div(
     cls := "review-page",
-    div(
-      cls := "review-bar",
-      h1(Tr("Review", "Révision")),
-      child.maybe <-- current.map(
-        _.map(review => span(cls := "review-why", why(review)))
-      ),
-      child.maybe <-- current.map(
-        _.map(review =>
-          button(
-            cls := "primary",
-            Tr("Next kana →", "Kana suivant →"),
-            onClick.mapTo(Some(review.character)) --> asked.writer
-          )
-        )
-      )
-    ),
     child.maybe <-- picked.map {
-      case Some(Right(None))  => Some(nothingYet)
+      case Some(Right(None)) =>
+        Some(div(h1(Tr("Review", "Révision")), nothingYet))
       case Some(Left(reason)) => Some(p(cls := "is-failed", reason))
       case _                  => None
     },
-    KanaPractice(bus, kana)
+    div(
+      hidden <-- run.over,
+      ExerciseFrame(
+        Val(Tr("Review", "Révision")),
+        run,
+        Some(() => bus.send(AppCommand.ShowPage(Page.Home)))
+      ).node
+    )
   )
 }

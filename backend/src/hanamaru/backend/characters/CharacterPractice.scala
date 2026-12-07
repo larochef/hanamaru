@@ -1,5 +1,6 @@
 package hanamaru.backend.characters
 
+import hanamaru.backend.answers.AnswerReviews
 import hanamaru.backend.kanji.KanjiPractice
 import hanamaru.backend.learner.*
 import hanamaru.backend.lessons.Units
@@ -204,10 +205,30 @@ final class CharacterPractice(
             at
           )
         }
+        val review = word.flatMap(_.readings.headOption) match {
+          // a word read: compared in kana
+          case Some(reading) =>
+            AnswerReviews.typed(
+              answer.typed.map(typed =>
+                Romaji.asHiragana(Romaji.toKana(typed.trim, finished = true))
+              ),
+              Romaji.asHiragana(reading),
+              right
+            )
+          case None =>
+            AnswerReviews.typed(
+              answer.typed.map(_.toLowerCase),
+              kana.romaji,
+              right
+            )
+        }
         ReadingResult(
           kana.character,
           right,
-          word.flatMap(_.readings.headOption).getOrElse(Kana.shownReading(kana))
+          word
+            .flatMap(_.readings.headOption)
+            .getOrElse(Kana.shownReading(kana)),
+          review
         )
       }
 }

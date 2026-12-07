@@ -5,7 +5,6 @@ import hanamaru.frontend.model.*
 import hanamaru.shared.lessons.*
 
 import com.raquo.laminar.api.L.*
-import com.raquo.laminar.codecs.BooleanAsAttrPresenceCodec
 
 /** What the learner knows of words or kanji (`A`), by unit, as the server lists
   * it (`load`, each time `shown` fires and once a series is closed): each
@@ -13,7 +12,8 @@ import com.raquo.laminar.codecs.BooleanAsAttrPresenceCodec
   * on demand; a unit's kanji not met yet shown among them, dashed, neither gone
   * over nor chosen. A unit's are gone over in one touch; any of them, chosen
   * with a touch each, across units, together. A series (`practice`, on the
-  * items, and how to close it) opens in a pop-in, kept as reviews.
+  * items, and how to close it) opens over the page ([[ExercisePopin]]), kept as
+  * reviews.
   */
 class KnownSection[A](
     bus: AppBus,
@@ -23,7 +23,7 @@ class KnownSection[A](
     knowing: A => Knowing,
     face: A => Seq[Modifier[HtmlElement]],
     counted: Int => String,
-    practice: (List[A], () => Unit) => HtmlElement
+    practice: (List[A], () => Unit) => ExerciseRun
 ) extends ReactiveElement {
 
   private val reloads = EventBus[Unit]()
@@ -63,23 +63,6 @@ class KnownSection[A](
 
   private def met(item: A): Boolean = knowing(item) != Knowing.NotMet
 
-  private def itemView(item: A): HtmlElement = {
-    val id = key(item)
-    button(
-      typ := "button",
-      cls := "known-item",
-      cls("is-learning") := knowing(item) == Knowing.Learning,
-      cls("is-not-met") := !met(item),
-      disabled := !met(item),
-      cls("is-chosen") <-- chosen.signal.map(_.contains(id)),
-      aria.pressed <-- chosen.signal.map(_.contains(id).toString),
-      face(item),
-      onClick --> (_ =>
-        chosen.update(now => if (now(id)) now - id else now + id)
-      )
-    )
-  }
-
   private def groupView(
       unit: Option[KnownUnit],
       items: List[A],
@@ -87,14 +70,16 @@ class KnownSection[A](
   ): HtmlElement = {
     val title = titleOf(unit)
     val gone = items.filter(met)
-    htmlTag("details")(
-      cls := "known-unit",
+    ChoosableGroup(
+      title,
+      items,
+      key,
+      face,
+      chosen,
       // the unit under way open, the others folded
-      Option.when(underWay)(
-        htmlAttr("open", BooleanAsAttrPresenceCodec) := true
-      ),
-      htmlTag("summary")(
-        span(cls := "known-unit-title", title),
+      if (underWay) ChoosableGroup.Folding.Open
+      else ChoosableGroup.Folding.Folded,
+      aside = List(
         placeOf(unit).map(place => span(cls := "known-unit-place", place)),
         span(
           cls := "known-unit-count",
@@ -106,22 +91,20 @@ class KnownSection[A](
             )
         )
       ),
-      Option.when(gone.nonEmpty)(
-        div(
-          cls := "known-unit-actions",
-          button(
-            cls := "primary",
-            Tr("Go over this unit", "Réviser cette unité"),
-            onClick --> (_ => opened.set(Some(title -> gone)))
-          ),
-          button(
-            Tr("Choose them all", "Tout choisir"),
-            onClick --> (_ => chosen.update(_ ++ gone.map(key)))
-          )
+      actions = List(
+        button(
+          cls := "primary",
+          Tr("Go over this unit", "Réviser cette unité"),
+          onClick --> (_ => opened.set(Some(title -> gone)))
         )
       ),
-      div(cls := "known-items", items.map(itemView))
-    )
+      look = item =>
+        List(
+          cls("is-learning") := knowing(item) == Knowing.Learning,
+          cls("is-not-met") := !met(item)
+        ),
+      choosable = met
+    ).node
   }
 
   private def listed(all: List[(Option[KnownUnit], List[A])]): HtmlElement =
@@ -222,7 +205,11 @@ class KnownSection[A](
     },
     child.maybe <-- opened.signal.map(
       _.map((heading, items) =>
-        Modal(heading, practice(items, () => close()), () => close()).node
+        ExercisePopin(
+          Val(heading),
+          practice(items, () => close()),
+          () => close()
+        ).node
       )
     )
   )

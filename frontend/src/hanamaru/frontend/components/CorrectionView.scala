@@ -122,7 +122,10 @@ class CorrectionView(character: CharacterStrokes, attempt: WritingAttempt)
       )
     ),
     child.maybe <-- watching.signal.map(
-      Option.when(_)(StrokeDemonstration(character).node)
+      Option.when(_) {
+        val demonstration = StrokeDemonstration(character)
+        div(demonstration.node, ActionBar(demonstration.actions).node)
+      }
     )
   )
 }
