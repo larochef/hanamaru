@@ -91,8 +91,14 @@ varied practice, and whole sessions can be devoted to it ([`09`](09-sessions.md)
   least) are all written past their first steps, is asked to be written in
   kanji, its meaning and reading given, by hand only: those kanji as
   themselves, the others in kana (会社いん: 員 is not taught). A card of its
-  own ([`03`](03-learner-model.md)): written in kana, the word is right for
-  its production, wrong for its kanji. My lesson's series and a free one ask
+  own ([`03`](03-learner-model.md)): typed in kana, the word is right for
+  its production, wrong for its kanji. Drawn, a kanji not recalled may be
+  written in its kana instead (かな beside the box, on the kanji to write next:
+  図書かん; a word read as a whole, 今日, all in kana): the word right, its strokes
+  not wrong, it is nearly (`Verdict.KanjiInKana`), those kanji shown facing
+  their kana, graded *again* for the kanji card, and asked again further on in
+  the series, as a word missed is. The pieces each kanji may be swapped by
+  come from the server (`SeriesWord.pieces`). My lesson's series and a free one ask
   those due, then five new a day at most (a kanji learned may open many words
   at once), five a series at most, after the words asked both ways; the new
   ones are named at the start of the series.

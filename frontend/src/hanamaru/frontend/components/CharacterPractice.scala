@@ -18,25 +18,34 @@ class CharacterPractice(
     of: CharactersOf = CharactersOf.MyLesson
 ) extends ExerciseRun {
 
-  private val at = Var(0)
+  private val nexts = EventBus[Unit]()
   private val again = EventBus[Unit]()
 
-  private val exercises: Signal[Option[AppResult[List[CharacterExercise]]]] =
+  private type Series = Option[(AppResult[List[CharacterExercise]], Int)]
+
+  // the series and the exercise at, in one value: changed one after the
+  // other, each change makes a view, and the bottom bar may keep the actions
+  // of one no longer shown
+  private val series: Signal[Series] =
     EventStream
-      .merge(EventStream.fromValue(()), again.events)
-      .flatMapSwitch(_ =>
-        bus.request(AppCommand.LoadCharacterPractice(of)) {
-          case AppEvent.CharacterPracticeLoaded(`of`, exercises) => exercises
-        }
+      .merge(
+        EventStream
+          .merge(EventStream.fromValue(()), again.events)
+          .flatMapSwitch(_ =>
+            bus.request(AppCommand.LoadCharacterPractice(of)) {
+              case AppEvent.CharacterPracticeLoaded(`of`, exercises) =>
+                exercises
+            }
+          )
+          .map(loaded => (_: Series) => Some(loaded -> 0)),
+        nexts.events.mapTo((now: Series) =>
+          now.map((loaded, index) => loaded -> (index + 1))
+        )
       )
-      .map { loaded =>
-        at.set(0)
-        Some(loaded)
-      }
-      .startWith(None)
+      .scanLeft[Series](None)((now, move) => move(now))
 
   private def exerciseView(exercise: CharacterExercise): ExerciseStep = {
-    val next = () => at.update(_ + 1)
+    val next = () => nexts.writer.onNext(())
     exercise match {
       case CharacterExercise.Kana(character, asked, isNew, inWord) =>
         Kana
@@ -101,26 +110,25 @@ class CharacterPractice(
   )
 
   private val steps = StepsOf(
-    exercises.combineWith(at.signal).map {
-      case (None, _) =>
+    series.map {
+      case None =>
         StepOf(p(cls := "in-english", "…"), Val(ExerciseFrame.Actions.None))
-      case (Some(Left(reason)), _)   => failed(reason)
-      case (Some(Right(all)), index) =>
+      case Some((Left(reason), _))   => failed(reason)
+      case Some((Right(all), index)) =>
         all.lift(index).fold(finished(all.size))(exerciseView)
     }
   )
 
   val actions: Signal[ExerciseFrame.Actions] = steps.actions
 
-  val progress: Signal[ExerciseFrame.Progress] =
-    exercises.combineWith(at.signal).map {
-      case (Some(Right(all)), index) =>
-        ExerciseFrame.Progress.Counted(index.min(all.size), all.size)
-      case _ => ExerciseFrame.Progress.Unknown
-    }
+  val progress: Signal[ExerciseFrame.Progress] = series.map {
+    case Some((Right(all), index)) =>
+      ExerciseFrame.Progress.Counted(index.min(all.size), all.size)
+    case _ => ExerciseFrame.Progress.Unknown
+  }
 
-  val over: Signal[Boolean] = exercises.combineWith(at.signal).map {
-    case (Some(Right(all)), index) => index >= all.size
+  val over: Signal[Boolean] = series.map {
+    case Some((Right(all), index)) => index >= all.size
     case _                         => false
   }
 

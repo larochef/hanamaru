@@ -3,6 +3,7 @@ package hanamaru.backend.kanji
 import hanamaru.backend.learner.*
 import hanamaru.backend.reference.{KanjiBook, SentenceLayout}
 import hanamaru.shared.dictionary.DictionaryWord
+import hanamaru.shared.vocabulary.WordPiece
 
 /** The kanji the learner writes (`writes`: those whose writing they have met,
   * in a focus or since), and the ways a word may be written by hand: each of
@@ -78,6 +79,40 @@ final class KanjiHand(
       reading <- word.readings.headOption
       shown <- asWritten(writing, reading, written)
     } yield shown
+
+  /** A word as an exercise shows it ([[asTaught]]), cut so that each kanji
+    * shown may be written in kana instead: each kanji with the kana it reads,
+    * the rest as it is; a word whose kana cannot be laid along its kanji (今日),
+    * one piece read as a whole. None for a word usually in kana.
+    */
+  def pieces(word: DictionaryWord, taught: Set[String]): List[WordPiece] = {
+    val form = asTaught(word, taught)
+    val whole = Option
+      .when(form.exists(SentenceLayout.isKanji))(
+        WordPiece(form, word.readings.headOption)
+      )
+      .toList
+    val laid = for {
+      writing <- word.writings.headOption
+      if !word.usuallyKana
+      reading <- word.readings.headOption
+      laid <- laidOut(writing, reading)
+    } yield {
+      // each kanji taught, 々 as the one before it
+      def shown(index: Int): Boolean = laid(index)._1 match {
+        case "々"  => index > 0 && shown(index - 1)
+        case each => taught(each)
+      }
+      laid.zipWithIndex.map { case ((character, kana), index) =>
+        if (!isKanji(character)) WordPiece(character, None)
+        else if (shown(index)) WordPiece(character, Some(kana))
+        else WordPiece(kana, None)
+      }
+    }
+    // the pieces always make the form shown: else, the word whole
+    if (word.usuallyKana) Nil
+    else laid.filter(_.map(_.text).mkString == form).getOrElse(whole)
+  }
 
   /** Every way of writing `writing`, read `reading`, each kanji as itself or in
     * kana: all kanji, all kana, and every mix between; none laid out, only

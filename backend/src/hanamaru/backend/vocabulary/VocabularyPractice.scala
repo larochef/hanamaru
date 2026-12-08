@@ -12,6 +12,7 @@ import hanamaru.shared.kana.Romaji
 import hanamaru.shared.learner.Grade
 import hanamaru.shared.lessons.*
 import hanamaru.shared.vocabulary.*
+import hanamaru.shared.writing.*
 
 import java.time.{Duration, Instant}
 import scala.util.Random
@@ -78,18 +79,20 @@ final class VocabularyPractice(
   private def inKanji(at: Instant, taken: Set[Long]): List[SeriesWord] = {
     val now: Standing = units.standing()
     val taught = units.allKanji
-    VocabularyPractice.inKanji(
-      learner.cards(ItemKind.WordInKanji),
-      VocabularyPractice.writableInKanji(
-        units.soFar.flatMap(units.wordsOf).distinctBy(_.id),
-        now.stable,
-        literal =>
-          taught(literal) && now.symbolCardPassed(literal, CardKind.Writing),
-        kanji.asTaught(_, taught)
-      ),
-      at,
-      taken
-    )
+    VocabularyPractice
+      .inKanji(
+        learner.cards(ItemKind.WordInKanji),
+        VocabularyPractice.writableInKanji(
+          units.soFar.flatMap(units.wordsOf).distinctBy(_.id),
+          now.stable,
+          literal =>
+            taught(literal) && now.symbolCardPassed(literal, CardKind.Writing),
+          kanji.asTaught(_, taught)
+        ),
+        at,
+        taken
+      )
+      .map(asked => asked.copy(pieces = kanji.pieces(asked.word, taught)))
   }
 
   private def byUnits(
@@ -348,7 +351,24 @@ final class VocabularyPractice(
               attempts.record(attempt)
               writing.writtenInWord(attempt, at)
             }
-            AnswerGrading.handwritten(answer.written, accepted) -> None
+            // the word right, some of its kanji in kana: nearly
+            val drawn = answer.written.map(_.character).mkString
+            val inKana = Option
+              .unless(accepted(drawn))(
+                VocabularyPractice
+                  .inKana(kanji.pieces(word, units.allKanji), drawn)
+              )
+              .flatten
+              .filter(_.nonEmpty)
+            inKana
+              .filterNot(_ =>
+                answer.written
+                  .map(WritingCorrection.outcome)
+                  .contains(WritingOutcome.Wrong)
+              )
+              .fold(AnswerGrading.handwritten(answer.written, accepted))(
+                pieces => Verdict.KanjiInKana(pieces.map(_.text))
+              ) -> None
           } else if (accepted(answer.typed.trim)) Verdict.Right -> None
           else Verdict.Wrong -> None
         case Direction.Meaning if answer.typed.trim.isEmpty =>
@@ -367,8 +387,9 @@ final class VocabularyPractice(
         // the first time, asked again in a sentence telling them apart
         case Verdict.OtherWord(_) if answer.apartFrom.isEmpty => None
         case Verdict.NearMiss | Verdict.OtherWord(_) => Some(Grade.Hard)
-        case Verdict.Wrong                           => Some(Grade.Again)
-        case Verdict.Unsure                          => None
+        // the kanji not recalled: missed, for their card
+        case Verdict.Wrong | Verdict.KanjiInKana(_) => Some(Grade.Again)
+        case Verdict.Unsure                         => None
       }
       grade.foreach(chosen =>
         reviewed(
@@ -402,9 +423,18 @@ final class VocabularyPractice(
         verdict,
         grade,
         tutorMatched,
-        VocabularyPractice.review(answer, verdict, tutorMatched, expected),
+        VocabularyPractice.review(
+          answer,
+          verdict,
+          tutorMatched,
+          expected,
+          kanji.pieces(word, units.allKanji)
+        ),
         VocabularyPractice.comesBack(
-          verdict == Verdict.Wrong,
+          verdict match {
+            case Verdict.Wrong | Verdict.KanjiInKana(_) => true
+            case _                                      => false
+          },
           answer.attempt
         ),
         inKanji
@@ -467,7 +497,8 @@ object VocabularyPractice {
       answer: VocabularyAnswer,
       verdict: Verdict,
       tutorMatched: Option[String],
-      expected: List[String]
+      expected: List[String],
+      pieces: List[WordPiece] = Nil
   ): AnswerReview = {
     val meaning = answer.direction == Direction.Meaning
     val sent =
@@ -494,22 +525,59 @@ object VocabularyPractice {
         AnswerReviews.closest(sent, if (spelled.isEmpty) expected else spelled)
       }
     val drawn =
-      Option.when(answer.written.nonEmpty)(
-        DrawnReviews.comparison(answer.written)
-      )
+      Option.when(answer.written.nonEmpty)(verdict match {
+        case Verdict.KanjiInKana(_) =>
+          inKanaComparison(pieces, answer.written)
+            .getOrElse(DrawnReviews.comparison(answer.written))
+        case _ => DrawnReviews.comparison(answer.written)
+      })
+    val judgement = verdict match {
+      case Verdict.Right => Judgement.Right
+      case Verdict.NearMiss | Verdict.OtherWord(_) | Verdict.KanjiInKana(_) =>
+        Judgement.Nearly
+      case Verdict.Wrong | Verdict.Unsure => Judgement.Wrong
+    }
     val comparison = drawn.orElse(
       closest.map(form =>
-        if (meaning) AnswerReviews.words(sent, form)
+        // a meaning right in other words (the tutor's): each side whole,
+        // nothing marked
+        if (meaning && judgement == Judgement.Right)
+          Comparison(
+            List(Compared(sent, Mark.Same)),
+            List(Compared(form, Mark.Same))
+          )
+        else if (meaning) AnswerReviews.words(sent, form)
         else AnswerReviews.characters(sent, form)
       )
     )
-    val judgement = verdict match {
-      case Verdict.Right                           => Judgement.Right
-      case Verdict.NearMiss | Verdict.OtherWord(_) => Judgement.Nearly
-      case Verdict.Wrong | Verdict.Unsure          => Judgement.Wrong
+    // each kanji written in kana, with the kana written for it
+    val kanjiInKana = verdict match {
+      case Verdict.KanjiInKana(_) =>
+        inKana(pieces, sent).toList.flatten.flatMap(piece =>
+          piece.kana.map(kana =>
+            Fault(
+              Judgement.Nearly,
+              Said(
+                s"${piece.text}: written in kana ($kana)",
+                s"${piece.text} : écrit en kana ($kana)"
+              )
+            )
+          )
+        )
+      case _ => Nil
     }
-    val strokes = DrawnReviews.faults(answer.written)
+    val strokes = kanjiInKana ++ DrawnReviews.faults(answer.written)
     val summary = verdict match {
+      case Verdict.KanjiInKana(kanji) =>
+        val again = answer.attempt < mostReturns
+        Some(
+          Said(
+            s"The word is right, but ${kanji.mkString(", ")} in kana" +
+              (if (again) ": asked again further on" else ""),
+            s"Le mot est juste, mais ${kanji.mkString(", ")} en kana" +
+              (if (again) " : redemandé plus loin" else "")
+          )
+        )
       case Verdict.OtherWord(other) =>
         Some(
           Said(
@@ -667,6 +735,66 @@ object VocabularyPractice {
         fresh.map(SeriesTask.Ask(_, Direction.Production, again = true))
       )
   }
+
+  /** The pieces of a word asked in kanji (`pieces`, [[KanjiHand.pieces]]) the
+    * learner wrote in kana in `drawn`, the word otherwise as it is: none when
+    * `drawn` is not the word, each piece as itself or, a kanji, as its kana.
+    */
+  def inKana(pieces: List[WordPiece], drawn: String): Option[List[WordPiece]] =
+    laidAlong(pieces, drawn).map(_.collect { case (piece, true) => piece })
+
+  // each piece as `drawn` writes it: as itself, or in kana (true)
+  private def laidAlong(
+      pieces: List[WordPiece],
+      drawn: String
+  ): Option[List[(WordPiece, Boolean)]] = pieces match {
+    case Nil           => Option.when(drawn.isEmpty)(Nil)
+    case piece :: rest =>
+      val asItself = Option
+        .when(drawn.startsWith(piece.text))(
+          laidAlong(rest, drawn.drop(piece.text.length))
+        )
+        .flatten
+        .map((piece, false) :: _)
+      asItself.orElse(
+        piece.kana
+          .filter(drawn.startsWith)
+          .flatMap(kana => laidAlong(rest, drawn.drop(kana.length)))
+          .map((piece, true) :: _)
+      )
+  }
+
+  // a word asked in kanji, drawn with some kanji in kana: each character
+  // drawn as its strokes were judged, a kanji's kana, written well, facing
+  // the kanji marked nearly, the places after its first left blank
+  private def inKanaComparison(
+      pieces: List[WordPiece],
+      written: List[WritingAttempt]
+  ): Option[Comparison] =
+    laidAlong(pieces, written.map(_.character).mkString).map { laid =>
+      val (pairs, _) =
+        laid.foldLeft((List.empty[(Compared, Compared)], written)) {
+          case ((done, left), (piece, inKana)) =>
+            val drawnHere = AnswerGrading.characters(
+              if (inKana) piece.kana.getOrElse("") else piece.text
+            )
+            val (here, after) = left.splitAt(drawnHere.size)
+            val compared =
+              if (inKana)
+                here.zipWithIndex.map((attempt, index) =>
+                  Compared(attempt.character, Mark.Same) -> (
+                    if (index == 0) Compared(piece.text, Mark.Nearly)
+                    else Compared("", Mark.Same)
+                  )
+                )
+              else {
+                val each = DrawnReviews.comparison(here)
+                each.sent.zip(each.expected)
+              }
+            (done ++ compared, after)
+        }
+      Comparison(pairs.map(_._1), pairs.map(_._2))
+    }
 
   /** How many questions later a question missed comes back, twice at most. */
   def comesBack(missed: Boolean, attempt: Int): Option[Int] =

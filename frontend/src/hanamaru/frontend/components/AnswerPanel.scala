@@ -4,6 +4,7 @@ import hanamaru.frontend.components.KanaInput.Mode
 import hanamaru.frontend.i18n.Tr
 import hanamaru.frontend.model.*
 import hanamaru.shared.kana.*
+import hanamaru.shared.vocabulary.WordPiece
 import hanamaru.shared.writing.*
 
 import com.raquo.laminar.api.L.*
@@ -27,9 +28,10 @@ import com.raquo.laminar.api.L.*
   *     cleared for the next: the drawing is what is corrected, so its dakuten
   *     and small kana are drawn too. In kana, the script is the learner's to
   *     know; in kanji, its kana as they are, the box taking the script of the
-  *     character to write. The characters come out of `answered` with the word
-  *     they were written for, a kana whose drawing looks like others rather
-  *     than itself (not among the closest three) said so.
+  *     character to write; given its `pieces`, the kanji to write next may be
+  *     written in kana instead, with かな. The characters come out of `answered`
+  *     with the word they were written for, a kana whose drawing looks like
+  *     others rather than itself (not among the closest three) said so.
   *
   * With the stylus, the fields never open the screen's keyboard.
   */
@@ -273,8 +275,32 @@ class AnswerPanel(
   private class Drawing(drawn: Entry.Drawn) {
     private val done = Var(List.empty[KanaPad.Written])
     private val ended = Var(false)
+    // the kanji pieces written in kana instead, by their index
+    private val swapped = Var(Set.empty[Int])
 
-    private def word: String = drawn.forms.getOrElse(mode.now(), "")
+    // the word to write in a script: in kanji, those swapped in kana
+    private def formOf(now: Mode, inKana: Set[Int]): String =
+      if (now == Mode.Kanji && drawn.pieces.nonEmpty)
+        drawn.pieces.zipWithIndex.map { (piece, index) =>
+          if (inKana(index)) piece.kana.getOrElse(piece.text) else piece.text
+        }.mkString
+      else drawn.forms.getOrElse(now, "")
+
+    private def word: String = formOf(mode.now(), swapped.now())
+
+    // the kanji piece starting at place `at`, which may be written in kana
+    private def swappable(now: Mode, inKana: Set[Int], at: Int): Option[Int] =
+      Option.when(now == Mode.Kanji)(()).flatMap { _ =>
+        val starts = drawn.pieces.zipWithIndex.scanLeft(0) {
+          case (from, (piece, index)) =>
+            from + (if (inKana(index)) piece.kana.getOrElse(piece.text)
+                    else piece.text).length
+        }
+        drawn.pieces.indices.find(index =>
+          starts(index) == at && !inKana(index) &&
+            drawn.pieces(index).kana.nonEmpty
+        )
+      }
 
     private def charactersOf(word: String): List[String] =
       word.toList.map(_.toString)
@@ -287,7 +313,7 @@ class AnswerPanel(
     private def scriptAt(now: Mode, index: Int): Mode =
       now match {
         case Mode.Kanji =>
-          charactersOf(drawn.forms.getOrElse(now, "")).lift(index) match {
+          charactersOf(formOf(now, swapped.now())).lift(index) match {
             case Some(character) if !isKanji(character) =>
               Kana.find(character).map(_.script) match {
                 case Some(Script.Hiragana) => Mode.Hiragana
@@ -310,8 +336,8 @@ class AnswerPanel(
     // what the box recognises now, for the character to write next
     private val recognised: Signal[Mode] =
       mode.signal
-        .combineWith(done.signal)
-        .map((now, written) => scriptAt(now, written.size))
+        .combineWith(done.signal, swapped.signal)
+        .map((now, written, _) => scriptAt(now, written.size))
 
     // the kana drawn at `index` looks like, when not like its own
     private def looksLike(
@@ -338,17 +364,18 @@ class AnswerPanel(
     )
 
     private def places: Signal[List[HtmlElement]] =
-      mode.signal.combineWith(done.signal).map { (now, written) =>
-        charactersOf(drawn.forms.getOrElse(now, "")).zipWithIndex.map {
-          (character, index) =>
-            span(
-              cls := "character-place",
-              cls("is-kanji") := now == Mode.Kanji && isKanji(character),
-              cls("is-done") := written.size > index,
-              cls("is-current") := written.size == index,
-              written.lift(index).map(each => ink(each.strokes))
-            )
-        }
+      mode.signal.combineWith(done.signal, swapped.signal).map {
+        (now, written, inKana) =>
+          charactersOf(formOf(now, inKana)).zipWithIndex.map {
+            (character, index) =>
+              span(
+                cls := "character-place",
+                cls("is-kanji") := now == Mode.Kanji && isKanji(character),
+                cls("is-done") := written.size > index,
+                cls("is-current") := written.size == index,
+                written.lift(index).map(each => ink(each.strokes))
+              )
+          }
       }
 
     private def writing(strokes: List[CharacterStrokes]): HtmlElement = {
@@ -397,11 +424,23 @@ class AnswerPanel(
           pad.clear()
           done.update(_.dropRight(1))
         }
+        // the kanji to write next, written in kana instead
+        def inKana(): Unit =
+          swappable(mode.now(), swapped.now(), done.now().size).foreach {
+            index =>
+              pad.clear()
+              swapped.update(_ + index)
+          }
         // every place written, or all but the last, drawn in the box
         val complete = done.signal
-          .combineWith(mode.signal, ended.signal, pad.drawing.canChange)
-          .map { (written, now, isEnded, drawing) =>
-            val length = drawn.forms.getOrElse(now, "").length
+          .combineWith(
+            mode.signal,
+            ended.signal,
+            pad.drawing.canChange,
+            swapped.signal
+          )
+          .map { (written, now, isEnded, drawing, inKana) =>
+            val length = formOf(now, inKana).length
             !isEnded && (written.size == length ||
               drawing && written.size == length - 1)
           }
@@ -410,6 +449,7 @@ class AnswerPanel(
           // another script, another word: written again from its start
           mode.signal.changes --> { _ =>
             done.set(Nil)
+            swapped.set(Set.empty)
             pad.clear()
           },
           pad.written --> { character =>
@@ -445,7 +485,22 @@ class AnswerPanel(
                 done.signal
                   .combineWith(ended.signal)
                   .map((written, isEnded) => written.nonEmpty && !isEnded)
-              ).node
+              ).node,
+              Option.when(drawn.pieces.nonEmpty)(
+                ToolButton(
+                  ToolButton.Face.Sign("かな"),
+                  Tr(
+                    "Write this kanji in kana: the word counts as nearly, and comes back",
+                    "Écrire ce kanji en kana : le mot compte comme presque, et revient"
+                  ),
+                  () => inKana(),
+                  mode.signal
+                    .combineWith(swapped.signal, done.signal, ended.signal)
+                    .map((now, inKana, written, isEnded) =>
+                      !isEnded && swappable(now, inKana, written.size).nonEmpty
+                    )
+                ).node
+              )
             )
           ),
           p(
@@ -453,6 +508,15 @@ class AnswerPanel(
             Tr(
               "Dakuten, handakuten and small kana are drawn here: they are part of what is corrected.",
               "Tenten, maru et petits kana se tracent ici : ils font partie de ce qui est corrigé."
+            )
+          ),
+          Option.when(drawn.pieces.nonEmpty)(
+            p(
+              cls := "answer-hint",
+              Tr(
+                "A kanji forgotten? かな lets you write it in kana: the word counts as nearly, and comes back.",
+                "Un kanji oublié ? かな permet de l'écrire en kana : le mot compte comme presque, et revient."
+              )
             )
           ),
           WritingBox(
@@ -499,7 +563,8 @@ object AnswerPanel {
         forms: Map[Mode, String],
         keyboard: Keyboard,
         forgetting: Forgetting,
-        answered: AnswerPanel.Drawn => Unit
+        answered: AnswerPanel.Drawn => Unit,
+        pieces: List[WordPiece] = Nil
     )
   }
 

@@ -57,7 +57,8 @@ object SeriesOf {
   * is stable enough (`inSentence`); written by hand as `inKanji` when the
   * learner writes some of its kanji (the others in kana: 会しゃ), else in kana;
   * `clue`, what tells it from words of nearly the same meanings (これ: « ceci :
-  * la chose près de moi »).
+  * la chose près de moi »). Asked in kanji, `pieces`: its form cut so that each
+  * kanji may be written in kana instead (図書館: 図, 書, 館 as かん).
   */
 final case class SeriesWord(
     word: DictionaryWord,
@@ -65,8 +66,16 @@ final case class SeriesWord(
     inSentence: Boolean = false,
     inKanji: Option[String] = None,
     asked: WordAsked = WordAsked.BothWays,
-    clue: Option[String] = None
+    clue: Option[String] = None,
+    pieces: List[WordPiece] = Nil
 )
+
+/** A piece of a word written in kanji: a kanji with the kana it reads in the
+  * word (`kana`), which the learner may write instead; or kana, or a kanji read
+  * only with its neighbours, as they are. A word read as a whole (今日) is one
+  * piece.
+  */
+final case class WordPiece(text: String, kana: Option[String])
 
 /** A step of a series, as the server planned it: a new word shown, or a word
   * asked one way; `again` when a new word is asked for itself a second time, at
@@ -126,6 +135,11 @@ enum Verdict {
 
   case Wrong
 
+  /** Asked in kanji, the word right, but some of its kanji (`kanji`) written in
+    * kana: nearly, but those kanji were not recalled.
+    */
+  case KanjiInKana(kanji: List[String])
+
   /** Not found among the meanings: the learner says whether it meant the same.
     */
   case Unsure
@@ -174,6 +188,10 @@ object WordSentence {
 
 object SeriesWord {
   given Schema[SeriesWord] = Schema.derived
+}
+
+object WordPiece {
+  given Schema[WordPiece] = Schema.derived
 }
 
 object SeriesTask {

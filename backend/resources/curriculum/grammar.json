@@ -410,10 +410,11 @@
     "pattern": "大きな〜・こんな〜",
     "requires": ["i-adjectives", "na-adjectives", "kosoado"],
     "explanation": [
-      "大きな et 小さな veulent dire « grand » et « petit », comme 大きい et 小さい, mais ils ne se placent que devant un nom : 大きな木, 小さな猫. Devant un nom, les deux se disent : 大きな家, 大きい家.",
-      "En fin de phrase, seuls 大きい et 小さい conviennent : この木は大きいです, jamais 大きなです. 大きな n'est pas un adjectif en な : pas de 大きだ, pas de 大きではありません.",
-      "こんな, そんな, あんな et どんな suivent la série こ・そ・あ・ど et ne vont, eux aussi, que devant un nom : こんな本, « un livre comme celui-ci » ; どんな人ですか, « quel genre de personne est-ce ? ».",
-      "Ces mots à part, qui ne font que qualifier le nom qui les suit, s'appellent 連体詞 (rentaishi) : ils ne se conjuguent pas."
+      "Jusqu'ici, deux familles d'adjectifs. Ceux en い se conjuguent eux-mêmes et ne prennent jamais な : たかい山, 山はたかいです. Ceux en な prennent な devant un nom, mais pas en fin de phrase : 大切な本, 本は大切です. Attention à きれい et きらい, qui finissent par い mais sont en な : きれいな花.",
+      "Cette leçon présente une troisième sorte de mots, les れんたいし : ce ne sont pas des adjectifs, mais un petit groupe fermé de mots qui ne vont que devant un nom et ne se conjuguent jamais. Ni en fin de phrase, ni au négatif, ni au passé.",
+      "大きな et 小さな en font partie. Ils veulent dire « grand » et « petit », comme 大きい et 小さい, mais seulement devant un nom : 大きな木, 小さなねこ. Devant un nom, les deux se disent, 大きな家 comme 大きい家 ; 大きな est souvent un peu plus expressif ou abstrait : 大きなゆめ, « un grand rêve ». En fin de phrase, seul 大きい convient : この木は大きいです, jamais 大きなです. Malgré son な, 大きな n'est donc pas un adjectif en な : pas de 大きではありません.",
+      "Les autres adjectifs en い n'ont pas de forme en な : on ne dit pas たかな ni あたらしな. Seuls quelques-uns en ont une, surtout 大きな, 小さな et おかしな (bizarre). Si un な suit un adjectif, c'est presque toujours un vrai adjectif en な, comme いろいろ dans いろいろな本, « des livres variés », qui se dit aussi 本はいろいろです.",
+      "Les mots de la série こ・そ・あ・ど devant un nom sont aussi des れんたいし : この, その, あの, どの (« ce », « quel »), déjà vus avec これ, et こんな, そんな, あんな, どんな (« ce genre de », « quel genre de »). これ s'emploie seul, この et こんな jamais : これは本です, この本, こんな本, « un livre comme celui-ci » ; どんな人ですか, « quel genre de personne est-ce ? »."
     ],
     "examples": [
       { "japanese": "庭に大きな木があります。", "french": "Il y a un grand arbre dans le jardin." },
@@ -549,9 +550,9 @@
     "pattern": "〜に行きます・来ます",
     "requires": ["masu", "ni-he", "wo"],
     "explanation": [
-      "Pour dire qu'on va quelque part pour y faire quelque chose, on prend le verbe en ます sans ます (買います → 買い), puis に, puis 行きます, 来ます ou 帰ります : 買いに行きます, « je vais acheter ».",
-      "Le verbe garde ce qui le complète : 本を借りに行きます, « je vais emprunter un livre ». Le lieu se dit avant, avec へ ou に, comme d'habitude : 図書館へ本を借りに行きます.",
-      "Avec un nom d'action, celui qui se dit aussi avec する (買い物, 散歩, 旅行), on met le nom seul devant に : 買い物に行きます, « je vais faire les courses »."
+      "Pour dire qu'on va quelque part pour y faire quelque chose, on prend le verbe en ます sans ます (かいます → かい), puis に, puis 行きます, 来ます ou 帰ります : かいに行きます, « je vais acheter ».",
+      "Le verbe garde ce qui le complète : 本をかりに行きます, « je vais emprunter un livre ». Le lieu se dit avant, avec へ ou に, comme d'habitude : 図書かんへ本をかりに行きます.",
+      "Avec un nom d'action, celui qui se dit aussi avec します (かいもの, りょこう, 花見), on met le nom seul devant に : かいものに行きます, « je vais faire les courses »."
     ],
     "examples": [
       { "japanese": "図書館へ本を借りに行きます。", "french": "Je vais à la bibliothèque emprunter un livre." },

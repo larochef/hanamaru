@@ -10,8 +10,7 @@ import com.raquo.laminar.api.L.*
   * answered (the run's body), and the actions in a bar at the bottom, always in
   * the same place ([[ActionBar]]); until the run is over, the page's menus are
   * put away. Once answered, the bottom bar says the verdict, in its colour and
-  * its sign, and the bar at the top is underlined in it: red is the verdicts'
-  * alone.
+  * its sign, and the bar at the top is underlined in it.
   */
 class ExerciseFrame(
     where: Signal[String],

@@ -13,8 +13,9 @@ textarea {
   --ink: #2b2b2b;
   --faint: #e4dfd3;
   --muted: #7a746a;
-  /* the app's accent, never red nor green: those say a verdict */
-  --accent: #6b4c9a;
+  /* the app's accent, the red of a wrong answer: a verdict is also told by
+     its sign and its band */
+  --accent: #c0392b;
   /* the verdicts', alone: right, nearly, wrong */
   --right: #2f7a4a;
   --near: #b7791f;
@@ -2129,8 +2130,8 @@ button.answer-submit {
   gap: 0.5rem;
   min-height: 3.2rem;
   padding: 0 2rem;
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
   font-size: 1.15rem;
   font-weight: 600;

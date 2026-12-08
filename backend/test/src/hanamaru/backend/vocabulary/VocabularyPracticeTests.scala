@@ -374,6 +374,30 @@ object VocabularyPracticeTests extends TestSuite {
           .verdict
         // in kana, right for the word, not in kanji
         assert(answer("ねこ") == Verdict.Wrong, answer("猫") == Verdict.Right)
+        // drawn with its kanji in kana: nearly, missed for the kanji, back
+        // further on
+        val drawn = practice
+          .answered(
+            VocabularyAnswer(
+              2000002L,
+              Direction.InKanji,
+              "ねこ",
+              1000,
+              false,
+              List("ね", "こ").map(
+                WritingAttempt(_, WritingStep.FromMemory, Nil, completed = true)
+              )
+            ),
+            start
+          )
+          .toOption
+          .get
+        assert(
+          drawn.verdict == Verdict.KanjiInKana(List("猫")),
+          drawn.grade.contains(Grade.Again),
+          drawn.comesBack.nonEmpty,
+          drawn.review.judgement == Judgement.Nearly
+        )
         assert(
           learner.metKeys(ItemKind.WordInKanji) == Set("2000002"),
           learner.metKeys(ItemKind.Word).isEmpty
@@ -414,6 +438,65 @@ object VocabularyPracticeTests extends TestSuite {
         List("だいどころ", "台所")
       )
       assert(review.comparison.get.expected.map(_.text).mkString == "だいどころ")
+    }
+
+    test("a word asked in kanji, some written in kana: those kanji found") {
+      val pieces = List(
+        WordPiece("図", Some("と")),
+        WordPiece("書", Some("しょ")),
+        WordPiece("館", Some("かん"))
+      )
+      assert(
+        VocabularyPractice.inKana(pieces, "図書かん") == Some(List(pieces(2))),
+        VocabularyPractice.inKana(pieces, "図書館") == Some(Nil),
+        VocabularyPractice.inKana(pieces, "としょかん") == Some(pieces),
+        VocabularyPractice.inKana(pieces, "図書か").isEmpty
+      )
+      val review = VocabularyPractice.review(
+        VocabularyAnswer(
+          1,
+          Direction.InKanji,
+          "図書かん",
+          0,
+          false,
+          List("図", "書", "か", "ん").map(
+            WritingAttempt(_, WritingStep.FromMemory, Nil, completed = true)
+          )
+        ),
+        Verdict.KanjiInKana(List("館")),
+        None,
+        List("図書館"),
+        pieces
+      )
+      val compared = review.comparison.get
+      assert(
+        review.judgement == Judgement.Nearly,
+        compared.sent.map(_.text) == List("図", "書", "か", "ん"),
+        compared.sent.forall(_.mark == Mark.Same),
+        compared.expected.map(each => each.text -> each.mark) == List(
+          "図" -> Mark.Same,
+          "書" -> Mark.Same,
+          "館" -> Mark.Nearly,
+          "" -> Mark.Same
+        ),
+        review.faults.map(_.said.french) == List("館 : écrit en kana (かん)")
+      )
+    }
+
+    test("a meaning the tutor recognised: nothing of it marked") {
+      val review = VocabularyPractice.review(
+        VocabularyAnswer(1, Direction.Meaning, "la cuisine", 0, false, Nil),
+        Verdict.Right,
+        Some("pièce où l'on cuisine"),
+        List("cuisine")
+      )
+      val compared = review.comparison.get
+      assert(
+        (compared.sent ++ compared.expected).forall(_.mark == Mark.Same),
+        compared.sent.map(_.text) == List("la cuisine"),
+        compared.expected.map(_.text) == List("pièce où l'on cuisine"),
+        review.faults.isEmpty
+      )
     }
   }
 }

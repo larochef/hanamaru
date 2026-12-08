@@ -1,6 +1,7 @@
 package hanamaru.backend.kanji
 
 import hanamaru.shared.dictionary.DictionaryWord
+import hanamaru.shared.vocabulary.WordPiece
 
 import utest.*
 
@@ -34,6 +35,24 @@ object KanjiHandTests extends TestSuite {
         hand.asWritten("会う", "あう", Set("会")).contains("会う"),
         hand.asWritten("先生", "せんせい", Set("会")).isEmpty,
         hand.asWritten(word("会社", "かいしゃ", true), Set("会")).isEmpty
+      )
+    }
+    test("a word cut in pieces: each kanji shown with its kana, to swap") {
+      assert(
+        hand.pieces(word("会社", "かいしゃ", false), Set("会", "社")) == List(
+          WordPiece("会", Some("かい")),
+          WordPiece("社", Some("しゃ"))
+        ),
+        // 社 not taught: in kana already, nothing to swap
+        hand.pieces(word("会社", "かいしゃ", false), Set("会")) == List(
+          WordPiece("会", Some("かい")),
+          WordPiece("しゃ", None)
+        ),
+        // read as a whole: one piece
+        hand.pieces(word("今日", "きょう", false), Set("今", "日")) == List(
+          WordPiece("今日", Some("きょう"))
+        ),
+        hand.pieces(word("会社", "かいしゃ", true), Set("会")).isEmpty
       )
     }
     test("every way of writing a word: all kanji, all kana, and the mixes") {

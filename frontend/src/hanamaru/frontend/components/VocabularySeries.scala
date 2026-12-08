@@ -157,7 +157,7 @@ class VocabularySeries(
     tally.update(counted =>
       verdict.verdict match {
         case Verdict.Right => counted.copy(right = counted.right + 1)
-        case Verdict.NearMiss | Verdict.OtherWord(_) =>
+        case Verdict.NearMiss | Verdict.OtherWord(_) | Verdict.KanjiInKana(_) =>
           counted.copy(near = counted.near + 1)
         case Verdict.Wrong  => counted.copy(missed = counted.missed + 1)
         case Verdict.Unsure => counted
@@ -502,7 +502,8 @@ class VocabularySeries(
                       )
                     )
                   case AnswerPanel.Drawn.Forgotten(_, _) => submit("")
-                }
+                },
+                task.word.pieces
               )
             )
             panel.node.amend(panel.actions --> answering.writer)
