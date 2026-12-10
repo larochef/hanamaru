@@ -131,8 +131,8 @@ final class ExpressSessions(
       summary.introduced.size,
       SessionPlanner.newKanaFor(session.minutes),
       last,
-      session.script.fold(Kana.all)(script =>
-        Kana.all.filter(_.script == script)
+      session.script.fold(Kana.taught)(script =>
+        Kana.taught.filter(_.script == script)
       ),
       learner.sessionAsked(session.id)
     )

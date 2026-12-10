@@ -9,7 +9,7 @@ import org.scalajs.dom
   * bottom of its frame ([[ExerciseFrame]]), or under it when it is shown alone.
   * Once judged, the line says the verdict, in its colour and sign, and the way
   * on takes the focus, for Enter to go on, unless the learner is writing
-  * elsewhere on the page (a question to the tutor).
+  * elsewhere on the page (a question to the tutor); it is taken once.
   */
 class ActionBar(actions: Signal[ExerciseFrame.Actions])
     extends ReactiveElement {
@@ -36,6 +36,23 @@ class ActionBar(actions: Signal[ExerciseFrame.Actions])
       onClick --> (_ => action.act())
     )
 
+  // the way on, taken once: a second click, while the next exercise comes,
+  // would pass it
+  private def onward(next: () => Unit): HtmlElement = {
+    val taken = Var(false)
+    actionButton(
+      Action(
+        Tr("Continue", "Continuer"),
+        () =>
+          if (!taken.now()) {
+            taken.set(true)
+            next()
+          },
+        Emphasis.Primary
+      )
+    ).amend(disabled <-- taken.signal)
+  }
+
   private def shown(now: Actions): List[HtmlElement] = now match {
     case Actions.Answering(giveUp, answer, ready) =>
       List(
@@ -48,10 +65,7 @@ class ActionBar(actions: Signal[ExerciseFrame.Actions])
     case Actions.Judged(judgement, next, beside) =>
       List(
         span(cls := "exercise-said", sign(judgement), " ", said(judgement))
-      ) ++ beside.map(actionButton) :+
-        actionButton(
-          Action(Tr("Continue", "Continuer"), next, Emphasis.Primary)
-        )
+      ) ++ beside.map(actionButton) :+ onward(next)
     case Actions.Choosing(choices) =>
       span(cls := "exercise-said") :: choices.map(actionButton)
     case Actions.None => Nil

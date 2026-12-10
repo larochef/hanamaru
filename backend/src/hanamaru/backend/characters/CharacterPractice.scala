@@ -48,7 +48,10 @@ final class CharacterPractice(
 
   /** A session's kana and kanji exercises. */
   def exercises(at: Instant): List[CharacterExercise] =
-    kana(learner.cards(ItemKind.Kana), at.toEpochMilli) ++
+    kana(
+      learner.cards(ItemKind.Kana).filter(card => Kana.isTaught(card.key)),
+      at.toEpochMilli
+    ) ++
       kanji.exercises(at).getOrElse(Nil).map(CharacterExercise.Kanji(_)) ++
       kanji.toFocus(at).map(CharacterExercise.Focus(_))
 
@@ -129,7 +132,7 @@ final class CharacterPractice(
     val script =
       units.current.flatMap(standing => units.kanaScriptOf(standing.point))
     val ofScript =
-      script.toList.flatMap(each => Kana.all.filter(_.script == each))
+      script.toList.flatMap(each => Kana.taught.filter(_.script == each))
     val unread = ofScript
       .map(_.character)
       .filter(character => met(character) && !read(character))

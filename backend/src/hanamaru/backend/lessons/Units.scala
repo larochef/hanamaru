@@ -127,7 +127,7 @@ final class Units(
         Some(
           Symbols(
             SymbolKind.fromScript(script),
-            Kana.all.filter(_.script == script).map(_.character)
+            Kana.taught.filter(_.script == script).map(_.character)
           )
         )
       case None =>

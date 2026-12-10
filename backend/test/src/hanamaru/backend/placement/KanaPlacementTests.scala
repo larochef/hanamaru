@@ -74,7 +74,7 @@ object KanaPlacementTests extends TestSuite {
   }
 
   private def hiragana =
-    Kana.all.filter(_.script == Script.Hiragana).map(_.character)
+    Kana.taught.filter(_.script == Script.Hiragana).map(_.character)
 
   val tests: Tests = Tests {
     test("readings: Hepburn and its variants, any case, small kana as typed") {
@@ -139,10 +139,10 @@ object KanaPlacementTests extends TestSuite {
           case PlacementQuestion.Writing(character) =>
             character
         }
-        assert(readings.take(75).toSet == hiragana.toSet)
+        assert(readings.take(71).toSet == hiragana.toSet)
         assert(writings.size == Kana.rows(Script.Hiragana).size)
         val hiraganaResult = test.state().scripts.head
-        assert(hiraganaResult.read == 75, hiraganaResult.written == 17)
+        assert(hiraganaResult.read == 71, hiraganaResult.written == 16)
         assert(hiraganaResult.startAt.isEmpty)
         // every hiragana read and written right: to confirm, writing included
         val progress = learner

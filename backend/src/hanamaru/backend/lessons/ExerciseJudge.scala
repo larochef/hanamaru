@@ -1,9 +1,10 @@
 package hanamaru.backend.lessons
 
 import hanamaru.backend.answers.AnswerReviews
+import hanamaru.backend.answers.AnswerReviews.Read
 import hanamaru.backend.kanji.{KanjiHand, KanjiReadings}
 import hanamaru.backend.models.LlamaClient
-import hanamaru.backend.reference.{Analyser, SentenceLayout}
+import hanamaru.backend.reference.*
 import hanamaru.shared.answers.*
 import hanamaru.shared.kana.Romaji
 import hanamaru.shared.lessons.*
@@ -22,19 +23,29 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 final class ExerciseJudge(
     client: LlamaClient,
     analyser: () => Option[Analyser],
+    dictionary: () => Option[Dictionary],
     kanji: KanjiHand
 ) {
   import ExerciseJudge.*
 
-  def judged(answer: ExerciseAnswer): ExerciseVerdict =
+  def judged(answer: ExerciseAnswer): ExerciseVerdict = {
+    val read = readBack(answer.answer, answer.exercise)
+    val judged = alone(answer, read)
     reviewed(
       answer,
-      alone(answer),
-      asKana(answer.answer, answer.exercise.parts)
+      if (answer.exercise.kind == ExerciseKind.Translation)
+        judged.copy(explanation =
+          (judged.explanation.toList ++
+            kanjiForgotten(read, answer.exercise.parts))
+            .reduceOption(_ + " " + _)
+        )
+      else judged,
+      read
     )
+  }
 
-  // an answer judged, before its result is said
-  private def alone(answer: ExerciseAnswer): Alone = {
+  // an answer judged, before its result is said; `read`, the answer read back
+  private def alone(answer: ExerciseAnswer, read: List[Read]): Alone = {
     val exercise = answer.exercise
     exercise.kind match {
       case ExerciseKind.Particle => particles(exercise, answer.answer)
@@ -100,10 +111,12 @@ final class ExerciseJudge(
       // read in kana, either kana: the reading, not the script, is asked
       case ExerciseKind.Reading =>
         val read = normalised(answer.answer)
-        val expected = normalised(exercise.expected)
-        if (read.nonEmpty && read == expected)
+        val expected = (exercise.expected :: exercise.alsoRight).map(normalised)
+        if (read.nonEmpty && expected.contains(read))
           Alone(right = true, byTutor = false, None, None)
-        else if (read.nonEmpty && asSpoken(read) == asSpoken(expected))
+        else if (
+          read.nonEmpty && expected.map(asSpoken).contains(asSpoken(read))
+        )
           Alone(
             right = true,
             byTutor = false,
@@ -117,17 +130,11 @@ final class ExerciseJudge(
       case ExerciseKind.KanjiWriting =>
         Alone(right = true, byTutor = false, None, None)
       case ExerciseKind.Translation =>
-        // the kanji written read back as the kana they stand for
-        val inKana = asKana(answer.answer, exercise.parts)
+        val inKana = read.map(_.kana).mkString
         val typed = normalised(inKana)
         val expected = normalised(exercise.expected)
         if (written(inKana) == written(exercise.expected)) {
-          Alone(
-            right = true,
-            byTutor = false,
-            None,
-            reminder(answer.answer, exercise.parts)
-          )
+          Alone(right = true, byTutor = false, None, None)
         } else if (typed == expected) {
           // right, but in the other script: said, the words in katakana named
           val inKatakana = exercise.parts.map(_.text).filter(Romaji.isKatakana)
@@ -182,29 +189,37 @@ final class ExerciseJudge(
               system,
               s"""French sentence: ${exercise.french}
                  |Expected Japanese: ${exercise.japanese}
-                 |The learner wrote: $inKana
-                 |Is the learner's sentence a correct Japanese translation? Another wording than the expected one is fine, and so are a missing subject or missing punctuation. If it is not correct, give the learner's sentence corrected as little as possible, and explain the mistakes.""".stripMargin,
+                 |The learner wrote: ${answer.answer.trim}${wordByWord(
+                  answer.answer
+                )}
+                 |Read in kana: $inKana
+                 |The expected Japanese is the reference: the learner's sentence is correct when it says what the expected Japanese says, in any wording; a missing subject or missing punctuation is fine. Where the French and the expected Japanese differ (a word translated loosely), the expected Japanese is right: never correct the learner towards the French.
+                 |Is the learner's sentence a correct Japanese translation? If it is not correct, give the learner's sentence corrected as little as possible, and explain the mistakes.""".stripMargin,
               translationSchema,
               maxTokens = 768
             )
             .fold(
               _ => Alone(right = false, byTutor = false, None, None),
-              judgement =>
+              judgement => {
+                // "corrected" into what was written: no mistake was found
+                val correction = laidOut(judgement.corrected, expected)
+                val unchanged = correction.exists(parts =>
+                  normalised(parts.map(_.text).mkString) == typed
+                )
+                val right = judgement.correct || unchanged
                 Alone(
-                  judgement.correct,
+                  right,
                   byTutor = true,
                   Option
-                    .unless(judgement.correct || judgement.corrected.isBlank)(
-                      judgement.corrected
-                    )
-                    .flatMap(corrected =>
-                      analyser().map(analysis =>
-                        SentenceLayout
-                          .laidOut(analysis.tokens(corrected), _ => false)
-                      )
-                    ),
-                  Some(judgement.explanation)
+                    .unless(right || judgement.corrected.isBlank)(correction)
+                    .flatten,
+                  // its explanation of mistakes it then did not correct
+                  // would mislead
+                  Option.when(judgement.correct || !unchanged)(
+                    judgement.explanation
+                  )
                 )
+              }
             )
         }
     }
@@ -289,37 +304,147 @@ final class ExerciseJudge(
     }
   }
 
-  /** A sentence's words written with kanji, each way of writing them by hand
-    * (all or some of their kanji in kana, [[KanjiHand.ways]]), put back in
-    * kana, the part's text, the longest first.
+  /** An answer read back, piece by piece ([[Read]]): a word of the exercise's
+    * sentence written with kanji, all or some of them ([[KanjiHand.ways]]), as
+    * the sentence reads it, the longest first; the other kanji word by word, as
+    * the analyser splits them ([[readByAnalyser]]); the rest as it is.
     */
-  private def asKana(answer: String, parts: List[SentencePart]): String =
-    parts
-      .flatMap(part =>
-        part.written.toList.flatMap(written =>
-          kanji
-            .ways(written, part.text)
-            .filter(_.exists(SentenceLayout.isKanji))
-            .map(_ -> part.text)
-        )
+  private def readBack(answer: String, exercise: LessonExercise): List[Read] = {
+    val text = Romaji.toKana(answer.trim, finished = true)
+    val expected = normalised(exercise.expected)
+    val ways = writings(exercise.parts)
+      .flatMap((writing, kana) =>
+        kanji
+          .ways(writing, kana)
+          .filter(_.exists(SentenceLayout.isKanji))
+          .map(_ -> kana)
       )
       .sortBy(-_._1.length)
-      .foldLeft(answer) { case (sentence, (way, kana)) =>
-        sentence.replace(way, kana)
-      }
+    val (pieces, unread, _) = text.indices.foldLeft(
+      (List.empty[Read], "", 0)
+    ) { case ((pieces, unread, from), index) =>
+      if (index < from) (pieces, unread, from)
+      else
+        ways.find((way, _) => text.startsWith(way, index)) match {
+          case Some((way, kana)) =>
+            (
+              pieces ++ readByAnalyser(unread, expected) :+ Read(way, kana),
+              "",
+              index + way.length
+            )
+          case None => (pieces, unread + text(index), from)
+        }
+    }
+    pieces ++ readByAnalyser(unread, expected)
+  }
 
-  // answered all in kana, the words the learner writes with kanji, as they
-  // write them
-  private def reminder(
-      answer: String,
+  // each word of the exercise's sentence that may be written with kanji, as
+  // written there or as the dictionary writes it, with the kana it reads there
+  private def writings(parts: List[SentencePart]): List[(String, String)] =
+    parts.flatMap(part =>
+      part.written
+        .orElse(
+          part.word
+            .filter(word =>
+              word.form.exists(SentenceLayout.isKanji) &&
+                normalised(word.reading) == normalised(part.text)
+            )
+            .map(_.form)
+        )
+        .map(_ -> part.text)
+    )
+
+  // text with kanji no word of the sentence is written with: each word with
+  // kanji in the reading the sentence expected (in kana) has of those the
+  // dictionary gives it, else as the analyser reads it (明日 is あす to it,
+  // あした to many sentences); the rest as it is; without the analyser, all
+  // as it is
+  private def readByAnalyser(text: String, expected: String): List[Read] =
+    if (!text.exists(SentenceLayout.isKanji)) Read.each(text)
+    else
+      analyser()
+        .map(_.tokens(text))
+        .filter(
+          _.map(_.surface).mkString == text
+            .filterNot(each => each == ' ' || each == '　')
+        )
+        .fold(Read.each(text))(
+          _.flatMap(token =>
+            if (
+              token.surface.exists(SentenceLayout.isKanji) &&
+              token.reading.nonEmpty &&
+              !token.reading.exists(SentenceLayout.isKanji)
+            ) List(Read(token.surface, readingOf(token, expected)))
+            else Read.each(token.surface)
+          )
+        )
+
+  // the analyser's reading when the sentence expected has it; else the
+  // longest of the dictionary's it has, a short one (か for 日) being found in
+  // any sentence
+  private def readingOf(token: Token, expected: String): String =
+    if (expected.contains(token.reading)) token.reading
+    else
+      dictionary().toList
+        .flatMap(_.withForm(token.surface))
+        .filter(_.writings.contains(token.surface))
+        .flatMap(_.readings)
+        .map(Romaji.asHiragana)
+        .sortBy(-_.length)
+        .find(expected.contains)
+        .getOrElse(token.reading)
+
+  // the tutor's correction in parts, its kanji read as the answer's are
+  // ([[readingOf]]), so that the same word does not read otherwise in each
+  private def laidOut(
+      corrected: String,
+      expected: String
+  ): Option[List[SentencePart]] =
+    analyser().map(analysis =>
+      SentenceLayout.laidOut(
+        analysis.tokens(corrected),
+        _ => false,
+        token =>
+          Option.when(token.surface.exists(SentenceLayout.isKanji))(
+            readingOf(token, expected)
+          )
+      )
+    )
+
+  // the answer split word by word by the analyser, for the tutor, which reads
+  // a sentence without spaces badly (おおきないえ as おおきない え)
+  private def wordByWord(answer: String): String =
+    analyser().fold("")(analysis =>
+      s" (word by word: ${analysis.tokens(answer.trim).map(_.surface).mkString(" / ")})"
+    )
+
+  /** The words of the exercise's sentence the learner wrote in kana though they
+    * write some of their kanji: each said with them, as they would write it.
+    */
+  private def kanjiForgotten(
+      read: List[Read],
       parts: List[SentencePart]
   ): Option[String] = {
     val written = kanji.writes()
-    val words = parts.flatMap(part =>
-      part.written.flatMap(kanji.asWritten(_, part.text, written))
+    // the answer's runs of kana, written as they read
+    val inKana = read
+      .foldLeft(List("")) { (runs, piece) =>
+        if (piece.written == piece.kana) (runs.head + piece.kana) :: runs.tail
+        else "" :: runs
+      }
+      .map(normalised)
+    val words = writings(parts).flatMap((writing, kana) =>
+      kanji
+        .asWritten(writing, kana, written)
+        // a word of one kana (て, き) would be found in any other
+        .filter(_ =>
+          normalised(kana).length > 1 &&
+            inKana.exists(_.contains(normalised(kana)))
+        )
+        .map(form => s"${normalised(kana)} → $form")
     )
-    Option.when(words.nonEmpty && !answer.exists(SentenceLayout.isKanji))(
-      s"Juste. Avec les kanji que tu sais écrire : ${words.distinct.mkString("、")}."
+    Option.when(words.nonEmpty)(
+      s"Avec les kanji que tu sais écrire : ${words.distinct.mkString("、")}."
     )
   }
 }
@@ -346,19 +471,19 @@ object ExerciseJudge {
   def reviewed(
       answer: ExerciseAnswer,
       judged: Alone,
-      readBack: String
+      read: List[Read]
   ): ExerciseVerdict = {
     val exercise = answer.exercise
-    val (sent, expected) = compared(exercise, answer.answer, judged, readBack)
+    val (sent, expected) = compared(exercise, answer.answer, judged, read)
     val comparison = (sent, expected) match {
       case (Some(left), Some(right)) =>
         Some(
           if (exercise.kind == ExerciseKind.Meaning)
             Comparison(
-              List(Compared(left, Mark.Same)),
+              List(Compared(left.map(_.written).mkString, Mark.Same)),
               List(Compared(right, Mark.Same))
             )
-          else AnswerReviews.characters(left, right)
+          else AnswerReviews.read(left, right)
         )
       case _ => None
     }
@@ -392,16 +517,17 @@ object ExerciseJudge {
 
   // what is compared of an answer: the sentence as filled against the
   // sentence expected, for particles and forms; the reading, or the sentence
-  // written (`readBack`, its kanji read back in kana), against the expected
-  // one, or the tutor's correction of it; a
-  // meaning against the sentence's, as they are; judged right by the tutor in
-  // another wording, nothing
+  // written (`read`, as written, with its kanji read back in kana), against
+  // the expected one, or the tutor's correction of it; a meaning against the
+  // sentence's, as they are; judged right by the tutor in another wording,
+  // nothing
   private def compared(
       exercise: LessonExercise,
       answer: String,
       judged: Alone,
-      readBack: String
-  ): (Option[String], Option[String]) = {
+      read: List[Read]
+  ): (Option[List[Read]], Option[String]) = {
+    def asIs(text: String): Option[List[Read]] = Some(Read.each(text))
     def filled(blanks: List[String]): String =
       exercise.parts
         .foldLeft((List.empty[String], blanks)) {
@@ -427,21 +553,36 @@ object ExerciseJudge {
             Romaji.asHiragana(Romaji.toKana(each.trim, finished = true))
           )
         (
-          Some(filled(typed.map(each => if (each.isEmpty) "＿" else each))),
+          asIs(filled(typed.map(each => if (each.isEmpty) "＿" else each))),
           Some(filled(exercise.expected.split(" ", -1).toList))
         )
       case ExerciseKind.Form =>
-        (Some(filled(List(answer))), Some(filled(List(exercise.expected))))
+        (asIs(filled(List(answer))), Some(filled(List(exercise.expected))))
       case ExerciseKind.Meaning =>
-        (Some(answer.trim).filter(_.nonEmpty), Some(exercise.french))
+        (
+          Some(answer.trim)
+            .filter(_.nonEmpty)
+            .map(meant => List(Read(meant, meant))),
+          Some(exercise.french)
+        )
       case ExerciseKind.Reading =>
         (
-          Some(written(Romaji.asHiragana(inKana))),
-          Some(written(Romaji.asHiragana(exercise.expected)))
+          asIs(written(Romaji.asHiragana(inKana))),
+          // compared with the reading given, when it is also right
+          Some(
+            written(
+              Romaji.asHiragana(
+                exercise.alsoRight
+                  .find(normalised(_) == normalised(inKana))
+                  .getOrElse(exercise.expected)
+              )
+            )
+          )
         )
       case ExerciseKind.Translation =>
         (
-          Some(written(Romaji.toKana(readBack.trim, finished = true))),
+          // spaces and punctuation left out, as `written` leaves them
+          Some(read.filter(piece => written(piece.kana).nonEmpty)),
           corrected.orElse(Some(written(exercise.expected)))
         )
     }

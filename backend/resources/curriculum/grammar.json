@@ -61,7 +61,8 @@
       "Pour poser une question, on ajoute か à la fin de la phrase, sans rien changer d'autre : がくせいです, « c'est un étudiant » ; がくせいですか, « est-ce un étudiant ? ».",
       "か tient lieu de point d'interrogation. À l'écrit, la phrase finit souvent par un simple 。.",
       "Avec un mot interrogatif, comme だれ (qui) ou なん (quoi), on garde か : だれですか, « qui est-ce ? ».",
-      "On répond par はい (oui) ou いいえ (non)."
+      "On répond par はい (oui) ou いいえ (non).",
+      "Les mots interrogatifs : なに ou なん (quoi), だれ (qui), いつ (quand), どこ (où), どう (comment), いくら (combien, pour un prix). そうですか répond à ce qu'on vient d'apprendre : « ah bon ? », « je vois ». わかります (comprendre) prend が, pas を : にほんごが わかりますか, « vous comprenez le japonais ? »."
     ],
     "examples": [
       { "japanese": "学生ですか。", "french": "Vous êtes étudiant ?" },
@@ -87,7 +88,8 @@
       "の relie deux noms ; le premier précise le second. わたしの ほん : « mon livre », littéralement « le livre de moi ».",
       "L'ordre est l'inverse du français : ce qui précise vient d'abord. にほんの くるま : « une voiture du Japon ».",
       "の dit l'appartenance, mais aussi l'origine ou le domaine : にほんごの せんせい, « un professeur de japonais ».",
-      "Après わたし ou あなた, il donne les possessifs : わたしの, « mon, ma, mes »."
+      "Après わたし ou あなた, il donne les possessifs : わたしの, « mon, ma, mes ».",
+      "Pour sa propre famille, on emploie des mots modestes : ちち (mon père), はは (ma mère), あに, あね. Pour la famille des autres, ou pour appeler les siens, des mots polis : おとうさん, おかあさん, おにいさん, おねえさん. On dit donc わたしの ちち, mais たなかさんの おとうさん."
     ],
     "examples": [
       { "japanese": "私の本です。", "french": "C'est mon livre." },
@@ -162,7 +164,8 @@
       "Le verbe se place à la fin de la phrase. À la forme polie, il finit par ます : いきます (aller), たべます (manger), のみます (boire).",
       "La forme en ます vaut pour le présent comme pour le futur : いきます, « je vais » ou « j'irai ». Le japonais n'a pas de futur à part ; un mot comme あした (demain) le précise.",
       "Comme avec です, le sujet se tait quand on le comprend, et le う final se prononce à peine.",
-      "Le dictionnaire donne les verbes sous une autre forme, la forme du dictionnaire : いく, たべる, のむ. On verra plus loin comment passer de l'une à l'autre ; pour l'instant, on retient la forme en ます."
+      "Le dictionnaire donne les verbes sous une autre forme, la forme du dictionnaire : いく, たべる, のむ. On verra plus loin comment passer de l'une à l'autre ; pour l'instant, on retient la forme en ます.",
+      "そして et それから relient deux phrases : « et », « et ensuite ». よく, devant le verbe, dit « souvent » : よく としょかんへ いきます. Avec un verbe comme わかる, il veut dire « bien »."
     ],
     "examples": [
       { "japanese": "行きます。", "french": "J'y vais." },
@@ -244,7 +247,8 @@
       "Le verbe en ます change de fin pour dire la négation et le passé : いきます (je vais), いきません (je ne vais pas), いきました (je suis allé), いきませんでした (je ne suis pas allé).",
       "ません est la négation, au présent ou au futur : あした いきません, « je n'irai pas demain ».",
       "ました est le passé, quel qu'il soit : « je suis allé », « j'allais », « j'étais allé ».",
-      "ませんでした est la négation au passé : ません suivi de でした, le passé de です."
+      "ませんでした est la négation au passé : ません suivi de でした, le passé de です.",
+      "Les mots qui situent le temps par rapport à aujourd'hui (きょう, あした, きのう, せんしゅう, らいねん, まいにち, まいしゅう…) ne prennent pas に : あした いきます, jamais あしたに. Les jours de la semaine, eux, le prennent : にちようびに いきます."
     ],
     "examples": [
       { "japanese": "肉を食べません。", "french": "Je ne mange pas de viande." },
@@ -304,7 +308,8 @@
       "Les adjectifs japonais sont de deux sortes. Ceux de la première finissent par い : おおきい (grand), たかい (cher, haut), おもしろい (intéressant).",
       "Ils se placent devant le nom, tels quels : おおきい くるま, « une grande voiture ».",
       "Ils peuvent aussi finir la phrase, suivis de です : この くるまは おおきいです, « cette voiture est grande ». です ne veut alors pas dire « être » : il rend seulement la phrase polie.",
-      "Leur négation et leur passé se font en changeant le い final ; ce sera pour plus loin. Attention : きれい (joli, propre) finit par い sans en être un."
+      "Leur négation et leur passé se font en changeant le い final ; ce sera pour plus loin. Attention : きれい (joli, propre) finit par い sans en être un.",
+      "とても, devant l'adjectif, dit « très » : とても おもしろいです. すこし dit « un peu » : すこし たかいです. とても va avec une phrase affirmative ; pour « pas très », on emploie un autre mot, vu avec la négation des adjectifs."
     ],
     "examples": [
       { "japanese": "この本は面白いです。", "french": "Ce livre est intéressant." },
@@ -330,7 +335,8 @@
       "Les adjectifs de la deuxième sorte se comportent comme des noms : しずか (calme), きれい (joli, propre), ゆうめい (célèbre).",
       "Devant un nom, ils prennent な : しずかな へや, « une pièce calme ».",
       "En fin de phrase, ils prennent です, comme un nom : この へやは しずかです. Leur négation est donc celle des noms : しずかではありません.",
-      "Le dictionnaire les donne sans な : on l'ajoute seulement devant un nom."
+      "Le dictionnaire les donne sans な : on l'ajoute seulement devant un nom.",
+      "すき (aimer), きらい (ne pas aimer), じょうず (être doué) et へた (être mauvais) disent ce qu'on aime ou ce qu'on sait faire. Ce qu'on aime prend が, pas を : ねこが すきです, « j'aime les chats » ; りょうりが じょうずです, « il cuisine bien »."
     ],
     "examples": [
       { "japanese": "静かな部屋です。", "french": "C'est une pièce calme." },
@@ -358,7 +364,8 @@
     "explanation": [
       "で dit où se passe une action : としょかんで べんきょうします, « j'étudie à la bibliothèque ».",
       "La différence avec に : に dit où l'on va, で où l'on fait quelque chose.",
-      "で dit aussi le moyen : でんしゃで きました, « je suis venu en train » ; はしで たべます, « je mange avec des baguettes »."
+      "で dit aussi le moyen : でんしゃで きました, « je suis venu en train » ; はしで たべます, « je mange avec des baguettes ».",
+      "Pour monter dans un véhicule, のる prend に : でんしゃに のります. Pour en descendre, おりる prend を : バスを おります. Pour aller à pied, pas de で : あるきます, « marcher », suffit."
     ],
     "examples": [
       { "japanese": "図書館で勉強します。", "french": "J'étudie à la bibliothèque." },
@@ -439,17 +446,20 @@
     "explanation": [
       "Les nombres se construisent comme en chinois : いち, に, さん, よん (ou し), ご, ろく, なな (ou しち), はち, きゅう, じゅう. Onze se dit じゅういち (dix-un), vingt にじゅう (deux-dix), vingt-trois にじゅうさん. Cent se dit ひゃく, mille せん.",
       "L'heure se dit avec じ : いちじ (une heure), くじ (neuf heures). Quatre heures se dit よじ, sept heures しちじ, neuf heures くじ : ce sont des formes à retenir. La demie se dit はん : さんじはん, « trois heures et demie ».",
+      "Les minutes se disent avec ふん, qui devient ぷん après certains nombres : いっぷん (1), さんぷん (3), よんぷん (4), ろっぷん (6), はっぷん (8), じゅっぷん (10). Les autres gardent ふん : にふん, ごふん, ななふん, きゅうふん. Au-delà de dix, c'est le dernier chiffre qui décide : じゅうごふん (15), にじゅっぷん (20). Elles se disent après l'heure : しちじ じゅうごふん, « sept heures quinze ».",
       "Le moment où l'on fait quelque chose est marqué par に : しちじに おきます, « je me lève à sept heures ». C'est un autre emploi de に, à côté de celui de la destination.",
-      "Pour demander l'heure : いま なんじですか, « quelle heure est-il ? » ; pour demander quand : なんじに ねますか, « à quelle heure vous couchez-vous ? »."
+      "Pour demander l'heure : いま なんじですか, « quelle heure est-il ? » ; pour demander quand : なんじに ねますか, « à quelle heure vous couchez-vous ? ».",
+      "じかん compte une durée : にじかん, « deux heures (de temps) », à ne pas confondre avec にじ, « deux heures (à l'horloge) ». ごぜん (le matin) et ごご (l'après-midi) se placent devant l'heure : ごご さんじ, « trois heures de l'après-midi »."
     ],
     "examples": [
       { "japanese": "毎朝七時に起きます。", "french": "Je me lève à sept heures tous les matins." },
       { "japanese": "九時に学校へ行きます。", "french": "Je vais à l'école à neuf heures." },
       { "japanese": "三時半に帰ります。", "french": "Je rentre à trois heures et demie." },
+      { "japanese": "十時十五分に寝ます。", "french": "Je me couche à dix heures quinze." },
       { "japanese": "何時に寝ますか。", "french": "À quelle heure vous couchez-vous ?" }
     ],
     "theme": "Les nombres et l'heure",
-    "words": ["一|いち", "二|に", "三|さん", "四|よん", "五|ご", "六|ろく", "七|なな", "八|はち", "九|きゅう", "十|じゅう", "百", "千", "時間", "半", "午前", "午後", "何時", "万|まん"],
+    "words": ["一|いち", "二|に", "三|さん", "四|よん", "五|ご", "六|ろく", "七|なな", "八|はち", "九|きゅう", "十|じゅう", "百", "千", "時間", "半", "午前", "午後", "何時", "万|まん", "分|ふん"],
     "placement": [
       { "sentence": "毎朝七時＿起きます。", "french": "Je me lève à sept heures tous les matins.", "choices": ["に", "を", "で"], "answer": "に" },
       { "sentence": "九時＿学校へ行きます。", "french": "Je vais à l'école à neuf heures.", "choices": ["に", "の", "を"], "answer": "に" }
@@ -469,16 +479,18 @@
       "Les adjectifs en い changent leur い final. Au négatif, い devient くない : さむい → さむくないです, « il ne fait pas froid ». Au passé, い devient かった : さむい → さむかったです, « il faisait froid ».",
       "Le passé négatif combine les deux : さむくなかったです, « il ne faisait pas froid ». です reste à la fin, inchangé, pour la politesse.",
       "いい (bon) est irrégulier : il se conjugue à partir de よい. よくないです, « ce n'est pas bien » ; よかったです, « c'était bien ».",
-      "Les adjectifs en な, eux, se conjuguent comme les noms : しずかでした (c'était calme), しずかではありません (ce n'est pas calme), しずかではありませんでした (ce n'était pas calme)."
+      "Les adjectifs en な, eux, se conjuguent comme les noms : しずかでした (c'était calme), しずかではありません (ce n'est pas calme), しずかではありませんでした (ce n'était pas calme).",
+      "Pour nuancer un négatif, on place あまり ou ぜんぜん devant l'adjectif ou le verbe. あまり adoucit : あまり さむくないです, « il ne fait pas très froid » ; あまり たべません, « je ne mange pas beaucoup ». ぜんぜん renforce : ぜんぜん さむくないです, « il ne fait pas froid du tout ». Les deux vont avec un négatif : あまり さむいです ne se dit pas. ぜんぜん suivi d'un affirmatif (ぜんぜん だいじょうぶ, « ça va très bien ») s'entend dans la langue familière, mais pas dans un japonais poli."
     ],
     "examples": [
       { "japanese": "今日は寒くないです。", "french": "Aujourd'hui, il ne fait pas froid." },
       { "japanese": "昨日は暑かったです。", "french": "Hier, il faisait chaud." },
       { "japanese": "テストは難しくなかったです。", "french": "Le contrôle n'était pas difficile." },
+      { "japanese": "今日はあまり寒くないです。", "french": "Aujourd'hui, il ne fait pas très froid." },
       { "japanese": "その映画は面白かったですか。", "french": "Ce film était intéressant ?" }
     ],
     "theme": "Le temps qu'il fait et les saisons",
-    "words": ["天気", "雨", "雪", "風", "晴れ", "曇り", "春", "夏", "秋", "冬", "暑い", "寒い", "暖かい", "涼しい", "降る", "あまり", "でも", "良い|よい"],
+    "words": ["天気", "雨", "雪", "風", "晴れ", "曇り", "春", "夏", "秋", "冬", "暑い", "寒い", "暖かい", "涼しい", "降る", "あまり", "全然", "でも", "良い|よい"],
     "placement": [
       { "sentence": "昨日は＿です。", "french": "Hier, il faisait chaud.", "choices": ["あつかった", "あつい", "あつくない"], "answer": "あつかった" },
       { "sentence": "今日は＿です。", "french": "Aujourd'hui, il ne fait pas froid.", "choices": ["さむくない", "さむい", "さむかった"], "answer": "さむくない" }
@@ -581,7 +593,8 @@
       "ましょう remplace ます pour proposer de faire quelque chose ensemble : いっしょに かえりましょう, « rentrons ensemble ».",
       "ませんか, la négation suivie de か, invite poliment : コーヒーを のみませんか, « vous ne voulez pas boire un café ? ». C'est plus délicat que ましょう : on laisse à l'autre la liberté de refuser.",
       "On répond souvent à ませんか par ええ、〜ましょう : ええ、のみましょう, « oui, buvons-en un ».",
-      "ましょうか propose son aide ou demande l'avis : まどを あけましょうか, « voulez-vous que j'ouvre la fenêtre ? »."
+      "ましょうか propose son aide ou demande l'avis : まどを あけましょうか, « voulez-vous que j'ouvre la fenêtre ? ».",
+      "あう (voir quelqu'un, le rencontrer) prend に, pas を : ともだちに あいます. いっしょに dit « ensemble ». ちょっと, « un peu », sert aussi à refuser poliment sans dire non : きょうは ちょっと…, « aujourd'hui, c'est un peu… »."
     ],
     "examples": [
       { "japanese": "一緒に帰りましょう。", "french": "Rentrons ensemble." },
@@ -770,7 +783,8 @@
       "から marque le point de départ, dans le temps comme dans l'espace : くじから, « à partir de neuf heures » ; えきから, « depuis la gare ».",
       "まで marque le point d'arrivée, la limite : ごじまで, « jusqu'à cinq heures » ; いえまで, « jusqu'à la maison ».",
       "Les deux vont souvent ensemble : くじから ごじまで はたらきます, « je travaille de neuf heures à cinq heures ».",
-      "Ils peuvent finir la phrase avec です : じゅぎょうは なんじからですか, « le cours commence à quelle heure ? »."
+      "Ils peuvent finir la phrase avec です : じゅぎょうは なんじからですか, « le cours commence à quelle heure ? ».",
+      "はじまる (commencer) et おわる (finir) disent ce qui commence ou finit de soi-même : じゅぎょうは くじに はじまります. De même あく (ouvrir) et しまる (fermer), pour un magasin : みせは じゅうじに あきます. Pour ouvrir ou fermer quelque chose soi-même, ce sont あける et しめる."
     ],
     "examples": [
       { "japanese": "九時から五時まで働きます。", "french": "Je travaille de neuf heures à cinq heures." },
@@ -779,7 +793,7 @@
       { "japanese": "夏休みは八月までです。", "french": "Les vacances d'été durent jusqu'en août." }
     ],
     "theme": "Les horaires et les distances",
-    "words": ["始まる", "終わる", "授業", "会議", "夏休み", "遠い", "近い", "分|ふん", "時々", "閉まる", "開く|あく", "月|がつ"],
+    "words": ["始まる", "終わる", "授業", "会議", "夏休み", "遠い", "近い", "時々", "閉まる", "開く|あく", "月|がつ"],
     "placement": [
       { "sentence": "九時＿五時まで働きます。", "french": "Je travaille de neuf heures à cinq heures.", "choices": ["から", "に", "で"], "answer": "から" },
       { "sentence": "駅から家＿歩きます。", "french": "Je marche de la gare jusqu'à la maison.", "choices": ["まで", "の", "が"], "answer": "まで" }
@@ -825,7 +839,8 @@
       "と relie des noms, comme « et », quand la liste est complète : パンと ぎゅうにゅう, « du pain et du lait » (rien d'autre).",
       "や relie des noms quand la liste n'est qu'un exemple : りんごや みかん, « des pommes, des mandarines… ». On ajoute parfois など à la fin : « etc. ».",
       "と dit aussi « avec quelqu'un » : ともだちと えいがを みました, « j'ai vu un film avec un ami ».",
-      "Ni と ni や ne relient des verbes ou des phrases : pour cela, on emploie la forme en て."
+      "Ni と ni や ne relient des verbes ou des phrases : pour cela, on emploie la forme en て.",
+      "Pour compter des objets, on dit ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお. Le nombre se place après la particule, sans particule à lui : りんごを みっつ かいます, « j'achète trois pommes ». Les prix se disent avec えん : ひゃくえん ; ぜんぶで, « en tout »."
     ],
     "examples": [
       { "japanese": "友達と映画を見ました。", "french": "J'ai vu un film avec un ami." },
@@ -854,7 +869,8 @@
       "より marque ce à quoi on compare : あには わたしより せが たかいです, « mon grand frère est plus grand que moi ». L'adjectif ne change pas : より suffit à dire « plus… que ».",
       "Pour demander lequel de deux : Aと Bと、どちらが 〜ですか. On répond avec のほうが : ねこの ほうが すきです, « je préfère les chats ».",
       "Pour le plus de tous : いちばん, « le plus », « en premier » : かぞくの なかで、ちちが いちばん せが たかいです.",
-      "Le domaine de la comparaison se marque par の なかで : « parmi… »."
+      "Le domaine de la comparaison se marque par の なかで : « parmi… ».",
+      "Pour décrire une partie de quelqu'un, on dit A は B が + adjectif : あには せが たかいです, « mon grand frère est grand » (de lui, la taille est haute) ; ねこは めが おおきいです. B est la partie du corps, marquée par が."
     ],
     "examples": [
       { "japanese": "兄は私より背が高いです。", "french": "Mon grand frère est plus grand que moi." },
@@ -911,7 +927,8 @@
       "まえに dit « avant » : après un verbe à la forme du dictionnaire, ねる まえに, « avant de me coucher » ; après un nom avec の, しょくじの まえに, « avant le repas ».",
       "あとで dit « après » : après un verbe à la forme en た, たべた あとで, « après avoir mangé » ; après un nom avec の, じゅぎょうの あとで.",
       "Attention au temps : avant まえ, le verbe est toujours au présent, même dans un récit passé ; avant あと, toujours au passé.",
-      "Comme pour とき, ce qui se passe d'abord est dit en premier."
+      "Comme pour とき, ce qui se passe d'abord est dit en premier.",
+      "Quelques tournures de la toilette : はを みがく (se brosser les dents), シャワーを あびる (prendre une douche), おふろに はいる (prendre un bain, avec に : on entre dans le bain)."
     ],
     "examples": [
       { "japanese": "寝る前に、歯を磨きます。", "french": "Avant de me coucher, je me brosse les dents." },
@@ -1022,7 +1039,8 @@
       "なる veut dire « devenir ». Après un nom ou un adjectif en な, on met に : はるに なりました, « le printemps est arrivé » ; じょうずに なりました, « je suis devenu bon ».",
       "Après un adjectif en い, le い devient く : あたたかく なりました, « il fait plus doux ».",
       "Au passé, なりました dit souvent un changement constaté maintenant : « c'est devenu… », « voilà que… ».",
-      "Avec たい : いしゃに なりたいです, « je veux devenir médecin »."
+      "Avec たい : いしゃに なりたいです, « je veux devenir médecin ».",
+      "もう et まだ changent de sens avec la négation. もう avec un affirmatif dit « déjà » : もう はるに なりました ; avec un négatif, « ne… plus » : もう さむくないです. まだ avec un affirmatif dit « encore » : まだ さむいです ; avec un négatif, « pas encore » : まだ きていません, « il n'est pas encore venu »."
     ],
     "examples": [
       { "japanese": "春になりました。", "french": "Le printemps est arrivé." },
@@ -1052,7 +1070,8 @@
       "Pour dire son avis, on met la pensée à la forme simple, puis と おもいます : あしたは あめが ふると おもいます, « je pense qu'il pleuvra demain ».",
       "と marque ce qui est pensé, comme des guillemets. Devant, tout est à la forme simple : ふる, ふらない, ふった ; おもしろい ; しずかだ, がくせいだ (avec だ pour les noms et les adjectifs en な).",
       "Pour un avis négatif, le japonais met la négation dans la pensée, pas dans おもう : こないと おもいます, « je pense qu'il ne viendra pas ».",
-      "Pour demander l'avis de quelqu'un : どう おもいますか, « qu'en pensez-vous ? »."
+      "Pour demander l'avis de quelqu'un : どう おもいますか, « qu'en pensez-vous ? ».",
+      "たぶん (sans doute) et きっと (sûrement) se placent en tête de la pensée et vont bien avec と おもいます : たぶん こないと おもいます, « je pense qu'il ne viendra sans doute pas »."
     ],
     "examples": [
       { "japanese": "明日は雨が降ると思います。", "french": "Je pense qu'il pleuvra demain." },
@@ -1188,7 +1207,8 @@
       "La forme en た suivie de ら pose une condition : あめが ふったら、でかけません, « s'il pleut, je ne sors pas ».",
       "Elle dit aussi « une fois que », pour ce qui arrivera sûrement : えきに ついたら、でんわしてください, « quand vous serez à la gare, appelez-moi ».",
       "Elle se forme sur toutes les formes en た : いったら, たべたら, やすかったら (adjectifs en い), ひまだったら et あめだったら (noms et adjectifs en な).",
-      "La suite peut être une demande, une envie, une proposition : c'est la condition la plus souple du japonais."
+      "La suite peut être une demande, une envie, une proposition : c'est la condition la plus souple du japonais.",
+      "もし, en tête de phrase, annonce la condition et renforce le « si » : もし あめが ふったら、でかけません. Il n'est pas obligatoire."
     ],
     "examples": [
       { "japanese": "雨が降ったら、出かけません。", "french": "S'il pleut, je ne sors pas." },
@@ -1292,7 +1312,8 @@
       "La forme en て suivie de みる (voir) dit qu'on essaie, pour voir ce que ça donne : この ケーキを たべてみます, « je vais goûter ce gâteau ».",
       "Ce みる s'écrit en kana : il ne veut plus dire « regarder ».",
       "Avec たい : きものを きてみたいです, « j'aimerais essayer un kimono ».",
-      "Avec てもいい : はいてみても いいですか, « puis-je les essayer ? », en magasin."
+      "Avec てもいい : はいてみても いいですか, « puis-je les essayer ? », en magasin.",
+      "Le japonais choisit le verbe « porter » selon la partie du corps : きる pour le haut du corps ou une robe (きものを きる), はく pour les pieds et les jambes (くつを はく), かける pour les lunettes (めがねを かける), かぶる pour un chapeau (ぼうしを かぶる). にあう (aller bien) prend が : その ぼうしが よく にあいます."
     ],
     "examples": [
       { "japanese": "このケーキを食べてみます。", "french": "Je vais goûter ce gâteau." },
@@ -1503,7 +1524,8 @@
       "すぎる, accolé à un verbe ou à un adjectif, dit l'excès : たべすぎました, « j'ai trop mangé » ; たかすぎます, « c'est trop cher ».",
       "On l'attache à la forme en ます sans ます (たべ, のみ), ou à la base d'un adjectif, sans い ni な (たか, しずか).",
       "すぎる se conjugue comme たべる : すぎます, すぎました, すぎない.",
-      "いい devient よすぎる, et ない devient なさすぎる."
+      "いい devient よすぎる, et ない devient なさすぎる.",
+      "おおい (nombreux) et すくない (peu nombreux) finissent la phrase, mais ne se placent pas devant un nom : ひとが おおいです, « il y a beaucoup de monde ». Devant un nom, on dit たくさんの ひと."
     ],
     "examples": [
       { "japanese": "食べすぎました。", "french": "J'ai trop mangé." },
@@ -1613,7 +1635,8 @@
       "のに relie deux faits dont le second surprend ou déçoit : たくさん べんきょうしたのに、しけんに おちました, « j'ai beaucoup travaillé, et pourtant j'ai raté l'examen ».",
       "Il porte souvent une nuance de regret, de reproche ou d'étonnement, plus forte que « mais ».",
       "Devant のに, la forme simple ; un nom ou un adjectif en な prend な, comme devant ので : ひまなのに.",
-      "En fin de phrase, のに exprime un regret : いけば よかったのに, « tu aurais dû y aller »."
+      "En fin de phrase, のに exprime un regret : いけば よかったのに, « tu aurais dû y aller ».",
+      "せっかく, « exprès, pour une fois », annonce un effort ou une occasion qu'on regrette de voir perdue, et va souvent avec のに : せっかく つくったのに、だれも たべませんでした, « je l'avais fait exprès, et personne n'en a mangé »."
     ],
     "examples": [
       { "japanese": "たくさん勉強したのに、試験に落ちました。", "french": "J'ai beaucoup travaillé, et pourtant j'ai raté l'examen." },
@@ -1694,7 +1717,8 @@
       "ように dit un but qui ne dépend pas tout à fait de soi : un état à atteindre, une possibilité, un accident à éviter. よく きこえるように、おおきい こえで はなしてください, « parlez fort, pour qu'on entende bien ».",
       "Devant, un verbe à la forme du dictionnaire (souvent potentielle) ou à la forme en ない : わすれないように、メモします, « je note, pour ne pas oublier ».",
       "La différence avec ために : ために vise une action voulue (いく ために), ように un résultat espéré (いけるように).",
-      "〜ように してください demande de prendre l'habitude : おくれないように してください, « faites en sorte de ne pas être en retard »."
+      "〜ように してください demande de prendre l'habitude : おくれないように してください, « faites en sorte de ne pas être en retard ».",
+      "Trois expressions de cette leçon : きを つける, « faire attention » (きを つけてください) ; かぎを かける, « fermer à clé » ; かぜを ひく, « attraper un rhume »."
     ],
     "examples": [
       { "japanese": "よく聞こえるように、大きい声で話してください。", "french": "Parlez fort, pour qu'on entende bien." },
@@ -1824,7 +1848,8 @@
       "ようです dit une déduction tirée de ce qu'on observe : だれも いない ようです, « on dirait qu'il n'y a personne ». みたいです dit la même chose, en plus parlé.",
       "Devant, la forme simple ; un nom prend の devant ようです (せんせいの ようです) mais rien devant みたいです (せんせいみたいです).",
       "らしいです dit une supposition fondée sur ce qu'on a entendu dire, avec un peu de distance : あの ひとは せんせいらしいです, « il paraît que c'est un professeur, à ce qu'on dit ».",
-      "Comparer : そうです rapporte une information ; ようです en tire une conclusion soi-même ; らしい mêle les deux."
+      "Comparer : そうです rapporte une information ; ようです en tire une conclusion soi-même ; らしい mêle les deux.",
+      "だれか (quelqu'un), なにか (quelque chose) et どこか (quelque part) sont un mot interrogatif suivi de か : だれか いる ようです, « on dirait qu'il y a quelqu'un »."
     ],
     "examples": [
       { "japanese": "誰もいないようです。", "french": "On dirait qu'il n'y a personne." },

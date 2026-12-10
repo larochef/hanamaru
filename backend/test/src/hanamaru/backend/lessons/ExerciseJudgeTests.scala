@@ -30,6 +30,7 @@ object ExerciseJudgeTests extends TestSuite {
     ExerciseJudge(
       LlamaClient(tutor, http),
       () => None,
+      () => None,
       KanjiHand(KanjiHandTests.forms, () => Set("会"))
     )
   }
@@ -86,6 +87,17 @@ object ExerciseJudgeTests extends TestSuite {
         judged("わたしわがくせいです").right,
         !judged("わたしはせんせいです").right,
         !judged("").right
+      )
+    }
+    test("a time read: the other readings of its minutes also right") {
+      val time = ClockTimes.exercise(ClockTimes.Time(7, 10, half = false))
+      def judged(answer: String) = judge.judged(ExerciseAnswer(time, answer))
+      assert(
+        judged("しちじ じゅっぷん").right,
+        judged("しちじじっぷん").right,
+        judged("しちじじっぷん").review.comparison
+          .forall(_.sent.forall(_.mark == hanamaru.shared.answers.Mark.Same)),
+        !judged("ななじじゅっぷん").right
       )
     }
     test("the form expected is right; another, no tutor to judge it, not") {
@@ -241,6 +253,35 @@ object ExerciseJudgeTests extends TestSuite {
         judge.judged(ExerciseAnswer(company, "会しゃです")).right,
         inKana.right,
         inKana.explanation.exists(_.contains("会しゃ"))
+      )
+    }
+    test(
+      "a word written with kanji the sentence shows in kana: read back, right"
+    ) {
+      val going = translation.copy(
+        parts = List(
+          SentencePart(
+            "あした",
+            false,
+            false,
+            Some(PartWord("明日", "あした", "demain", "tomorrow"))
+          ),
+          SentencePart("かいしゃ", false, false, written = Some("会社")),
+          SentencePart("へ", true, false),
+          SentencePart("いきます", false, false)
+        ),
+        expected = "あしたかいしゃへいきます"
+      )
+      val verdict = judge.judged(ExerciseAnswer(going, "明日会社へいきます"))
+      val forgotten = judge.judged(ExerciseAnswer(going, "明日かいしゃへいきます"))
+      assert(
+        verdict.right,
+        verdict.explanation.isEmpty,
+        verdict.review.comparison.exists(
+          _.sent.take(2).map(_.text) == List("明日", "会社")
+        ),
+        forgotten.right,
+        forgotten.explanation.exists(_.contains("かいしゃ → 会しゃ"))
       )
     }
     test("nothing typed is not right, and the tutor is not asked") {

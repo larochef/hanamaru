@@ -88,6 +88,8 @@ class KanaChart(bus: AppBus, only: Option[Script] = None)
     h2(scriptName(script)),
     Kana
       .chart(script)
+      // the small kana are not taught apart: the large ones, written small
+      .filterNot(_._1 == KanaGroup.Small)
       .map((group, rows) =>
         div(
           cls := "kana-group",

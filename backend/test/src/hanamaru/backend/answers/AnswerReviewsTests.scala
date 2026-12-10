@@ -23,6 +23,20 @@ object AnswerReviewsTests extends TestSuite {
       .map(fault => fault.judgement -> fault.said.french)
 
   val tests: Tests = Tests {
+    test("a word written with kanji faces the kana it reads, as a whole") {
+      import AnswerReviews.Read
+      val sent = Read("明日", "あした") :: Read.each("へ") ++
+        (Read("行", "い") :: Read.each("きます"))
+      val right = AnswerReviews.read(sent, "あしたへいきます")
+      val wrong = AnswerReviews.read(Read("明日", "あす") :: Read.each("へ"), "あしたへ")
+      assert(
+        shown(right.sent) == "明日へ行きます",
+        shown(right.expected) == "あしたへいきます",
+        right.sent.size == right.expected.size,
+        AnswerReviews.faults(right).isEmpty,
+        said(wrong) == List(Judgement.Wrong -> "明日 au lieu de あした")
+      )
+    }
     test("a character left out marks only its place") {
       val compared = AnswerReviews.characters("じてしゃ", "じてんしゃ")
       assert(

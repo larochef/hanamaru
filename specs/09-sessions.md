@@ -47,12 +47,11 @@ and a free afternoon are both useful.
   kanji met written in them, by unit, chosen as in "Those I know",
   `ChoosableGroup`); nothing chosen of a kind, all of it, evenly. The tutor
   then writes, as long as the learner goes on, one sentence, a little richer
-  than the lessons', or every third exercise a short text of two or three,
-  save a sentence to read, always one (three unrelated sentences were too
-  long to read) ([`07`](07-text-generation.md)). The code draws what each is on
-  (`FreePractice.target`): one point (two in a text), two words (three), of
-  those chosen, else one that says what is done or how and others, and a
-  kanji (two) in a word met written with it, when kanji are chosen or the
+  than the lessons' (short texts of two or three came out as unrelated
+  sentences, too long) ([`07`](07-text-generation.md)). The code draws what each is on
+  (`FreePractice.target`): one point, two words, of
+  those chosen, else one that says what is done or how and another, and a
+  kanji in a word met written with it, when kanji are chosen or the
   sentence is to be read; a sentence to read, once ten kanji are learned
   (or chosen), shows three different ones at least, each drawn in a word. Those held least so far come first, one the tutor
   could not write on counted as held (else, among few chosen, the same
@@ -249,7 +248,11 @@ and a free afternoon are both useful.
   the answer ([`05`](05-writing.md)) and the box under it, and the actions
   in a bar fixed at the bottom ("I don't know", the answer, then
   "Continue"), Enter answering then going on (the bar's main button takes
-  the focus, unless a field written in has it). The outermost screen holds
+  the focus, unless a field written in has it). Each is taken once:
+  Continue is greyed once clicked, and a lesson's answer, clicked or
+  entered, is sent once, greyed while nothing is written (a click too quick,
+  while the exercise came, sent an empty answer); "I don't know" stays the
+  way to give none. The outermost screen holds
   the frame (`ExerciseFrame`); what it holds is a step (`ExerciseStep`: a
   body and the actions it wants) or a run of them (`ExerciseRun`: also how
   far, and whether it is over), the frame drawing the one bar, so that bars

@@ -44,22 +44,17 @@ object FreePracticeTests extends TestSuite {
       choice: FreeChoice,
       tally: Tally = Tally.empty,
       kind: FreeKind = FreeKind.FromFrench,
-      passage: Passage = Passage.Sentence,
       seed: Int = 1
-  ) = target(pool, choice, tally, kind, passage, Random(seed))
+  ) = target(pool, choice, tally, kind, Random(seed))
 
   val tests: Tests = Tests {
     test("nothing chosen: a point, a word that says what is done, another") {
       val sentence = drawn(nothing)
-      val text = drawn(nothing, passage = Passage.Text)
       assert(
         sentence.points.size == 1,
         sentence.words.size == 2,
         sentence.words.count(pool.doing.contains) == 1,
-        sentence.kanji.isEmpty,
-        text.points.size == 2,
-        text.words.size == 3,
-        text.wordsNeeded == 2
+        sentence.kanji.isEmpty
       )
     }
     test("only what is chosen of a kind, held least first, failed behind") {
@@ -73,9 +68,7 @@ object FreePracticeTests extends TestSuite {
         (1 to 20).forall(seed =>
           chosen.contains(drawn(choice, seed = seed).points.head.id)
         ),
-        drawn(choice, tally).points.map(_.id) == List("wa"),
-        drawn(choice, tally, passage = Passage.Text).points.map(_.id) ==
-          List("wa", "desu")
+        drawn(choice, tally).points.map(_.id) == List("wa")
       )
     }
     test("as written, every chosen item held as often as the others") {
@@ -106,7 +99,6 @@ object FreePracticeTests extends TestSuite {
         nothing,
         Tally.empty,
         FreeKind.Reading,
-        Passage.Sentence,
         Random(1)
       )
       assert(
@@ -138,19 +130,6 @@ object FreePracticeTests extends TestSuite {
         // 学校, shown in kana
         !held(Item.Kanji("学")),
         !held(Item.Word(2))
-      )
-    }
-    test("one text in three, a sentence to read always one") {
-      assert(
-        (0 until 6).map(passageAt(FreeKind.FromFrench, _)) == List(
-          Passage.Sentence,
-          Passage.Sentence,
-          Passage.Text,
-          Passage.Sentence,
-          Passage.Sentence,
-          Passage.Text
-        ),
-        (0 until 6).forall(passageAt(FreeKind.Reading, _) == Passage.Sentence)
       )
     }
     test("the points that say verbs and adjectives are in the curriculum") {
@@ -221,8 +200,7 @@ object FreePracticeTests extends TestSuite {
         words,
         kanji,
         kanji.toSet,
-        1,
-        Passage.Sentence
+        1
       )
       assert(
         problems(on(List("ni-he"), List(go, see), List("学")), "de").isEmpty,

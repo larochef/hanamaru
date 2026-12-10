@@ -8,9 +8,9 @@ import scala.util.Random
 
 /** What a free practice's sentences are on: what the learner chose, else
   * everything learned so far, each item as often as the others. Each sentence
-  * or short text holds a few of them, those held least so far first (never yet,
-  * at the start), one the tutor could not write on counted as held; once
-  * written, everything it holds counts, asked or not.
+  * holds a few of them, those held least so far first (never yet, at the
+  * start), one the tutor could not write on counted as held; once written,
+  * everything it holds counts, asked or not.
   */
 object FreePractice {
 
@@ -68,13 +68,6 @@ object FreePractice {
     val empty: Tally = Tally(Map.empty, Map.empty)
   }
 
-  /** How much a free exercise holds: one sentence, or a short text of two or
-    * three.
-    */
-  enum Passage {
-    case Sentence, Text
-  }
-
   /** What the analyser calls the words that say what is done or how things are,
     * drawn apart from the others, each with the point that a sentence needs to
     * say them (a verb without ます learned can only be said with what is not
@@ -82,17 +75,6 @@ object FreePractice {
     */
   val doingFrom: Map[String, String] =
     Map("動詞" -> "masu", "形容詞" -> "i-adjectives")
-
-  // one exercise in this many is a short text
-  private val textEvery = 3
-
-  /** One sentence, or every few, a short text; a sentence to read always one
-    * sentence, a text of unrelated sentences being too long to read.
-    */
-  def passageAt(kind: FreeKind, index: Int): Passage =
-    if (kind != FreeKind.Reading && index % textEvery == textEvery - 1)
-      Passage.Text
-    else Passage.Sentence
 
   /** How many kanji learned a sentence to read is to show several of. */
   val manyKanji = 10
@@ -107,21 +89,19 @@ object FreePractice {
     kinds(index % kinds.size)
 
   /** What the next exercise is to hold: points, words and kanji among those
-    * chosen (all of a kind, none of it chosen), held least so far first; more
-    * of them in a text. Without words chosen, one that says what is done or
-    * how, and others. A kanji, chosen, or to be read when none is, comes in a
-    * word met written with it; any of those it was drawn among will do. A
-    * sentence to read, once many kanji are learned, shows several.
+    * chosen (all of a kind, none of it chosen), held least so far first.
+    * Without words chosen, one that says what is done or how, and others. A
+    * kanji, chosen, or to be read when none is, comes in a word met written
+    * with it; any of those it was drawn among will do. A sentence to read, once
+    * many kanji are learned, shows several.
     */
   def target(
       pool: Pool,
       choice: FreeChoice,
       tally: Tally,
       kind: FreeKind,
-      passage: Passage,
       random: Random
   ): TextWriter.Target = {
-    val text = passage == Passage.Text
     def ranked[A](all: List[A], item: A => Item) =
       tally.ranked(all, item, random)
     val pointsChosen =
@@ -129,15 +109,15 @@ object FreePractice {
     val points = ranked(
       if (pointsChosen.isEmpty) pool.points else pointsChosen,
       point => Item.Point(point.id)
-    ).take(if (text) 2 else 1)
+    ).take(1)
     val wordsChosen = pool.words.filter(word => choice.words.contains(word.id))
     val ofWords = (word: Word) => Item.Word(word.id)
     val words =
       if (wordsChosen.nonEmpty)
-        ranked(wordsChosen, ofWords).take(if (text) 3 else 2)
+        ranked(wordsChosen, ofWords).take(2)
       else
         ranked(pool.doing, ofWords).take(1) ++
-          ranked(pool.others, ofWords).take(if (text) 2 else 1)
+          ranked(pool.others, ofWords).take(1)
     val kanjiChosen = pool.kanji.keys.toList.filter(choice.kanji.contains)
     // any of them written will do, those drawn being only offered
     val kanjiTaken =
@@ -148,7 +128,7 @@ object FreePractice {
       if (kind == FreeKind.Reading && kanjiTaken.size >= manyKanji) kanjiToRead
       else 1
     val kanji = ranked(kanjiTaken, Item.Kanji(_))
-      .take(kanjiNeeded.max(if (text && kanjiChosen.nonEmpty) 2 else 1))
+      .take(kanjiNeeded)
     val inKanji = kanji.flatMap(literal =>
       ranked(
         pool.kanji(literal).filterNot(word => words.exists(_.id == word.id)),
@@ -160,8 +140,7 @@ object FreePractice {
       words ++ inKanji,
       kanji,
       kanjiTaken.toSet,
-      kanjiNeeded,
-      passage
+      kanjiNeeded
     )
   }
 

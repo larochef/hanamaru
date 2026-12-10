@@ -56,7 +56,7 @@ object UnitsTests extends TestSuite {
 
   // every kana of a script read and written, past their first steps
   private def learned(learner: LearnerStore, script: Script, at: Instant) =
-    Kana.all
+    Kana.taught
       .filter(_.script == script)
       .foreach(kana =>
         List(CardKind.Reading, CardKind.Writing).foreach(card =>
@@ -252,7 +252,7 @@ object UnitsTests extends TestSuite {
             .symbolsOf(first)
             .map(_.characters.size)
             .contains(
-              Kana.all.count(_.script == Script.Hiragana)
+              Kana.taught.count(_.script == Script.Hiragana)
             )
         )
         // no kana met: the first unit's words wait for them

@@ -28,6 +28,12 @@ class KanaInput(
 
   val focused: EventStream[Unit] = focusing.events
 
+  // the text as it is now, typed or written with the stylus
+  private val now = Var("")
+
+  /** Whether something is written in the field, spaces aside. */
+  val filled: Signal[Boolean] = now.signal.map(_.trim.nonEmpty).distinct
+
   private def converted(value: String, finished: Boolean = false): String = {
     val romaji = value.reverse.takeWhile(_ < 128).reverse
     val kana = Romaji.toKana(romaji, finished)
@@ -59,6 +65,7 @@ class KanaInput(
       if (kana != typed) {
         text = kana
       }
+      now.set(text)
       fitted()
     }
   )
@@ -113,6 +120,7 @@ class KanaInput(
 
   private def text_=(value: String): Unit = {
     element.fold(_.ref.value = value, _.ref.value = value)
+    now.set(value)
     fitted()
   }
 

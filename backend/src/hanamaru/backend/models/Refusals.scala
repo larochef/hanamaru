@@ -15,6 +15,9 @@ enum WrittenFor(val key: String) {
   /** A lesson's reading text. */
   case LessonText extends WrittenFor("lesson-text")
 
+  /** A sentence for a lesson's exercises. */
+  case LessonSentence extends WrittenFor("lesson-sentence")
+
   /** A sentence of free practice. */
   case FreeSentence extends WrittenFor("free-sentence")
 }

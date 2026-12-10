@@ -27,7 +27,11 @@ the application's storage and queried by the backend.
 - **The kana taught** are a table written in `shared` (`Kana`), not imported:
   46 basic, 25 voiced and 4 small (ゃ ゅ ょ っ) in each script, laid out as the
   usual chart, read in Hepburn romaji (を is written *wo*, as typed). The
-  obsolete ゐ and ゑ are left out.
+  obsolete ゐ and ゑ are left out. The small ones are not taught
+  (`Kana.taught`): asked alone, nothing tells ゃ from や, so they are not in
+  the chart, the placement test, the units, the sessions nor the reviews;
+  their cards met before are left in the database, unread. They stay among
+  the kana handwriting is recognised among, つ and っ told apart by size.
 - The kanji order follows the **school grades**, with the option of pulling a
   kanji forward when a lesson's vocabulary needs it.
 - **JMdict** (CC BY-SA 4.0, EDRDG) is the full multilingual file
@@ -99,9 +103,9 @@ the application's storage and queried by the backend.
   mark ー and the extended katakana (ティ, ファ…). Leaning, for the yōon: a
   row of the chart (33 per script), each a card of its own, read (しゅ, typed
   "shu") and written in two boxes, the small kana beside its large one;
-  open once both kana are known; the small ゃ ゅ ょ then no longer cards
-  alone (a small kana never stands alone), their cards retired by a
-  migration. っ practised in words (きって), not alone. Katakana at once, or
+  open once both kana are known (the small kana have no cards of their own
+  to learn: a small kana never stands alone; their old cards could then be
+  removed by a migration). っ practised in words (きって), not alone. Katakana at once, or
   after the hiragana.
 
 - Whether KanjiVG's kana are drawn in a style close enough to textbook

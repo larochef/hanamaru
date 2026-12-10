@@ -3,14 +3,18 @@ package hanamaru.backend.lessons
 import hanamaru.backend.models.*
 import hanamaru.backend.reference.{Analyser, Token}
 
+import java.util.concurrent.ConcurrentHashMap
+import scala.util.Random
+
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 import com.typesafe.scalalogging.Logger
 
-/** A short reading text for a lesson, written by the tutor on the lesson's
-  * point with the points before it and the words the learner knows, checked by
-  * the code (`SentenceGrammar`) sentence by sentence, and asked again with the
-  * problems named, a few times at most; what is refused is kept.
+/** Japanese written by the tutor: a lesson's reading text, or sentences for its
+  * exercises, on the lesson's point with the points before it and the words the
+  * learner knows, or for a free exercise on its target; checked by the code
+  * (`SentenceGrammar`) sentence by sentence, and asked again with the problems
+  * named, a few times at most; what is refused is kept.
   */
 final class TextWriter(client: LlamaClient, refusals: Refusals) {
   import TextWriter.*
@@ -20,8 +24,9 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
   private val attempts = 3
   private val wordsGiven = 200
 
-  /** The text's sentences, each with its tokens; none when no text the code
-    * accepts could be written.
+  /** A short reading text for a lesson, its sentences each with its tokens: 3
+    * to 5 sentences that follow one another, the point in two of them at least;
+    * none when no text the code accepts could be written.
     */
   def written(
       upTo: Int,
@@ -48,7 +53,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
         client
           .structured[Text](
             system =
-              "You write short reading texts for a beginner learning Japanese, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words) that follow one another, about one person or one scene.",
+              "You write short reading texts for a beginner learning Japanese, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words) that follow one another, about one person or one scene. あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです).",
             user =
               s"""Write a text of 3 to 5 sentences that uses, in at least two sentences, the grammar point "${point.pattern}: ${point.title}".
               |Grammar the learner knows (use no other particle, ending or conjugation):
@@ -60,7 +65,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
               |Words the learner knows (and names of people, numbers): ${known
                   .take(wordsGiven)
                   .mkString(", ")}.$again""".stripMargin,
-            schema = schema,
+            schema = textSchema,
             maxTokens = 1024,
             temperature = 0.7
           )
@@ -95,16 +100,136 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
     attempt(attempts, Nil)
   }
 
-  /** A free exercise's sentences on its target ([[Target]]): one sentence, or a
-    * short text of two or three, a little richer than the lessons' (two ideas
-    * joined, a time, a place, a reason), that show its points, use enough of
-    * its words, are written with one of its kanji, and ask nothing the learner
-    * has not learned (`SentenceGrammar`, sentence by sentence); asked again
-    * with the problems named, a few times at most. Each with its tokens; none
-    * when nothing the code accepts was written. The sentences written before
-    * (`before`) are shown to the tutor, so that it does not write them again,
-    * with the words many of them said, to leave aside; one that says again most
-    * of what one of them said is refused.
+  /** Sentences for a lesson's exercises, each with its tokens: separate
+    * sentences, each in another situation, that show the lesson's point, with
+    * words of the learner's drawn at random to be used, and none of those
+    * written for the lesson lately, so that a series is not the last one again.
+    * A sentence the code refuses (`SentenceGrammar`) or written lately is left
+    * out; asked again with the problems named, a few times at most, while too
+    * few are left. None when too few could be written.
+    */
+  def forExercises(
+      upTo: Int,
+      analyser: Analyser,
+      known: List[String],
+      knownForms: Set[String],
+      points: List[CurriculumPoint] = Curriculum.points
+  ): Option[List[(Written, List[Token])]] = {
+    val point = points(upTo)
+    val grammar = grammarUpTo(upTo, points)
+    val notYet = notYetAt(upTo, points)
+    val before = lately.getOrDefault(point.id, Nil)
+    val drawn =
+      Random.shuffle(known.filterNot(point.wordForms.contains)).take(wordsDrawn)
+    def attempt(
+        left: Int,
+        refused: List[String]
+    ): Option[List[(Written, List[Token])]] =
+      if (left == 0) {
+        None
+      } else {
+        val again = Option
+          .when(refused.nonEmpty)(
+            s"\nWhat you last wrote had these problems; write new sentences without them:\n${refused.map("- " + _).mkString("\n")}"
+          )
+          .getOrElse("")
+        client
+          .structured[Text](
+            system =
+              "You write sentences for a beginner learning Japanese to practise a grammar point, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words), each saying something that makes sense in everyday life, each in another situation: other people, places and things from one sentence to the next. あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです). Write every word as a Japanese adult writes it, in its usual kanji (明日, 行きます, 本屋), never in kana for the learner's sake. The French says exactly what the Japanese says, word for word in meaning (a 図書館 is a bibliothèque, not a librairie).",
+            user =
+              s"""Write $sentencesAsked separate sentences, each using the grammar point "${point.pattern}: ${point.title}".
+              |Grammar the learner knows (use no other particle, ending or conjugation):
+              |$grammar
+              |Particles and forms the learner does not know yet, never to be used: ${notYet
+                  .mkString(", ")}.
+              |The lesson's own words, to use where they fit naturally: ${point.wordForms
+                  .mkString(", ")}.
+              |Words to use this time, those that fit naturally (leave out the others): ${drawn
+                  .mkString(", ")}.
+              |Other words the learner knows (and names of people, numbers): ${known
+                  .take(wordsGiven)
+                  .mkString(", ")}.""".stripMargin + Option
+                .when(before.nonEmpty)(
+                  s"\nSentences already written for this lesson, not to be written again (take other people, places and things): ${before
+                      .mkString(" ")}"
+                )
+                .getOrElse("") + again,
+            schema = sentencesSchema,
+            maxTokens = 2048,
+            temperature = 0.9
+          )
+          .toOption
+          .flatMap { text =>
+            val judged = text.sentences.map { sentence =>
+              val tokens = analyser.tokens(sentence.japanese)
+              val demands =
+                SentenceGrammar.demands(tokens, upTo, knownForms, points)
+              val problems = demands.problems ++
+                Option.when(!demands.points.contains(point.id))(
+                  s"the point ${point.pattern} is not used in: ${sentence.japanese}"
+                ) ++
+                Option.when(
+                  before.exists(bare(_) == bare(sentence.japanese))
+                )(s"already written before: ${sentence.japanese}")
+              (sentence, tokens, problems)
+            }
+            // what the code accepts read again for its sense, which the
+            // code cannot tell, sentence by sentence
+            val accepted = judged.filter(_._3.isEmpty)
+            val senses = nonsenseOfEach(accepted.map(_._1))
+            val read = judged.filter(_._3.nonEmpty) ++
+              accepted.zip(senses).map { case ((sentence, tokens, _), sense) =>
+                (sentence, tokens, sense.toList)
+              }
+            val kept = read.collect { case (sentence, tokens, Nil) =>
+              sentence -> tokens
+            }
+            val problems = read.flatMap(_._3).distinct
+            val refusedOnes = read.filter(_._3.nonEmpty)
+            if (refusedOnes.nonEmpty)
+              refusals.kept(
+                WrittenFor.LessonSentence,
+                point.id,
+                refusedOnes.map((sentence, _, _) =>
+                  sentence.japanese -> sentence.french
+                ),
+                refusedOnes.flatMap(_._3)
+              )
+            if (kept.size >= sentencesNeeded) {
+              lately.put(
+                point.id,
+                (before ++ kept.map(_._1.japanese)).takeRight(keptLately)
+              )
+              Some(kept)
+            } else {
+              logger.debug(
+                s"Sentences for ${point.id} refused: ${problems.mkString("; ")}"
+              )
+              attempt(left - 1, problems)
+            }
+          }
+      }
+    attempt(attempts, Nil)
+  }
+
+  // the sentences written lately for each lesson, by its point
+  private val lately = ConcurrentHashMap[String, List[String]]()
+  private val sentencesAsked = 6
+  private val sentencesNeeded = 3
+  private val wordsDrawn = 6
+  private val keptLately = 18
+
+  /** A free exercise's sentence on its target ([[Target]]): one sentence, a
+    * little richer than the lessons' (two ideas joined, a time, a place, a
+    * reason), that show its points, use enough of its words, are written with
+    * one of its kanji, and ask nothing the learner has not learned
+    * (`SentenceGrammar`, sentence by sentence); asked again with the problems
+    * named, a few times at most. Each with its tokens; none when nothing the
+    * code accepts was written. The sentences written before (`before`) are
+    * shown to the tutor, so that it does not write them again, with the words
+    * many of them said, to leave aside; one that says again most of what one of
+    * them said is refused.
     */
   def onTarget(
       target: Target,
@@ -117,16 +242,13 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
   ): Option[List[(Written, List[Token])]] = {
     val grammar = grammarUpTo(upTo, points)
     val notYet = notYetAt(upTo, points)
-    val text = target.passage == FreePractice.Passage.Text
     val targetForms = target.words.flatMap(_.forms).toSet
     val saidBefore =
       before.flatMap(sentence => sentencesSaid(analyser.tokens(sentence)))
     val wornOut = worn(saidBefore, targetForms, target.kanjiTaken)
     val asked =
-      (if (text)
-         "Write a short text of 2 or 3 sentences that follow one another and tell something about one person or one scene: each sentence says something new (never the same sentence again with another subject, or with も)."
-       else "Write one sentence.") +
-        s" Each sentence has at least $shortest words (particles and endings count): besides who and what, a time, a place, a person or a kind." +
+      "Write one sentence." +
+        s" It has at least $shortest words (particles and endings count): besides who and what, a time, a place, a person or a kind." +
         s"""
          |It uses the grammar point(s): ${target.points
             .map(point => s"\"${point.pattern}: ${point.title}\"")
@@ -170,7 +292,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
         client
           .structured[Text](
             system =
-              "You write Japanese for a learner to translate or read, in polite Japanese, with its French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Every sentence says something that makes sense in everyday life: a word that does not fit is left out, never forced in. Sentences a little richer than a textbook's first examples: besides who and what, say when, where, with whom or what kind, with the grammar given. Vary the people, places and situations from one request to the next.",
+              "You write Japanese for a learner to translate or read, in polite Japanese, with its French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Every sentence says something that makes sense in everyday life: a word that does not fit is left out, never forced in. Sentences a little richer than a textbook's first examples: besides who and what, say when, where, with whom or what kind, with the grammar given. Vary the people, places and situations from one request to the next. あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです). Write every word as a Japanese adult writes it, in its usual kanji (明日, 行きます, 本屋), never in kana for the learner's sake: the learner's page shows each word in kana or kanji as they know it. The French says exactly what the Japanese says, word for word in meaning (a 図書館 is a bibliothèque, not a librairie).",
             // what is the same from one request to the next comes first: the
             // tutor reads it once, kept from the request before
             user = s"""Grammar the learner knows (use no other particle, ending or conjugation):
@@ -190,7 +312,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
                     .mkString(", ")}."
               )
               .getOrElse("") + "\n" + asked + again,
-            schema = if (text) sentences(2, 3) else sentences(1, 1),
+            schema = oneSentence,
             maxTokens = 2048,
             temperature = 0.8
           )
@@ -248,13 +370,45 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
         user = s"""${sentences
                    .map(each => s"${each.japanese} (${each.french})")
                    .mkString("\n")}
-          |Does each sentence say something that makes sense in everyday life, as a Japanese speaker would say it (no one eating a car or a friend, going to a person or a family, a family being a student, a person being a car)? Simple is fine.""".stripMargin,
+          |Does each sentence say something that makes sense in everyday life, as a Japanese speaker would say it (no one eating a car or a friend, going to a person or a family, a family being a student, a person being a car)? Simple is fine.
+          |And does its French say exactly what the Japanese says, each word translated by its meaning (a 図書館 is a bibliothèque, not a librairie; 先週 is la semaine dernière)? A French translation that says something else is not sensible either: say which word.""".stripMargin,
         schema = senseSchema,
         maxTokens = 256
       )
       .toOption
       .filterNot(_.sensible)
       .map(sense => s"it does not make sense: ${sense.why}")
+
+  // what makes no sense in each sentence, as the tutor reads them again:
+  // nothing for each when it cannot say
+  private def nonsenseOfEach(sentences: List[Written]): List[Option[String]] =
+    if (sentences.isEmpty) Nil
+    else
+      client
+        .structured[Senses](
+          system =
+            "You check Japanese sentences written for a learner, with their French translation.",
+          user = s"""${sentences.zipWithIndex
+                     .map((each, at) =>
+                       s"${at + 1}. ${each.japanese} (${each.french})"
+                     )
+                     .mkString("\n")}
+            |For each sentence, in order: does it say something that makes sense in everyday life, as a Japanese speaker would say it (no one inside a door, eating a car or going to a person; a car is not in a house)? Simple is fine.
+            |And does its French say exactly what the Japanese says, each word translated by its meaning (a 図書館 is a bibliothèque, not a librairie)? A French translation that says something else is not sensible either: say which word.""".stripMargin,
+          schema = sensesSchema(sentences.size),
+          maxTokens = 1024
+        )
+        .toOption
+        .filter(_.sentences.size == sentences.size)
+        .fold(sentences.map(_ => None))(
+          _.sentences
+            .zip(sentences)
+            .map((sense, sentence) =>
+              Option.when(!sense.sensible)(
+                s"it does not make sense: ${sentence.japanese}: ${sense.why}"
+              )
+            )
+        )
 
   // the points learned up to one, for the tutor
   private def grammarUpTo(upTo: Int, points: List[CurriculumPoint]) =
@@ -281,15 +435,14 @@ object TextWriter {
   /** What a free exercise is to be on: points, words (those written with its
     * kanji among them, their kanji writing first) and kanji, any of the kanji
     * it was drawn among (`kanjiTaken`) taken as well, so many different ones
-    * written at least (`kanjiNeeded`), and how much it holds.
+    * written at least (`kanjiNeeded`).
     */
   final case class Target(
       points: List[CurriculumPoint],
       words: List[FreePractice.Word],
       kanji: List[String],
       kanjiTaken: Set[String],
-      kanjiNeeded: Int,
-      passage: FreePractice.Passage
+      kanjiNeeded: Int
   ) {
 
     /** The words its sentences must use at least: half of those not drawn for
@@ -333,10 +486,9 @@ object TextWriter {
       kanjiProblem(target, tokens).toList ++
       Option
         .when(
-          target.passage == FreePractice.Passage.Sentence &&
-            sentences.exists(sentence =>
-              sentence.dropRight(1).exists(token => ends(token.surface))
-            )
+          sentences.exists(sentence =>
+            sentence.dropRight(1).exists(token => ends(token.surface))
+          )
         )("two sentences written where one is asked: write a single sentence")
         .toList ++
       Option
@@ -462,8 +614,8 @@ object TextWriter {
   // the sentences before a word is said in, for it to be worn
   private val wornAfter = 3
 
-  private def sentences(least: Int, most: Int) =
-    s"""{"type":"object","properties":{"sentences":{"type":"array","minItems":$least,"maxItems":$most,"items":{"type":"object","properties":{"japanese":{"type":"string"},"french":{"type":"string"}},"required":["japanese","french"]}}},"required":["sentences"]}"""
+  private val oneSentence =
+    """{"type":"object","properties":{"sentences":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","properties":{"japanese":{"type":"string"},"french":{"type":"string"}},"required":["japanese","french"]}}},"required":["sentences"]}"""
 
   /** A sentence as the tutor writes it: in Japanese, and in French. */
   final case class Written(japanese: String, french: String)
@@ -476,6 +628,13 @@ object TextWriter {
   final case class Sense(sensible: Boolean, why: String)
 
   given JsonValueCodec[Sense] = JsonCodecMaker.make
+
+  final case class Senses(sentences: List[Sense])
+
+  given JsonValueCodec[Senses] = JsonCodecMaker.make
+
+  private def sensesSchema(count: Int) =
+    s"""{"type":"object","properties":{"sentences":{"type":"array","minItems":$count,"maxItems":$count,"items":$senseSchema}},"required":["sentences"]}"""
 
   private val senseSchema =
     """{"type":"object","properties":{"sensible":{"type":"boolean"},"why":{"type":"string"}},"required":["sensible","why"]}"""
@@ -496,6 +655,9 @@ object TextWriter {
       "けど"
     )
 
-  private val schema =
+  private val textSchema =
     """{"type":"object","properties":{"sentences":{"type":"array","minItems":3,"maxItems":5,"items":{"type":"object","properties":{"japanese":{"type":"string"},"french":{"type":"string"}},"required":["japanese","french"]}}},"required":["sentences"]}"""
+
+  private val sentencesSchema =
+    """{"type":"object","properties":{"sentences":{"type":"array","minItems":4,"maxItems":6,"items":{"type":"object","properties":{"japanese":{"type":"string"},"french":{"type":"string"}},"required":["japanese","french"]}}},"required":["sentences"]}"""
 }

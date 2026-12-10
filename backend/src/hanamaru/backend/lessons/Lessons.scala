@@ -180,6 +180,14 @@ final class Lessons(
     writer.written(index, analysis, known, knownForms, points)
   }
 
+  /** New sentences for the exercises of the lesson at `index`, with their
+    * tokens ([[TextWriter.forExercises]]), the same words allowed.
+    */
+  def forExercises(index: Int, analysis: Analyser, words: Dictionary) = {
+    val (known, knownForms) = knownUpTo(index, analysis, words)
+    writer.forExercises(index, analysis, known, knownForms, points)
+  }
+
   /** A free exercise's sentences on its target ([[TextWriter.onTarget]]), the
     * points learned being those up to `index`, other than those written
     * `before`.

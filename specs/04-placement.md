@@ -24,7 +24,7 @@ tailored to a particular learner.
   [`09`](09-sessions.md), the reading just judged said in a line above the
   next):
   hiragana then katakana, from the easiest rows to the hardest (basic sounds,
-  voiced, small kana), by **blocks of three rows whose kana come in a random
+  then voiced; not the small kana, not taught), by **blocks of three rows whose kana come in a random
   order**, different from one test and one script to the next: the chart's
   order would give the readings away.
   - Every kana of a block is **read**: shown, its reading typed in romaji, with

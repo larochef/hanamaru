@@ -37,7 +37,7 @@ object SessionPlanner {
       introduced: Int,
       maxNew: Int,
       last: Option[SessionExercise],
-      kana: List[Kana] = Kana.all,
+      kana: List[Kana] = Kana.taught,
       asked: Set[(String, CardKind)] = Set.empty,
       random: Random = Random()
   ): Option[SessionExercise] = {

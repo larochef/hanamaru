@@ -42,8 +42,13 @@ class AnswerResult(
     )
   )
 
-  private def cell(compared: Compared): HtmlElement = span(
+  // a cell as wide as the longer text of its pair, so that the pairs face each
+  // other: a word written with kanji faces its reading
+  private def cell(compared: Compared, width: Int): HtmlElement = span(
     cls := "result-cell",
+    Option.when(width > 1)(
+      minWidth := s"calc($width * 1.75rem + ${width - 1} * 2px)"
+    ),
     cls := (compared.mark match {
       case Mark.Same    => "is-same"
       case Mark.Differs => "is-differs"
@@ -64,22 +69,29 @@ class AnswerResult(
       div(cls := "result-value", content)
     )
 
-  private def side(pieces: List[Compared]): HtmlElement =
+  private def side(pieces: List[Compared], widths: List[Int]): HtmlElement =
     if (pieces.forall(_.mark == Mark.Missing))
       span(cls := "result-nothing", Tr("nothing", "rien"))
-    else div(cls := "result-cells", pieces.map(cell))
+    else div(cls := "result-cells", pieces.zip(widths).map(cell))
+
+  private def length(text: String): Int = text.codePointCount(0, text.length)
+
+  // kana and kanji only, each as wide as the others: words in French are not
+  private def japanese(text: String): Boolean = text.forall(_ > '\u3000')
 
   // the ink of each character, the one in fault marked, each opening its
   // strokes' correction
   private def inkRow: Option[HtmlElement] = Option.when(ink.nonEmpty) {
     val size = CharacterStrokes.boxSize
+    // each character sent, a word written with kanji one per kanji
     val inFault = review.comparison.toList.flatMap(
       _.sent
         .filterNot(_.mark == Mark.Missing)
+        .flatMap(compared =>
+          List.fill(length(compared.text))(compared.mark != Mark.Same)
+        )
         .zipWithIndex
-        .collect {
-          case (compared, index) if compared.mark != Mark.Same => index
-        }
+        .collect { case (true, index) => index }
     )
     val open = Var(
       ink.zipWithIndex.collect {
@@ -138,11 +150,18 @@ class AnswerResult(
     cls := "result-comparison",
     row(Tr("Asked", "Énoncé"), asked),
     div(cls := "result-line"),
-    review.comparison.toList.flatMap(compared =>
-      row(Tr("Sent", "Envoyé"), side(compared.sent)) ++
+    review.comparison.toList.flatMap { compared =>
+      val widths = compared.sent
+        .zip(compared.expected)
+        .map((sent, expected) =>
+          if (japanese(sent.text) && japanese(expected.text))
+            length(sent.text).max(length(expected.text))
+          else 1
+        )
+      row(Tr("Sent", "Envoyé"), side(compared.sent, widths)) ++
         inkRow.toList.flatMap(row(Tr("Your ink", "Ton encre"), _)) ++
-        row(Tr("Expected", "Attendu"), side(compared.expected))
-    )
+        row(Tr("Expected", "Attendu"), side(compared.expected, widths))
+    }
   )
 
   private def faults: Option[HtmlElement] =

@@ -157,6 +157,7 @@ object Main extends OxApp {
           ExerciseJudge(
             tutor,
             () => reference.analyser,
+            () => reference.dictionary,
             KanjiHand.of(() => reference.kanji, learner)
           ),
           myLesson,

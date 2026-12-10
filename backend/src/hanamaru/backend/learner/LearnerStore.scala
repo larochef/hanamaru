@@ -1,6 +1,7 @@
 package hanamaru.backend.learner
 
 import hanamaru.backend.storage.Database
+import hanamaru.shared.kana.Kana
 import hanamaru.shared.learner.*
 import hanamaru.shared.session.SessionSummary
 
@@ -255,10 +256,12 @@ final class LearnerStore(database: Database) {
     )
   )
 
-  /** Every card of every kana: what it tests, its phase, and when it is due. */
-  def kanaCards(): List[KanaCard] = cards(ItemKind.Kana).map(card =>
-    KanaCard(card.key, card.kind, card.phase, card.due)
-  )
+  /** Every card of every kana taught ([[Kana.taught]]): what it tests, its
+    * phase, and when it is due.
+    */
+  def kanaCards(): List[KanaCard] = cards(ItemKind.Kana)
+    .filter(card => Kana.isTaught(card.key))
+    .map(card => KanaCard(card.key, card.kind, card.phase, card.due))
 
   /** The units the learner moved on from, by their points. */
   def unitsLeft(): Set[String] = database.read(
@@ -380,7 +383,9 @@ final class LearnerStore(database: Database) {
       )
   }
 
-  /** Every kana with a card: its status, and when its first card is due. */
+  /** Every kana taught ([[Kana.taught]]) with a card: its status, and when its
+    * first card is due.
+    */
   def kanaProgress(now: Long): List[KanaProgress] = database.read { session =>
     session
       .query(
@@ -396,6 +401,7 @@ final class LearnerStore(database: Database) {
           due = row.long("due")
         )
       )
+      .filter((key, _) => Kana.isTaught(key))
       .groupMap(_._1)(_._2)
       .toList
       .sortBy(_._1)

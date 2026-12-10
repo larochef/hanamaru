@@ -42,7 +42,8 @@ enum ExerciseKind {
   * parts are what is blanked, for particles or a form), as written, in French,
   * the choices offered for a form, and the answer expected: the particles, one
   * per blank, spaced, the form, or the sentence in kana; for a translation, the
-  * kanji the learner writes, which the stylus also recognises.
+  * kanji the learner writes, which the stylus also recognises; for a reading,
+  * the other readings also right (`alsoRight`: じっぷん for じゅっぷん).
   */
 final case class LessonExercise(
     point: String,
@@ -54,7 +55,8 @@ final case class LessonExercise(
     expected: String,
     kanji: Option[KanjiExercise] = None,
     wordsInKatakana: Int = 0,
-    kanjiWritten: List[String] = Nil
+    kanjiWritten: List[String] = Nil,
+    alsoRight: List[String] = Nil
 )
 
 /** An exercise answered: the particles typed, one per blank, spaced (in kana or

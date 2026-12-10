@@ -102,7 +102,6 @@ final class FreePractices(
       index: Int
   ): Written = {
     val kind = FreePractice.kindAt(practice.choice.kinds, index)
-    val passage = FreePractice.passageAt(kind, index)
     def attempt(left: Int, tally: FreePractice.Tally): Written =
       if (left == 0 || !latest.get().exists(_.id == practice.id)) {
         before.copy(exercise = None, tally = tally)
@@ -112,7 +111,6 @@ final class FreePractices(
           practice.choice,
           tally,
           kind,
-          passage,
           Random
         )
         exercises.freeExercise(

@@ -27,10 +27,12 @@ final class Exercises(
 ) {
   private val points = Curriculum.points
 
-  /** Exercises on a lesson's point, in the sentences of its examples and of a
-    * new reading text that show it: its particles typed, when the point is a
-    * particle (every particle learned so far blanked, in those sentences and in
-    * a few of the particles learned before), then sentences translated from
+  /** Exercises on a lesson's point, in sentences the tutor writes for them and
+    * that show it (one of its examples at most among them, all when the tutor
+    * wrote too few): its particles typed, when the point is a particle (every
+    * particle learned so far blanked in those sentences: the point's is not the
+    * only answer, and every sentence reviews the point), times read in the
+    * lesson on the time ([[ClockTimes]]), then sentences translated from
     * French, a few of each, shuffled.
     */
   def exercises(id: String): Either[String, List[LessonExercise]] =
@@ -48,15 +50,21 @@ final class Exercises(
         (example.japanese, example.french, analysis.tokens(example.japanese))
       )
       val ofText = Option
-        .when(point.text)(lessons.written(index, analysis, words))
+        .when(point.text)(lessons.forExercises(index, analysis, words))
         .flatten
         .toList
         .flatten
         .map((sentence, tokens) => (sentence.japanese, sentence.french, tokens))
         .filter((_, _, tokens) => point.shownIn(tokens).nonEmpty)
-      // a sentence of the text may be an example again: asked once
+      // the lesson's examples, read in the lesson already, one at most once
+      // the tutor wrote enough sentences: else every series would be them
+      val examples =
+        if (ofText.size >= Exercises.writtenEnough)
+          Random.shuffle(ofExamples).take(1)
+        else ofExamples
+      // a sentence written may be an example again: asked once
       val sentences = Random.shuffle(
-        (ofExamples ++ ofText).distinctBy((_, _, tokens) =>
+        (examples ++ ofText).distinctBy((_, _, tokens) =>
           tokens.map(_.surface).mkString
         )
       )
@@ -91,28 +99,7 @@ final class Exercises(
       }
       val particles =
         if (!Exercises.ofAParticle(point)) Nil
-        else {
-          val own = sentences.flatMap(particleIn)
-          val seen = sentences.map(_._1).toSet
-          val before = Random
-            .shuffle(
-              points
-                .take(index)
-                .filter(Exercises.ofAParticle)
-                .flatMap(_.examples)
-                .filterNot(example => seen(example.japanese))
-            )
-            .flatMap(example =>
-              particleIn(
-                example.japanese,
-                example.french,
-                analysis.tokens(example.japanese)
-              )
-            )
-            .take(particlesBefore)
-          val taken = own.take(exercisesOfAKind - before.size)
-          Random.shuffle(taken ++ before)
-        }
+        else sentences.flatMap(particleIn)
       val forms = sentences.flatMap { (japanese, french, tokens) =>
         val at = point.shownIn(tokens).toList.sorted
         val ending = at.map(tokens(_).surface).mkString
@@ -161,7 +148,11 @@ final class Exercises(
           )
         }
       val kanjiToWrite = kanjiWritings(sentences, sight, words, glosses, point)
-      choices ++ translated ++ meanings ++ kanjiToWrite
+      // the lesson on telling the time: times drawn at random, read
+      val times =
+        if (point.id != ClockTimes.point) Nil
+        else ClockTimes.drawn(timesRead).map(ClockTimes.exercise)
+      choices ++ times ++ translated ++ meanings ++ kanjiToWrite
     }
 
   /** What a free practice draws from ([[FreePractice.Pool]]), with the index of
@@ -289,7 +280,7 @@ final class Exercises(
     )
 
   private val translationsAtMost = 3
-  private val particlesBefore = 2
+  private val timesRead = 3
   private val meaningsAtMost = 2
   private val kanjiWritingsAtMost = 2
 
@@ -405,6 +396,11 @@ final class Exercises(
 }
 
 object Exercises {
+
+  /** The sentences the tutor writes for a series that leave one of the lesson's
+    * examples in it at most.
+    */
+  val writtenEnough = 3
 
   /** A sentence to translate from French, laid out (`parts`): typed in kana,
     * the script expected said (hiragana, and the words in katakana), or written

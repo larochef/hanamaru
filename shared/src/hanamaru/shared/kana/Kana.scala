@@ -77,6 +77,15 @@ object Kana {
 
   def find(character: String): Option[Kana] = all.find(_.character == character)
 
+  /** The kana learned, practised and reviewed: not the small ones, the large
+    * ones written small, which nothing tells apart when one is asked alone.
+    * They stay in [[all]], which handwriting is recognised among.
+    */
+  val taught: List[Kana] = all.filterNot(_.group == KanaGroup.Small)
+
+  def isTaught(character: String): Boolean =
+    taught.exists(_.character == character)
+
   // each kana that has a small form, then that form
   private val smallForms =
     "あぁいぃうぅえぇおぉつっやゃゆゅよょわゎアァイィウゥエェオォツッヤャユュヨョワヮ"
@@ -179,7 +188,10 @@ object Kana {
 
   /** A script's kana row by row, in the chart's order, without its gaps. */
   def rows(script: Script): List[List[Kana]] =
-    chart(script).flatMap(_._2).map(_.flatten)
+    chart(script)
+      .filterNot(_._1 == KanaGroup.Small)
+      .flatMap(_._2)
+      .map(_.flatten)
 
   private def row(
       hiragana: String,

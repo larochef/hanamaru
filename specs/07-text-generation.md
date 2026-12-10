@@ -40,20 +40,36 @@ learned, without anyone writing them by hand.
   again with the problems, three times at most. On the 66 points, 62 had a
   text at the first request (about 5 s; up to 13 s with retries); the others
   usually at the next; ます never does, and has none.
-- **Free sentences and texts** (built, `TextWriter.onTarget`), for free
+- **Sentences for a lesson's exercises** (built, `TextWriter.forExercises`):
+  a series of the same four examples, with a text that always told the same
+  scene, was the same series again and again. The tutor writes six separate
+  sentences, each in another situation, each showing the lesson's point,
+  given the same grammar and words as a reading text, with six of the
+  learner's words drawn at random to use this time, and the sentences written
+  for the lesson lately (eighteen, kept while the application runs), not to
+  be written again. Each sentence is checked alone: one the code refuses
+  (`SentenceGrammar`, the point not in it, written lately) is left out, the
+  others read again by the tutor for their sense and their French, sentence by
+  sentence (`ドアの中に姉がいます` left out, not the series). Three kept at
+  least, or asked again with the problems, three times at most.
+- **Free sentences** (built, `TextWriter.onTarget`), for free
   practice ([`09`](09-sessions.md)): the code gives each exercise its
   target, points, words and kanji, rather than a list to choose from (where
-  the tutor keeps to the same few), and how much it holds: one sentence, or
-  a short text of two or three that follow one another. The tutor is asked
-  for sentences that make sense in everyday life, a word that does not fit
+  the tutor keeps to the same few); always one sentence (short texts of two
+  or three, every third exercise, came out unrelated and too long). The
+  tutor is asked for sentences that make sense in everyday life, a word that does not fit
   left out rather than forced in, each of six words at least: besides who
-  and what, a time, a place, a person or a kind. What it writes is checked
+  and what, a time, a place, a person or a kind; every word in its usual
+  kanji, never in kana for the learner's sake (the page shows each word as
+  the learner knows its kanji, and a word in kana is split badly by the
+  analyser: ほんや as ほん and や); its French saying exactly what the
+  Japanese says. What it writes is checked
   by the code against its target: every point shown, at least half its
   words used (those drawn for its kanji aside, which the kanji demand
   already: counted with the others, they made a third of the refusals), a
   word written with one of the kanji it was drawn among (a chosen kanji,
   any of them; a sentence to read, once ten are learned, three different
-  ones), a single sentence where one is asked (the tutor sometimes wrote
+  ones), a single sentence (the tutor sometimes wrote
   two in it), no sentence of six words or fewer, none
   written before (spaces and punctuation aside) nor close to one: three
   quarters of its words said in one of the same exercise (the tutor wrote
@@ -62,7 +78,9 @@ learned, without anyone writing them by hand.
   each 。, the tutor writing two where one is asked; and, sentence by
   sentence, nothing not learned yet
   (`SentenceGrammar`); then read again by the tutor for its sense, which
-  the code cannot tell (it refused 大学生はレストランで友達を食べます).
+  the code cannot tell (it refused 大学生はレストランで友達を食べます), and
+  for its French, which must translate it (a 図書館 given as « librairie »
+  had the judging tutor correct a right answer towards ほんや).
   Refused, it is asked again, the problems named, three times at most.
   Asked one exercise at a time, two ahead of the one answered, with the
   twelve latest sentences already written, from one practice to the next,

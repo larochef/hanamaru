@@ -57,10 +57,12 @@ class LessonExercises(
   // sentences written with the stylus, besides the keyboard
   private val stylus = Var(true)
 
-  private def submit(index: Int, answer: String): Unit = {
-    step.set(Step.Judging(index))
-    answers.writer.onNext(ExerciseAnswer(exercises.now()(index), answer))
-  }
+  // sent once: a second click, or Enter, while it is judged is let go
+  private def submit(index: Int, answer: String): Unit =
+    if (step.now() == Step.Asking(index)) {
+      step.set(Step.Judging(index))
+      answers.writer.onNext(ExerciseAnswer(exercises.now()(index), answer))
+    }
 
   // how the exercise went kept, and all kept so far: a Var set while an event
   // is handled takes its value once the event is through
@@ -79,7 +81,9 @@ class LessonExercises(
       index: Int,
       done: List[ExerciseOutcome] = outcomes.now()
   ): Unit =
-    if (index + 1 < exercises.now().size) {
+    // once: a second click on the way on would pass the next exercise
+    if (!onExercise(index)) ()
+    else if (index + 1 < exercises.now().size) {
       step.set(Step.Asking(index + 1))
     } else
       (of, practice.now()) match {
@@ -89,6 +93,13 @@ class LessonExercises(
         case (ExercisesOf.Free(_), Some(id)) => writeNext(id)
         case (ExercisesOf.Free(_), None)     => stop()
       }
+
+  // whether the exercise at `index` is the one asked or judged now
+  private def onExercise(index: Int): Boolean = step.now() match {
+    case Step.Asking(at)       => at == index
+    case Step.Judged(at, _, _) => at == index
+    case _                     => false
+  }
 
   private def writeNext(id: Long): Unit = {
     val next = asked.now() + 1
@@ -195,10 +206,15 @@ class LessonExercises(
         }
       )
     )
-    def answered(): Unit = {
-      panel.keep(typed.filterNot(_.isWhitespace))
-      submit(index, typed)
-    }
+    // a blank at least filled
+    val ready = Signal
+      .combineSeq(fields.map(_.filled))
+      .map(_.exists(identity))
+    def answered(): Unit =
+      if (fields.exists(_.value.trim.nonEmpty)) {
+        panel.keep(typed.filterNot(_.isWhitespace))
+        submit(index, typed)
+      }
     StepOf(
       div(
         p(
@@ -217,19 +233,22 @@ class LessonExercises(
       ),
       answering(
         () => submit(index, fields.map(_ => "").mkString(" ")),
-        () => answered()
+        () => answered(),
+        ready
       )
     )
   }
 
   // the actions of an exercise answered with the keyboard or the stylus
+  // the answer sent once something is written (`ready`)
   private def answering(
       dontKnow: () => Unit,
-      answer: () => Unit
+      answer: () => Unit,
+      ready: Signal[Boolean]
   ): Signal[ExerciseFrame.Actions] =
     Val(
       ExerciseFrame.Actions
-        .Answering(AnswerActions.GiveUp.Offered(dontKnow), answer, Val(true))
+        .Answering(AnswerActions.GiveUp.Offered(dontKnow), answer, ready)
     )
 
   private def asked(index: Int, exercise: LessonExercise): ExerciseStep =
@@ -265,12 +284,16 @@ class LessonExercises(
           )
         )
       case ExerciseKind.Meaning =>
+        val meant = Var("")
         val field = input(
           cls := "meaning-input",
           placeholder := Tr("its meaning, in French", "son sens, en français"),
           autoComplete := "off",
-          onMountFocus
+          onMountFocus,
+          onInput.mapToValue --> meant.writer
         )
+        def answered(): Unit =
+          if (field.ref.value.trim.nonEmpty) submit(index, field.ref.value)
         StepOf(
           div(
             p(
@@ -279,13 +302,14 @@ class LessonExercises(
             ),
             sentence(exercise.parts, blanked = false),
             form(
-              onSubmit.preventDefault --> (_ => submit(index, field.ref.value)),
+              onSubmit.preventDefault --> (_ => answered()),
               field
             )
           ),
           answering(
             () => submit(index, ""),
-            () => submit(index, field.ref.value)
+            () => answered(),
+            meant.signal.map(_.trim.nonEmpty)
           )
         )
       case ExerciseKind.Reading =>
@@ -298,10 +322,11 @@ class LessonExercises(
           Set(KanaInput.Mode.Hiragana, KanaInput.Mode.Katakana),
           AnswerPanel.Entry.Typed(() => field, field.node)
         )
-        def answered(): Unit = {
-          panel.keep(field.value)
-          submit(index, field.value)
-        }
+        def answered(): Unit =
+          if (field.value.trim.nonEmpty) {
+            panel.keep(field.value)
+            submit(index, field.value)
+          }
         StepOf(
           div(
             p(
@@ -315,7 +340,7 @@ class LessonExercises(
               panel.node
             )
           ),
-          answering(() => submit(index, ""), () => answered())
+          answering(() => submit(index, ""), () => answered(), field.filled)
         )
       case ExerciseKind.KanjiWriting =>
         val writing = exercise.kanji.map(kanji =>
@@ -351,10 +376,11 @@ class LessonExercises(
             Option.when(exercise.kanjiWritten.nonEmpty)(KanaInput.Mode.Kanji),
           AnswerPanel.Entry.Typed(() => field, field.node)
         )
-        def answered(): Unit = {
-          panel.keep(field.value)
-          submit(index, field.value)
-        }
+        def answered(): Unit =
+          if (field.value.trim.nonEmpty) {
+            panel.keep(field.value)
+            submit(index, field.value)
+          }
         val inKatakana = exercise.wordsInKatakana
         StepOf(
           div(
@@ -395,7 +421,7 @@ class LessonExercises(
               panel.node
             )
           ),
-          answering(() => submit(index, ""), () => answered())
+          answering(() => submit(index, ""), () => answered(), field.filled)
         )
     }
 

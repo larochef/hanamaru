@@ -52,6 +52,73 @@ object AnswerReviews {
   def characters(sent: String, expected: String): Comparison =
     aligned(codePoints(sent), codePoints(expected), identity, nearly)
 
+  /** A piece of an answer as written (a word written with kanji, else a
+    * character), with the kana it reads.
+    */
+  final case class Read(written: String, kana: String)
+
+  object Read {
+
+    /** Each character of `text`, read as itself. */
+    def each(text: String): List[Read] =
+      codePoints(text).map(character => Read(character, character))
+  }
+
+  /** `sent`, read in kana, aligned with `expected` character by character
+    * ([[characters]]); each word written with kanji then put back facing the
+    * kana it was aligned with, marked as the worst of them.
+    */
+  def read(sent: List[Read], expected: String): Comparison = {
+    val compared = characters(sent.map(_.kana).mkString, expected)
+    val pairs = compared.sent.zip(compared.expected)
+    // the piece each kana sent comes from
+    val from = sent.zipWithIndex.flatMap((piece, index) =>
+      codePoints(piece.kana).map(_ => index)
+    )
+    val sentFrom = pairs
+      .foldLeft((List.empty[Option[Int]], 0)) { case ((done, next), pair) =>
+        if (pair._1.mark == Mark.Missing) (done :+ None, next)
+        else (done :+ Some(from(next)), next + 1)
+      }
+      ._1
+    // a kana missing within a word belongs to it
+    val owners = sentFrom.indices.map(index =>
+      sentFrom(index).orElse {
+        val before = sentFrom.take(index).flatten.lastOption
+        val after = sentFrom.drop(index + 1).flatten.headOption
+        before.filter(after.contains)
+      }
+    )
+    val groups = pairs
+      .zip(owners)
+      .foldLeft(List.empty[List[((Compared, Compared), Option[Int])]]) {
+        (done, each) =>
+          done match {
+            case last :: rest if each._2.nonEmpty && last.head._2 == each._2 =>
+              (last :+ each) :: rest
+            case _ => List(each) :: done
+          }
+      }
+      .reverse
+    val merged = groups.map { group =>
+      val piece = group.head._2.map(sent)
+      piece.filter(each => each.written != each.kana) match {
+        case Some(word) =>
+          val marks = group.map(_._1._1.mark)
+          val mark =
+            if (marks.forall(_ == Mark.Same)) Mark.Same
+            else if (marks.forall(Set(Mark.Same, Mark.Nearly))) Mark.Nearly
+            else Mark.Differs
+          (
+            Compared(word.written, mark),
+            Compared(group.map(_._1._2.text).mkString, mark)
+          )
+        case None => group.head._1
+      }
+    }
+    Comparison(merged.map(_._1), merged.map(_._2))
+  }
+
   /** `sent` and `expected` aligned word by word, whatever the case, accents and
     * punctuation: a French sentence or meaning.
     */

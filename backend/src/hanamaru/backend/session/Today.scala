@@ -27,7 +27,8 @@ final class Today(
   import Today.*
 
   def today(at: Instant): TodayShown = {
-    val kanaCards = learner.cards(ItemKind.Kana)
+    val kanaCards =
+      learner.cards(ItemKind.Kana).filter(card => Kana.isTaught(card.key))
     // the kana due, each once: an Express session asks their readings even
     // without the stylus
     val due =
@@ -63,5 +64,7 @@ object Today {
     * weeks. They then need no place in the menu.
     */
   def settled(progress: List[KanaProgress]): Boolean =
-    progress.count(_.status == ItemStatus.Known) >= settledShare * Kana.all.size
+    progress.count(
+      _.status == ItemStatus.Known
+    ) >= settledShare * Kana.taught.size
 }

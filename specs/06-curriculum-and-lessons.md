@@ -132,17 +132,22 @@ can be repeated with fresh content until it is acquired.
   then its first English sense). ます has no text: with only it learned, a
   text of several sentences cannot be made.
 - **Exercises** (built), opened from the lesson page ("Practise") in a
-  pop-in over it, in the frame of every exercise ([`09`](09-sessions.md)), in the sentences of the
-  point's examples and of a new reading text that show it, each asked once:
+  pop-in over it, in the frame of every exercise ([`09`](09-sessions.md)), in sentences the tutor
+  writes for the series, each showing the point
+  ([`07`](07-text-generation.md)), with one of the point's examples at most
+  (all of them when the tutor wrote fewer than three): the examples are read
+  in the lesson already, and four of them in every series made every series
+  the same. Each sentence asked once:
   - **the particles typed** (when the point has a particle): the sentence
     with a blank for every particle learned so far it has, the point's and
     the earlier ones' (in the lesson of の: わたし＿ ちち＿ いしゃです), each
     blank a kana field (romaji turned into hiragana as it is typed), or
     written with the stylus in the blank chosen (the one last gone to,
     marked; written as long as its particle, the next one is chosen), its
-    French under it; and, besides
-    the lesson's sentences, two from the examples of the particles learned
-    before (は, か in the lesson of の). A choice among four would give the
+    French under it; only in sentences that show the point: the earlier
+    points' own examples, once mixed in, were sentences of a first lesson
+    alone in the lesson of the hour, while the earlier particles blanked
+    already keep the point's from being the only answer. A choice among four would give the
     answer away, always the point's: typed, every particle is thought of;
   - **the sentence translated** from French, typed in kana, the script
     expected said under it ("in hiragana, with one word in katakana"); the
@@ -152,8 +157,20 @@ can be repeated with fresh content until it is acquired.
     switched to them (あ, ア, 漢). Right in
     the other script, the answer is right, and the words in katakana named.
     A word written with kanji, all or some (会しゃ), is read back as its kana
-    before the answer is compared; right all in kana, the words the learner
-    writes with kanji are recalled, as they write them.
+    before the answer is compared: a word of the sentence as the sentence
+    reads it (its writing, or its dictionary word's when the sentence shows
+    it in kana: 明日 for あした); any other as the analyser splits and reads
+    it, of the dictionary's readings the one the sentence expected has
+    (明日 is あす to the analyser). The comparison shows the answer as
+    written, each word with kanji facing the kana it reads. The tutor is
+    given the answer as written, split word by word, and its reading (given
+    the kanji read back amid kana, it misread おおきないえ as おおきない え);
+    a correction that changes nothing of it is the answer right. The
+    expected Japanese is its reference, not the French: where they differ,
+    the learner is never corrected towards the French. Right or
+    not, the words of the sentence the learner wrote in kana though they
+    write some of their kanji are recalled, as they would write them (a
+    word of one kana aside: て would be found anywhere).
 
   - **the form chosen** (built): for the points of a verb's polite
     endings (ます, ません, ました, ませんでした, ましょう, たい), the ending
@@ -168,12 +185,20 @@ can be repeated with fresh content until it is acquired.
     is being learned, shown in kana, its kanji written from memory: a review
     of the kanji's writing ([`09`](09-sessions.md)), only when it is due,
     not counted in the point's.
+  - **times read** (built), in the lesson on the time only
+    (`ClockTimes`): three times drawn at random, all different, written in
+    figures as Japanese write them (7時15分, 3時半, 9時; a quarter on the
+    hour, a quarter at half past, said with 半 or 30分, the others at any
+    minute), their reading typed in kana, judged by the code. The readings
+    the lesson teaches are expected (しちじ, よじ, くじ; いっぷん, じゅっぷん,
+    はっぷん); じっぷん, しちふん and はちふん, said too, are also right.
 
   The page sends how each exercise went; the server counts them (a kanji
   written left out) and records the point's review.
 
   Four sentences of particles or forms chosen at most (particles first),
-  three translations, two meanings, two kanji. The code judges what it can:
+  three times read (in the lesson on the time), three translations, two
+  meanings, two kanji. The code judges what it can:
   the particles expected, each in its blank (は, へ, を typed as they sound
   are wrong, the spelling explained); the form expected; the sentence expected, whatever its spaces, punctuation
   and script, and は, へ, を typed as they sound (right, the spelling
