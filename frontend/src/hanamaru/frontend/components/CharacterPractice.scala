@@ -2,15 +2,16 @@ package hanamaru.frontend.components
 
 import hanamaru.frontend.i18n.Tr
 import hanamaru.frontend.model.*
-import hanamaru.shared.characters.{CharacterExercise, CharactersOf}
+import hanamaru.shared.answers.Judgement
+import hanamaru.shared.characters.*
 import hanamaru.shared.kana.Kana
 
 import com.raquo.laminar.api.L.*
 
 /** A lesson session's kana and kanji, as the server planned them, one exercise
-  * after the other ([[KanaExerciseView]], [[KanjiExerciseView]]). Once all are
-  * done, `goOn` leads on; gone over out of turn (not My lesson's), another
-  * series may be asked for.
+  * after the other ([[KanaExerciseView]], [[KanjiExerciseView]]), in a series
+  * as every other ([[ExerciseSeries]]). Once all are done, `goOn` leads on;
+  * gone over out of turn (not My lesson's), another series may be asked for.
   */
 class CharacterPractice(
     bus: AppBus,
@@ -18,43 +19,34 @@ class CharacterPractice(
     of: CharactersOf = CharactersOf.MyLesson
 ) extends ExerciseRun {
 
-  private val nexts = EventBus[Unit]()
-  private val again = EventBus[Unit]()
+  private def judgement(result: CardResult): Judgement = result match {
+    case CardResult.Right  => Judgement.Right
+    case CardResult.Missed => Judgement.Wrong
+  }
 
-  private type Series = Option[(AppResult[List[CharacterExercise]], Int)]
-
-  // the series and the exercise at, in one value: changed one after the
-  // other, each change makes a view, and the bottom bar may keep the actions
-  // of one no longer shown
-  private val series: Signal[Series] =
-    EventStream
-      .merge(
-        EventStream
-          .merge(EventStream.fromValue(()), again.events)
-          .flatMapSwitch(_ =>
-            bus.request(AppCommand.LoadCharacterPractice(of)) {
-              case AppEvent.CharacterPracticeLoaded(`of`, exercises) =>
-                exercises
-            }
-          )
-          .map(loaded => (_: Series) => Some(loaded -> 0)),
-        nexts.events.mapTo((now: Series) =>
-          now.map((loaded, index) => loaded -> (index + 1))
-        )
-      )
-      .scanLeft[Series](None)((now, move) => move(now))
-
-  private def exerciseView(exercise: CharacterExercise): ExerciseStep = {
-    val next = () => nexts.writer.onNext(())
+  private def exerciseView(
+      exercise: CharacterExercise,
+      turn: ExerciseSeries.Turn[CharacterExercise]
+  ): ExerciseStep = {
+    val next = () => turn.next()
+    val answered = (result: CardResult) => turn.judged(judgement(result))
     exercise match {
       case CharacterExercise.Kana(character, asked, isNew, inWord) =>
         Kana
           .find(character)
-          .fold[ExerciseStep](failed(character))(kana =>
-            KanaExerciseView(bus, kana, asked, isNew, inWord, next)
+          .fold[ExerciseStep](unknown(character, next))(kana =>
+            KanaExerciseView(
+              bus,
+              kana,
+              asked,
+              isNew,
+              inWord,
+              next,
+              answered = answered
+            )
           )
       case CharacterExercise.Kanji(kanji) =>
-        KanjiExerciseView(bus, kanji, next)
+        KanjiExerciseView(bus, kanji, next, answered = answered)
       // a focus within the series: its cards in it, its own end leading on,
       // said, as the series' frame does not
       case CharacterExercise.Focus(character) =>
@@ -72,66 +64,62 @@ class CharacterPractice(
     }
   }
 
-  private def failed(reason: String): ExerciseStep =
-    StepOf(p(cls := "is-failed", reason), Val(ExerciseFrame.Actions.None))
-
-  private def finished(total: Int): ExerciseStep = StepOf(
-    div(
-      cls := "run-summary",
-      h2(
-        cls := "summary-title",
-        Tr("Kana and kanji done", "Kana et kanji terminés")
-      ),
-      p(
-        Tr(
-          s"$total exercises, each kept as a review.",
-          s"$total exercices, chacun gardé comme une révision."
-        )
-      )
-    ),
-    Val(
-      ExerciseFrame.Actions.Choosing(
-        // gone over out of turn: as many series as the learner wants
-        Option
-          .when(of != CharactersOf.MyLesson)(
+  // a kana the page does not know: passed
+  private def unknown(character: String, next: () => Unit): ExerciseStep =
+    StepOf(
+      p(cls := "is-failed", character),
+      Val(
+        ExerciseFrame.Actions.Choosing(
+          List(
             ExerciseFrame.Action(
-              Tr("Another series", "Nouvelle série"),
-              () => again.writer.onNext(()),
-              ExerciseFrame.Emphasis.Plain
+              Tr("Continue", "Continuer"),
+              next,
+              ExerciseFrame.Emphasis.Primary
             )
           )
-          .toList :+ ExerciseFrame.Action(
-          Tr("Continue", "Continuer"),
-          () => goOn(),
-          ExerciseFrame.Emphasis.Primary
         )
       )
     )
-  )
 
-  private val steps = StepsOf(
-    series.map {
-      case None =>
-        StepOf(p(cls := "in-english", "…"), Val(ExerciseFrame.Actions.None))
-      case Some((Left(reason), _))   => failed(reason)
-      case Some((Right(all), index)) =>
-        all.lift(index).fold(finished(all.size))(exerciseView)
-    }
-  )
+  private val plan = new ExerciseSeries.Plan[CharacterExercise] {
 
-  val actions: Signal[ExerciseFrame.Actions] = steps.actions
+    def load: EventStream[AppResult[List[CharacterExercise]]] =
+      bus.request(AppCommand.LoadCharacterPractice(of)) {
+        case AppEvent.CharacterPracticeLoaded(`of`, exercises) => exercises
+      }
 
-  val progress: Signal[ExerciseFrame.Progress] = series.map {
-    case Some((Right(all), index)) =>
-      ExerciseFrame.Progress.Counted(index.min(all.size), all.size)
-    case _ => ExerciseFrame.Progress.Unknown
+    def exercise(
+        task: CharacterExercise,
+        turn: ExerciseSeries.Turn[CharacterExercise]
+    ): ExerciseStep = exerciseView(task, turn)
+
+    def overSaid: String = Tr("Kana and kanji done", "Kana et kanji terminés")
+
+    def after(again: () => Unit): List[ExerciseFrame.Action] =
+      // gone over out of turn: as many series as the learner wants
+      Option
+        .when(of != CharactersOf.MyLesson)(
+          ExerciseFrame.Action(
+            Tr("Another series", "Nouvelle série"),
+            again,
+            ExerciseFrame.Emphasis.Plain
+          )
+        )
+        .toList :+ ExerciseFrame.Action(
+        Tr("Continue", "Continuer"),
+        () => goOn(),
+        ExerciseFrame.Emphasis.Primary
+      )
   }
 
-  val over: Signal[Boolean] = series.map {
-    case Some((Right(all), index)) => index >= all.size
-    case _                         => false
-  }
+  private val series = ExerciseSeries(bus, EventStream.fromValue(()), plan)
+
+  val actions: Signal[ExerciseFrame.Actions] = series.actions
+
+  val progress: Signal[ExerciseFrame.Progress] = series.progress
+
+  val over: Signal[Boolean] = series.over
 
   override lazy val node: HtmlElement =
-    div(cls := "kanji-practice", steps.node)
+    div(cls := "kanji-practice", series.node)
 }

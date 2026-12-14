@@ -520,6 +520,12 @@ button:disabled {
   gap: 1rem;
 }
 
+/* a question whose answer is being judged: left as it was, not changed */
+.exercise-question.is-judging > .exercise-steps {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 /* the strokes' box as wide as on the other pages */
 .strokes-of {
   align-self: stretch;

@@ -33,7 +33,6 @@ class KanaExerciseView(
   private enum Stage {
     case Shown, Guided, FromMemory, Read, Forgotten
     case Written(attempt: WritingAttempt)
-    case Judged(answer: KanaReadingAnswer, result: ReadingResult)
   }
 
   private val stage = Var(
@@ -163,77 +162,55 @@ class KanaExerciseView(
     )
   }
 
-  private def judgedBy(answers: EventStream[KanaReadingAnswer]) =
-    answers.flatMapSwitch(answer =>
-      bus
-        .request(AppCommand.AnswerKanaReading(answer)) {
+  // typed in romaji, left as typed: shown in katakana, or written with the
+  // stylus, a word would only be copied
+  private def read: ExerciseStep =
+    ExerciseQuestion[KanaReadingAnswer, ReadingResult](
+      bus,
+      send => {
+        def answer(typed: Option[String]) =
+          KanaReadingAnswer(kana.character, typed, inWord.map(_.id), kept)
+        AnswerForm(
+          AnswerTextField(AnswerTextField.Kind.Romaji),
+          typed => send(answer(Some(typed.trim))),
+          () => send(answer(None)),
+          inWord.fold[Modifier[HtmlElement]](
+            List(
+              cls := "reading-question",
+              p(
+                cls := "placement-prompt",
+                Tr("How is it read?", "Comment se lit-il ?")
+              ),
+              span(cls := "placement-kana", lang := "ja", kana.character)
+            )
+          )(word =>
+            List(
+              p(
+                cls := "placement-prompt",
+                Tr(
+                  "How is this word read? Type its reading in romaji.",
+                  "Comment se lit ce mot ? Écris sa lecture en romaji."
+                )
+              ),
+              span(
+                cls := "word-big",
+                lang := "ja",
+                word.readings.headOption.getOrElse("")
+              )
+            )
+          )
+        )
+      },
+      answer =>
+        bus.request(AppCommand.AnswerKanaReading(answer)) {
           case AppEvent.KanaReadingJudged(`answer`, result) => result
-        }
-        .map(answer -> _)
-    ) --> {
-      case (answer, Right(result)) =>
-        answered(if (result.correct) CardResult.Right else CardResult.Missed)
-        stage.set(Stage.Judged(answer, result))
-      case (_, Left(_)) => ()
-    }
-
-  private def read: ExerciseStep = inWord.fold[ExerciseStep] {
-    val question = ReadingQuestion(kana)
-    StepOf(
-      question.node.amend(
-        judgedBy(
-          question.answers.map(reading =>
-            KanaReadingAnswer(kana.character, reading.typed, kept = kept)
-          )
-        )
-      ),
-      question.actions
+        },
+      judged,
+      verdict =>
+        verdict.map((answer, outcome) => about(answer.typed, outcome.review)),
+      (_, outcome) =>
+        answered(if (outcome.correct) CardResult.Right else CardResult.Missed)
     )
-  } { word =>
-    // typed in romaji, left as typed: shown in katakana, or written with the
-    // stylus, the word would only be copied
-    val field = input(
-      cls := "reading-input",
-      placeholder := "romaji",
-      autoComplete := "off",
-      spellCheck := false,
-      onMountFocus
-    )
-    val answers = EventBus[KanaReadingAnswer]()
-    def answer(typed: Option[String]) =
-      KanaReadingAnswer(kana.character, typed, Some(word.id), kept)
-    def typed(): Unit =
-      Option(field.ref.value.trim)
-        .filter(_.nonEmpty)
-        .foreach(each => answers.writer.onNext(answer(Some(each))))
-    StepOf(
-      div(
-        p(
-          cls := "placement-prompt",
-          Tr(
-            "How is this word read? Type its reading in romaji.",
-            "Comment se lit ce mot ? Écris sa lecture en romaji."
-          )
-        ),
-        span(
-          cls := "word-big",
-          lang := "ja",
-          word.readings.headOption.getOrElse("")
-        ),
-        form(onSubmit.preventDefault --> (_ => typed()), field),
-        judgedBy(answers.events)
-      ),
-      Val(
-        ExerciseFrame.Actions.Answering(
-          AnswerActions.GiveUp.Offered(() =>
-            answers.writer.onNext(answer(None))
-          ),
-          () => typed(),
-          Val(true)
-        )
-      )
-    )
-  }
 
   private def judged(
       answer: KanaReadingAnswer,
@@ -255,12 +232,11 @@ class KanaExerciseView(
     )
 
   private val current: Signal[ExerciseStep] = stage.signal.map {
-    case Stage.Shown                  => shown
-    case Stage.Guided                 => guided
-    case Stage.FromMemory             => fromMemory
-    case Stage.Written(attempt)       => written(attempt)
-    case Stage.Read                   => read
-    case Stage.Judged(answer, result) => judged(answer, result)
+    case Stage.Shown            => shown
+    case Stage.Guided           => guided
+    case Stage.FromMemory       => fromMemory
+    case Stage.Written(attempt) => written(attempt)
+    case Stage.Read             => read
     // not remembered: shown and written again, its review kept as missed
     case Stage.Forgotten => Relearn(bus, kana.character, next)
   }

@@ -12,56 +12,46 @@ import com.raquo.laminar.api.L.*
   */
 final case class TypedReading(typed: Option[String], millis: Double)
 
-/** A kana shown, its reading typed in romaji, or "I don't know". The answer
-  * comes out of `answers`, once; other ways out, as giving up a whole script,
-  * are the page's, given as `more` and guarded by `claimAnswer`.
+/** A kana shown, its reading typed in romaji, or "I don't know", in the form of
+  * every answer ([[AnswerForm]]). The answer comes out of `answers`, once;
+  * other ways out, as giving up a whole script, are the page's, given as `more`
+  * and guarded by `claimAnswer`.
   */
 class ReadingQuestion(kana: Kana, more: Modifier[HtmlElement]*)
     extends ExerciseStep {
   private val shownAt = js.Date.now()
-  private val sent = Var(false)
+  private var sent = false
   private val readings = EventBus[TypedReading]()
 
   val answers: EventStream[TypedReading] = readings.events
 
   /** Whether the question can still be answered, and from now on it cannot. */
   def claimAnswer(): Boolean = {
-    val free = !sent.now()
-    sent.set(true)
+    val free = !sent
+    sent = true
     free
   }
 
-  private def send(typed: Option[String]): Unit =
-    if (claimAnswer()) {
+  private def send(typed: Option[String]): Boolean = {
+    val taken = claimAnswer()
+    if (taken) {
       readings.writer.onNext(TypedReading(typed, js.Date.now() - shownAt))
     }
+    taken
+  }
 
-  private val field = input(
-    cls := "reading-input",
-    placeholder := "romaji",
-    autoComplete := "off",
-    spellCheck := false,
-    onMountFocus
-  )
-
-  private def typed(): Unit =
-    Option(field.ref.value)
-      .filter(_.trim.nonEmpty)
-      .foreach(reading => send(Some(reading)))
-
-  val actions: Signal[ExerciseFrame.Actions] = Val(
-    ExerciseFrame.Actions.Answering(
-      AnswerActions.GiveUp.Offered(() => send(None)),
-      () => typed(),
-      Val(true)
-    )
-  )
-
-  override lazy val node: HtmlElement = div(
+  private val form = AnswerForm(
+    AnswerTextField(AnswerTextField.Kind.Romaji),
+    typed => send(Some(typed)),
+    () => send(None),
     cls := "reading-question",
     p(cls := "placement-prompt", Tr("How is it read?", "Comment se lit-il ?")),
-    span(cls := "placement-kana", lang := "ja", kana.character),
-    form(onSubmit.preventDefault --> (_ => typed()), field),
+    span(cls := "placement-kana", lang := "ja", kana.character)
+  )
+
+  val actions: Signal[ExerciseFrame.Actions] = form.actions
+
+  override lazy val node: HtmlElement = form.node.amend(
     Option.when(more.nonEmpty)(div(cls := "placement-escapes", more))
   )
 }

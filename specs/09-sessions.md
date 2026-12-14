@@ -249,10 +249,20 @@ and a free afternoon are both useful.
   in a bar fixed at the bottom ("I don't know", the answer, then
   "Continue"), Enter answering then going on (the bar's main button takes
   the focus, unless a field written in has it). Each is taken once:
-  Continue is greyed once clicked, and a lesson's answer, clicked or
-  entered, is sent once, greyed while nothing is written (a click too quick,
-  while the exercise came, sent an empty answer); "I don't know" stays the
-  way to give none. The outermost screen holds
+  Continue is greyed once clicked, an answer to write (a sentence, a word,
+  a reading, a meaning in French) is greyed while nothing is written (a
+  click too quick, while the exercise came, sent an empty answer), and
+  every answer, typed, drawn or "I don't know", is sent once, the question
+  left shown, dimmed, while it is judged; the judging failed, it is asked
+  again, the reason said. "I don't know" stays the way to give none. Every
+  series is one component (`ExerciseSeries`: its tasks loaded, asked one
+  after the other, a task missed put back a few exercises later, open ones
+  written as the learner goes on, then its summary), each kind saying only
+  how its tasks are loaded, asked and judged, and what follows them; every
+  question is one (`ExerciseQuestion`: asked, its answer taken once,
+  judged, its result), and every answer typed one form (`AnswerForm`, a
+  field: kana with the stylus or the keyboard, or letters for a meaning or
+  a romaji reading, `AnswerField`). The outermost screen holds
   the frame (`ExerciseFrame`); what it holds is a step (`ExerciseStep`: a
   body and the actions it wants) or a run of them (`ExerciseRun`: also how
   far, and whether it is over), the frame drawing the one bar, so that bars
@@ -284,8 +294,10 @@ and a free afternoon are both useful.
   both languages (`Said`), the page picks. A kana detail alone (tenten,
   small or large kana, a long vowel) is nearly: the word counts as known,
   and comes back sooner; a lesson exercise wrong for details alone is
-  right, nearly. At the end of a run, its summary in the same frame: how
-  it went, each miss with what was answered, what comes next.
+  right, nearly. At the end of a run, its summary in the same frame, the
+  same for every series: how many right, nearly (when any) and missed,
+  each miss to go over with what was answered (the words'), what comes
+  next.
 
 ## Open
 

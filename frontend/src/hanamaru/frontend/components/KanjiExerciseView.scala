@@ -27,7 +27,6 @@ class KanjiExerciseView(
 
   private enum Stage {
     case Shown, Asked, Guided, FromMemory, Forgotten
-    case Judged(answer: KanjiReadingAnswer, verdict: KanjiReadingVerdict)
     case Written(attempt: WritingAttempt)
   }
 
@@ -126,91 +125,79 @@ class KanjiExerciseView(
     )
   }
 
-  private def asked(
-      judged: (KanjiReadingAnswer, KanjiReadingVerdict) => Unit
-  ): ExerciseStep = {
-    val mode = Var(KanaInput.Mode.Hiragana)
-    val stylus = Var(true)
-    val field = KanaInput(mode, stylus = stylus.signal)
-    val panel = AnswerPanel(
+  // its reading typed, or written with the stylus, then its result
+  private def asked: ExerciseStep =
+    ExerciseQuestion[KanjiReadingAnswer, KanjiReadingVerdict](
       bus,
-      stylus,
-      mode,
-      Set(KanaInput.Mode.Hiragana, KanaInput.Mode.Katakana),
-      AnswerPanel.Entry.Typed(() => field, field.node)
-    )
-    val submitted = EventBus[KanjiReadingAnswer]()
-    def dontKnow(): Unit = submitted.writer.onNext(
-      KanjiReadingAnswer(exercise.kanji.literal, exercise.word.id, "", kept)
-    )
-    def typed(): Unit = {
-      panel.keep(field.value)
-      submitted.writer.onNext(
-        KanjiReadingAnswer(
+      send => {
+        def answer(typed: String) = KanjiReadingAnswer(
           exercise.kanji.literal,
           exercise.word.id,
-          field.value,
+          typed,
           kept
         )
-      )
-    }
-    StepOf(
-      div(
-        cls := "series-task",
-        p(cls := "placement-prompt", Tr("How is it read?", "Comment se lit :")),
-        // its meaning only once answered: given, it gives the word away
-        span(
-          cls := "word-big",
-          WordToRead(
-            exercise.kanji.literal,
-            exercise.shown,
-            exercise.characters
-          ).node
-        ),
-        Option.when(exercise.characters.exists(_.reading.nonEmpty))(
+        AnswerForm(
+          AnswerKanaField(
+            bus,
+            Var(true),
+            Var(KanaInput.Mode.Hiragana),
+            Set(KanaInput.Mode.Hiragana, KanaInput.Mode.Katakana)
+          ),
+          typed => send(answer(typed)),
+          () => send(answer("")),
+          cls := "series-task",
           p(
-            cls := "in-english",
-            Tr(
-              s"Read the word: the reading of the kanji other than ${exercise.kanji.literal} you do not read yet is given above them.",
-              s"Lis le mot : la lecture des kanji autres que ${exercise.kanji.literal} que tu ne lis pas encore est donnée au-dessus."
+            cls := "placement-prompt",
+            Tr("How is it read?", "Comment se lit :")
+          ),
+          // its meaning only once answered: given, it gives the word away
+          span(
+            cls := "word-big",
+            WordToRead(
+              exercise.kanji.literal,
+              exercise.shown,
+              exercise.characters
+            ).node
+          ),
+          Option.when(exercise.characters.exists(_.reading.nonEmpty))(
+            p(
+              cls := "in-english",
+              Tr(
+                s"Read the word: the reading of the kanji other than ${exercise.kanji.literal} you do not read yet is given above them.",
+                s"Lis le mot : la lecture des kanji autres que ${exercise.kanji.literal} que tu ne lis pas encore est donnée au-dessus."
+              )
             )
           )
-        ),
-        form(
-          cls := "written-answer",
-          onSubmit.preventDefault --> (_ => typed()),
-          panel.node
-        ),
-        submitted.events.flatMapSwitch(answer =>
-          bus
-            .request(AppCommand.AnswerKanjiReading(answer)) {
-              case AppEvent.KanjiReadingJudged(`answer`, verdict) => verdict
-            }
-            .map(answer -> _)
-        ) --> {
-          case (answer, Right(verdict)) =>
-            answered(
-              if (verdict.right || verdict.kanjiRead.nonEmpty) CardResult.Right
-              else CardResult.Missed
-            )
-            judged(answer, verdict)
-          case (_, Left(_)) => ()
-        },
-        child.maybe <-- bus.events.events.collect {
-          case AppEvent
-                .RequestFailed(AppCommand.AnswerKanjiReading(_), reason) =>
-            Some(p(cls := "is-failed", reason))
-        }
-      ),
-      Val(
-        ExerciseFrame.Actions.Answering(
-          AnswerActions.GiveUp.Offered(() => dontKnow()),
-          () => typed(),
-          Val(true)
         )
-      )
+      },
+      answer =>
+        bus.request(AppCommand.AnswerKanjiReading(answer)) {
+          case AppEvent.KanjiReadingJudged(`answer`, verdict) => verdict
+        },
+      (answer, verdict) =>
+        result(
+          verdict.review,
+          Nil,
+          Some(answer.typed).filter(_.nonEmpty),
+          next
+        ),
+      {
+        case Some((answer, verdict)) =>
+          Some(
+            about.copy(
+              from = AskedFrom.Correction,
+              answer = Some(answer.typed).filter(_.nonEmpty),
+              verdict = Some(AnswerResult.told(verdict.review))
+            )
+          )
+        case None => Some(about)
+      },
+      (_, verdict) =>
+        answered(
+          if (verdict.right || verdict.kanjiRead.nonEmpty) CardResult.Right
+          else CardResult.Missed
+        )
     )
-  }
 
   private def result(
       review: AnswerReview,
@@ -334,11 +321,8 @@ class KanjiExerciseView(
   )
 
   private val steps = StepsOf(stage.signal.map {
-    case Stage.Shown => shown(() => stage.set(Stage.Asked))
-    case Stage.Asked =>
-      asked((answer, verdict) => stage.set(Stage.Judged(answer, verdict)))
-    case Stage.Judged(answer, verdict) =>
-      result(verdict.review, Nil, Some(answer.typed).filter(_.nonEmpty), next)
+    case Stage.Shown      => shown(() => stage.set(Stage.Asked))
+    case Stage.Asked      => asked
     case Stage.Guided     => guided(() => stage.set(Stage.FromMemory))
     case Stage.FromMemory =>
       fromMemory(
@@ -357,18 +341,12 @@ class KanjiExerciseView(
 
   override lazy val node: HtmlElement = div(
     cls := "kanji-exercise",
+    // asked, the question tells the tutor
     TutorContext(
       bus,
       stage.signal.map {
-        case Stage.Judged(answer, verdict) =>
-          Some(
-            about.copy(
-              from = AskedFrom.Correction,
-              answer = Some(answer.typed).filter(_.nonEmpty),
-              verdict = Some(AnswerResult.told(verdict.review))
-            )
-          )
-        case _ => Some(about)
+        case Stage.Asked => None
+        case _           => Some(about)
       }
     ).node,
     steps.node
