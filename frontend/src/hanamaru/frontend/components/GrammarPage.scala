@@ -34,12 +34,6 @@ class GrammarPage(bus: AppBus) extends ReactiveElement {
         Page.LessonSession,
         cls := "button primary",
         Tr("My lesson", "Ma leçon")
-      ),
-      PageLink(
-        bus,
-        Page.GrammarPlacement,
-        cls := "button",
-        Tr("Placement test", "Test de placement")
       )
     ),
     p(

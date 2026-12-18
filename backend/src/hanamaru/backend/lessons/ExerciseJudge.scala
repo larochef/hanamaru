@@ -133,6 +133,7 @@ final class ExerciseJudge(
         val inKana = read.map(_.kana).mkString
         val typed = normalised(inKana)
         val expected = normalised(exercise.expected)
+        lazy val otherwiseRight = saidOtherwise(typed, exercise.parts)
         if (written(inKana) == written(exercise.expected)) {
           Alone(right = true, byTutor = false, None, None)
         } else if (typed == expected) {
@@ -173,6 +174,15 @@ final class ExerciseJudge(
           )
         } else if (typed.isEmpty) {
           Alone(right = false, byTutor = false, None, None)
+        } else if (otherwiseRight.nonEmpty) {
+          val (said, swapped) = otherwiseRight.get
+          Alone(
+            right = true,
+            byTutor = false,
+            None,
+            Some(swapped.distinct.map(otherwiseSaid).mkString(" ")),
+            asSaid = Some(said)
+          )
         } else if (pointRight(typed, nounsOf(exercise))) {
           val point = exercise.parts.filter(_.marked).map(_.text).distinct
           Alone(
@@ -193,7 +203,7 @@ final class ExerciseJudge(
                   answer.answer
                 )}
                  |Read in kana: $inKana
-                 |The expected Japanese is the reference: the learner's sentence is correct when it says what the expected Japanese says, in any wording; a missing subject or missing punctuation is fine. Where the French and the expected Japanese differ (a word translated loosely), the expected Japanese is right: never correct the learner towards the French.
+                 |The expected Japanese is the reference: the learner's sentence is correct when it says what the expected Japanese says, in any wording; a missing subject or missing punctuation is fine. Where the French and the expected Japanese differ (a word translated loosely), the expected Japanese is right: never correct the learner towards the French. いい and よい are the same word; この, その and あの (これ, それ, あれ) are all right where the French says « ce » without saying how far.
                  |Is the learner's sentence a correct Japanese translation? If it is not correct, give the learner's sentence corrected as little as possible, and explain the mistakes.""".stripMargin,
               translationSchema,
               maxTokens = 768
@@ -459,7 +469,8 @@ object ExerciseJudge {
       byTutor: Boolean,
       correction: Option[List[SentencePart]],
       explanation: Option[String],
-      toSelfGrade: Boolean = false
+      toSelfGrade: Boolean = false,
+      asSaid: Option[String] = None
   )
 
   /** An answer judged, its result said: what was sent against what was expected
@@ -583,7 +594,9 @@ object ExerciseJudge {
         (
           // spaces and punctuation left out, as `written` leaves them
           Some(read.filter(piece => written(piece.kana).nonEmpty)),
-          corrected.orElse(Some(written(exercise.expected)))
+          corrected
+            .orElse(judged.asSaid)
+            .orElse(Some(written(exercise.expected)))
         )
     }
   }
@@ -688,6 +701,58 @@ object ExerciseJudge {
 
   // じゃ, spoken, as the では it stands for
   private def uncontracted(text: String): String = text.replace("じゃあり", "ではあり")
+
+  // words said otherwise as rightly, each with those it may be said as: いい
+  // and よい, one word; a demonstrative of any distance, the French « ce »
+  // saying none (places left out: « ici » and « là-bas » say it)
+  private val otherwise: Map[String, List[String]] = {
+    val distances = List(
+      List("この", "その", "あの"),
+      List("これ", "それ", "あれ"),
+      List("こんな", "そんな", "あんな")
+    )
+    (List(List("いい", "よい")) ++ distances)
+      .flatMap(words => words.map(_ -> words))
+      .toMap
+  }
+
+  private def otherwiseSaid(expected: String): String = expected match {
+    case "いい" | "よい" =>
+      "いい et よい sont le même mot : いい se dit, よい s'écrit plutôt."
+    case _ =>
+      s"La phrase prévue dit $expected, mais le français « ce » ne dit pas la distance : こ (près de soi), そ (près de l'autre, ou ce dont on vient de parler) et あ (loin des deux) sont justes ici."
+  }
+
+  /** `typed` (in hiragana) as the sentence's parts said, some words said
+    * otherwise as rightly: the sentence as the learner said it, written as
+    * expected but for those words, and the words expected said otherwise.
+    */
+  def saidOtherwise(
+      typed: String,
+      parts: List[SentencePart]
+  ): Option[(String, List[String])] = {
+    def from(
+        at: Int,
+        left: List[String]
+    ): Option[(String, List[String])] = left match {
+      case Nil          => Option.when(at == typed.length)(("", Nil))
+      case part :: rest =>
+        val read = normalised(part)
+        otherwise
+          .getOrElse(read, List(read))
+          .iterator
+          .filter(typed.startsWith(_, at))
+          .flatMap(said =>
+            from(at + said.length, rest).map((after, swapped) =>
+              if (said == read) (part + after, swapped)
+              else (said + after, read :: swapped)
+            )
+          )
+          .nextOption()
+    }
+    from(0, parts.map(part => written(part.text)).filter(_.nonEmpty))
+      .filter(_._2.nonEmpty)
+  }
 
   // the particles written as they sound: は as わ, へ as え, を as お
   private def asSpoken(text: String): String =

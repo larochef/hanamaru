@@ -107,6 +107,16 @@ object LessonRoutes {
       .errorOut(Routes.refused)
       .out(jsonBody[UnitRecap])
 
+  /** The unit under way known already by the learner: its lesson, words and
+    * symbols counted as known, to be confirmed at their next review, and the
+    * unit left; the unit under way then.
+    */
+  val knownAlready: PublicEndpoint[Unit, String, Option[UnitProgress], Any] =
+    Routes.baseRoute.post
+      .in("unit" / "known")
+      .errorOut(Routes.refused)
+      .out(jsonBody[Option[UnitProgress]])
+
   /** Moves on from the unit under way, once acquired: the unit under way then.
     */
   val moveOn: PublicEndpoint[Unit, String, Option[UnitProgress], Any] =

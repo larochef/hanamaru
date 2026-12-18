@@ -86,6 +86,9 @@ enum ReviewSource(val name: String) {
 
   /** A focus on a new character, kept as one review of each of its cards. */
   case Focus extends ReviewSource("focus")
+
+  /** A unit the learner said they knew already, its cards reviewed as known. */
+  case Declared extends ReviewSource("declared")
 }
 
 /** What the learner knows: items, their cards with their FSRS memory, and every

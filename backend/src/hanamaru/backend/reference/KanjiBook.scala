@@ -40,7 +40,8 @@ final class KanjiBook(database: Database) {
       readFromString[List[String]](row.string("kun_readings")),
       if (french.nonEmpty) french
       else readFromString[List[String]](row.string("english")),
-      inEnglish = french.isEmpty
+      inEnglish = french.isEmpty,
+      story = KanjiStories.of(row.string("literal"))
     )
   }
 }

@@ -119,8 +119,7 @@ learned, without anyone writing them by hand.
   over 行き) when they are all met, being learned, in kana
   otherwise. Only the units' kanji (the first two grades) are taught, so a
   word with any other kanji stays in kana. Applied to the lessons' examples,
-  reading texts, exercises and the series' sentences; the placement questions
-  stay in kana. The kana stay what exercises are judged on.
+  reading texts, exercises and the series' sentences. The kana stay what exercises are judged on.
 - **Pipeline**:
   1. The backend asks the model for a text built on a grammar point and a set
      of words, with constraints: length, level, the vocabulary allowed, the

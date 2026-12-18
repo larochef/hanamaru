@@ -100,13 +100,6 @@ object AppCommand {
   /** Records a lesson's exercises done. */
   final case class FinishExercises(done: ExercisesDone) extends AppCommand
 
-  case object LoadGrammarPlacement extends AppCommand
-
-  case object StartGrammarPlacement extends AppCommand
-
-  final case class AnswerGrammarPlacement(answer: GrammarPlacementAnswer)
-      extends AppCommand
-
   /** Asks for a lesson session's plan. */
   case object LoadLessonPlan extends AppCommand
 
@@ -118,6 +111,9 @@ object AppCommand {
 
   /** Moves on from the unit under way, acquired. */
   case object MoveOnUnit extends AppCommand
+
+  /** The unit under way known already: counted as known, then left. */
+  case object KnownAlreadyUnit extends AppCommand
 
   /** Asks for the words the learner has met, by unit. */
   case object LoadKnownWords extends AppCommand

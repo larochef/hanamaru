@@ -20,7 +20,7 @@ can be repeated with fresh content until it is acquired.
   points it relies on, its explanation (French paragraphs), its examples
   (written as a Japanese would, with their French translation), the words it
   introduces besides those of its examples (はい, いいえ…), whether it has
-  reading texts, its two placement questions ([`04`](04-placement.md)), and
+  reading texts, and
   its **signature**: the token sequences that show the point in a sentence, each
   token described by its dictionary form, its part of speech and its
   conjugated form as Sudachi names them (`ます` as `終止形` for the present,
@@ -48,7 +48,14 @@ can be repeated with fresh content until it is acquired.
   and the choice to move on to the next or to go on with it (its words not
   met yet then come first, as new, since a unit is acquired before all its
   words are met; the others in turn), until the learner moves on; the units right
-  after it acquired too (a placement, practice ahead) are left with it. The
+  after it acquired too (practice ahead) are left with it. **A unit known
+  already** (built: "I know it all already" where the unit under way is shown,
+  confirmed first): each of its cards not past its first steps (its point,
+  its words both ways, its symbols read and written) is reviewed as a
+  placement does, *easy* and *to confirm* (`ReviewSource.Declared`), the
+  cards past them left as they are, and the unit is left; its cards come back
+  in the reviews as any other, a wrong answer bringing them back to
+  learning ([`04`](04-placement.md)). The
   units left are kept (`unit_left`); the unit under way is the first not
   left. The next unit's words open only then. The units' words, as
   written, hold every kanji of the first two school grades (240) but 汽, so
@@ -121,6 +128,13 @@ can be repeated with fresh content until it is acquired.
   adjective) still is.
   The negation taught is ではありません, as written; じゃありません is shown
   as its spoken contraction, and accepted in exercises with a remark.
+  Accepted the same way, right with no difference shown, before the tutor is
+  asked (who is told so too): いい for よい and back, one word (the generator
+  writes いい, its other forms from よ); この, その, あの (これ…, こんな…)
+  for one another, the French « ce » saying no distance; not ここ, そこ,
+  あそこ, which « ici » and « là-bas » tell apart. The colours: six with an
+  い adjective and their noun (赤い, 赤), the others nouns alone, before a
+  noun with の (緑の傘), explained in 〜くて, the generator told so.
   を and へ/に come right after ます: without them, verbs make no text.
 - **The lesson page** (built): the explanation, the Japanese in it set apart,
   then the examples laid out in kana by the analyser, words spaced, the

@@ -8,10 +8,63 @@ import com.raquo.laminar.api.L.*
 
 /** Where the unit under way stands, as the server measured it: its theme and
   * lesson, its words acquired (and how many are needed), its lesson, its
-  * symbols (the hiragana, the katakana, or its kanji), and what it waits for.
+  * symbols (the hiragana, the katakana, or its kanji), and what it waits for;
+  * not acquired yet, the learner may say they know it all already, once
+  * confirmed: it is then counted as known and left.
   */
 class UnitProgressView(bus: AppBus, progress: UnitProgress)
     extends ReactiveElement {
+
+  private val confirming = Var(false)
+  private val sent = Var(false)
+
+  private def knownAlready: HtmlElement = div(
+    cls := "unit-known",
+    bus.events.events.collect {
+      case AppEvent.RequestFailed(AppCommand.KnownAlreadyUnit, _) => false
+    } --> sent.writer,
+    child <-- confirming.signal.map(now =>
+      if (!now)
+        button(
+          typ := "button",
+          Tr("I know it all already", "Je connais déjà toute l'unité"),
+          onClick --> (_ => confirming.set(true))
+        )
+      else
+        div(
+          p(
+            Tr(
+              s"Count the unit as known: its lesson, its ${progress.words.size} words and its symbols, each to be confirmed at its next review. The next unit then opens.",
+              s"Compter l'unité comme connue : sa leçon, ses ${progress.words.size} mots et ses symboles, chacun à confirmer à sa prochaine révision. L'unité suivante s'ouvre alors."
+            )
+          ),
+          div(
+            cls := "placement-actions",
+            button(
+              typ := "button",
+              Tr("Cancel", "Annuler"),
+              onClick --> (_ => confirming.set(false))
+            ),
+            button(
+              typ := "button",
+              cls := "primary",
+              disabled <-- sent.signal,
+              Tr("Yes, all known", "Oui, tout est connu"),
+              onClick --> { _ =>
+                sent.set(true)
+                bus.send(AppCommand.KnownAlreadyUnit)
+              }
+            )
+          )
+        )
+    ),
+    child.maybe <-- bus.events.events
+      .collect {
+        case AppEvent.RequestFailed(AppCommand.KnownAlreadyUnit, reason) =>
+          Some(p(cls := "is-failed", reason))
+      }
+      .startWith(None)
+  )
 
   private def symbolsLine(symbols: SymbolsProgress): HtmlElement = {
     val counted =
@@ -59,7 +112,8 @@ class UnitProgressView(bus: AppBus, progress: UnitProgress)
       else Tr("Lesson to do. ", "Leçon à faire. "),
       progress.symbols.map(symbolsLine)
     ),
-    p(cls := "unit-next", UnitProgressView.waiting(progress.waitsFor))
+    p(cls := "unit-next", UnitProgressView.waiting(progress.waitsFor)),
+    Option.when(progress.waitsFor != UnitWaitsFor.MovingOn)(knownAlready)
   )
 }
 

@@ -101,9 +101,6 @@ object AppEvent {
       verdict: ExerciseVerdict
   ) extends AppEvent
 
-  final case class GrammarPlacementUpdated(state: GrammarPlacementState)
-      extends AppEvent
-
   final case class LessonPlanLoaded(plan: LessonPlan) extends AppEvent
 
   final case class ExercisesFinished(done: ExercisesDone, tally: ExercisesTally)

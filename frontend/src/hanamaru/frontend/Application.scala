@@ -71,10 +71,6 @@ object Application {
         LessonPage(bus)
       ),
       div(
-        hidden <-- page.map(_ != Page.GrammarPlacement),
-        GrammarPlacementPage(bus)
-      ),
-      div(
         hidden <-- page.map(_ != Page.LessonSession),
         LessonSessionPage(bus)
       ),

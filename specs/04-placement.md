@@ -1,6 +1,6 @@
 # 04 — Placement tests
 
-**Status:** built for kana and grammar
+**Status:** built for kana; grammar replaced by a unit known already
 
 ## Intent
 
@@ -50,22 +50,14 @@ tailored to a particular learner.
 - **Vocabulary**: a quick sort of the core word list, by frequency, into
   *known / unsure / unknown*. *Known* words are not trusted: they enter the
   reviews as *to confirm*, so a wrong answer brings them back to *learning*.
-- **Grammar** (built, its own page, reached from the grammar page; its
-  questions in the frame of every exercise, the points decided in its bar): the
-  curriculum's points in order, **two questions each**, written by hand in the
-  curriculum file ([`06`](06-curriculum-and-lessons.md)): a sentence with a
-  blank, its French, three choices in kana, the wrong ones wrong for that
-  meaning (は is not offered where も is meant). A test checks each: its
-  answer among distinct choices, the sentence filled showing its point and
-  none after it, the blank whole tokens.
-  - A point's second question is asked only if its first was right; a point
-    is **passed with both right**. The test stops after **two points failed in
-    a row**, or when given up ("I know no Japanese grammar").
-  - A point passed is a first review graded *easy*, *to confirm*, from
-    placement; a point failed is left alone: it is a lesson to do.
-  - The result: each point decided, passed or not, and the lesson to start
-    with, the first point not passed. Answers are kept as the kana test's are
-    (`placement_answer`, subject `wa#0`), so the test resumes.
+- **Grammar: no test, a unit known already** (built). A grammar test (two
+  questions a point, written by hand) was built, then removed: a unit is not
+  its grammar alone, and placing a learner past a point skipped its words and
+  kanji with it, which a learner knowing the grammar often does not know.
+  Instead, the unit under way may be **declared known** by the learner, once
+  confirmed ([`06`](06-curriculum-and-lessons.md)): its point, its words and
+  its symbols counted as known, to be confirmed at their next review, and the
+  unit left.
 - **Kanji**: by school grade, reading and meaning first. Writing is only tested
   for kanji that are recognised.
 - **What comes out**: a level per domain shown to the learner, and the starting

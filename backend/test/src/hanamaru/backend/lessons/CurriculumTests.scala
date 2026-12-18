@@ -1,6 +1,5 @@
 package hanamaru.backend.lessons
 
-import hanamaru.backend.placement.GrammarPlacementTest
 import hanamaru.backend.reference.{Analyser, Token}
 import hanamaru.backend.storage.Places
 
@@ -52,52 +51,6 @@ object CurriculumTests extends TestSuite {
       val masu = points.find(_.id == "masu").get
       // the present's signature asks for ます as it ends a sentence
       assert(masu.shownIn(tokens).isEmpty)
-    }
-    test(
-      "each placement question: one blank, its answer among distinct choices"
-    ) {
-      points.foreach { point =>
-        assert(point.placement.size == 2)
-        point.placement.foreach { item =>
-          assert(
-            item.sentence.count(_ == '＿') == 1,
-            item.choices.contains(item.answer)
-          )
-          assert(item.choices.distinct.size == item.choices.size)
-        }
-      }
-    }
-    test(
-      "each placement question, answered, shows its point and none after it; its blank is whole tokens"
-    ) {
-      analyser.foreach { analysis =>
-        // each question wrong, with what is wrong with it
-        val wrong = points.zipWithIndex.flatMap { (point, index) =>
-          point.placement.flatMap { item =>
-            val tokens = analysis.tokens(item.filled)
-            val later = points
-              .drop(index + 1)
-              .filter(_.shownIn(tokens).nonEmpty)
-              .map(_.id)
-            val blank = GrammarPlacementTest
-              .inBlank(tokens.map(_.surface), item)
-              .toList
-              .sorted
-              .map(tokens(_).surface)
-              .mkString
-            Option.when(point.shownIn(tokens).isEmpty)(
-              s"${item.filled} does not show ${point.id}"
-            ) ++
-              Option.when(later.nonEmpty)(
-                s"${item.filled} shows ${later.mkString(", ")}, after ${point.id}"
-              ) ++
-              Option.when(blank != item.written.getOrElse(item.answer))(
-                s"${item.filled}: the blank is ${tokens.map(_.surface).mkString("|")}, not whole tokens"
-              )
-          }
-        }
-        assert(wrong.isEmpty)
-      }
     }
     test("each example shows its point, and none that comes after it") {
       analyser match {

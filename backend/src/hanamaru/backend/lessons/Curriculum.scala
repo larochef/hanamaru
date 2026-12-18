@@ -51,37 +51,14 @@ final case class TokenPattern(
 /** An example sentence, written as a Japanese would write it, and in French. */
 final case class Example(japanese: String, french: String)
 
-/** A placement question on a point: a sentence with its blank (＿), in French,
-  * the choices offered for the blank (in kana), the right one, and that one as
-  * it is written when kana alone mislead the analyser (読め for よめ).
-  */
-final case class PlacementItem(
-    sentence: String,
-    french: String,
-    choices: List[String],
-    answer: String,
-    written: Option[String] = None
-) {
-  private def filling = written.getOrElse(answer)
-
-  /** The sentence with its right answer, as written. */
-  def filled: String = sentence.replace("＿", filling)
-
-  /** Where the blank is in the filled sentence: from, until. */
-  def blank: (Int, Int) = {
-    val from = sentence.indexOf('＿')
-    (from, from + filling.length)
-  }
-}
-
 /** A point of the curriculum as written in `curriculum/grammar.json`: what the
   * learner reads (title, pattern, explanation, examples), the points it relies
   * on, its unit's theme and the words the unit teaches (as they are written,
   * `form|reading` when the form alone is ambiguous: `上|うえ`, `form#entry` when
-  * not even its reading is: `いる#1577980`), its placement questions, its
-  * signature, and whether it has reading texts (not when what is learned up to
-  * it cannot make a text: ます without を or へ). The signature is the sequences of
-  * tokens that show it in a sentence, any one of them enough.
+  * not even its reading is: `いる#1577980`), its signature, and whether it has
+  * reading texts (not when what is learned up to it cannot make a text: ます
+  * without を or へ). The signature is the sequences of tokens that show it in a
+  * sentence, any one of them enough.
   */
 final case class CurriculumPoint(
     id: String,
@@ -93,7 +70,6 @@ final case class CurriculumPoint(
     examples: List[Example],
     theme: String,
     words: List[String],
-    placement: List[PlacementItem],
     signature: List[List[TokenPattern]],
     text: Boolean = true
 ) {

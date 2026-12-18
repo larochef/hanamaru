@@ -138,6 +138,12 @@ final class Lessons(
     unit
   }
 
+  /** The unit under way known already ([[Units.declaredKnown]]): the unit under
+    * way then.
+    */
+  def knownAlready(at: Instant): Either[String, Option[UnitProgress]] =
+    units.declaredKnown(at).map(_ => unit)
+
   /** A lesson session's plan: the points due for review, two at most, in the
     * curriculum's order; the series `wordsToPractise`; the lesson of the unit
     * under way, if its point was never practised nor placed (past the last

@@ -4,6 +4,7 @@ import hanamaru.backend.learner.*
 import hanamaru.backend.reference.Dictionary
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.*
+import hanamaru.shared.learner.Grade
 import hanamaru.shared.lessons.*
 
 import java.time.Instant
@@ -216,6 +217,42 @@ final class Units(
     Option.when(acquired.nonEmpty)(acquired -> rest.headOption)
   }
 
+  /** The unit under way, the learner knowing it already: its point, its words
+    * (both ways) and its symbols (read and written), each card not past its
+    * first steps reviewed as known, to be confirmed at its next review, as a
+    * placement does; then left. Refused while its symbols are not known yet
+    * (the kanji not ready).
+    */
+  def declaredKnown(at: Instant): Either[String, Unit] =
+    current.toRight("Every unit is left").flatMap { unit =>
+      unit.symbols.toRight("The kanji are not ready").map { symbols =>
+        val now = standing()
+        def known(kind: ItemKind, key: String, card: CardKind): Unit =
+          if (!now.passed(kind, key, card)) {
+            val _ = learner.reviewed(
+              kind,
+              key,
+              card,
+              Grade.Easy,
+              "known",
+              at,
+              ReviewSource.Declared,
+              toConfirm = true
+            )
+          }
+        known(ItemKind.Grammar, unit.point.id, CardKind.Usage)
+        unit.words.foreach(word =>
+          List(CardKind.Production, CardKind.Meaning)
+            .foreach(known(ItemKind.Word, word.id.toString, _))
+        )
+        symbols.characters.foreach(symbol =>
+          List(CardKind.Reading, CardKind.Writing)
+            .foreach(known(now.kindOf(symbol), symbol, _))
+        )
+        learner.leaveUnits(List(unit.point.id), at)
+      }
+    }
+
   /** Moves the learner on from the unit under way, once it is acquired, and
     * from those right after it acquired too ([[onward]]).
     */
@@ -294,7 +331,8 @@ final case class UnitStanding(
   */
 final case class Standing(cards: Map[(ItemKind, String), List[ItemCard]]) {
 
-  private def passed(kind: ItemKind, key: String, card: CardKind) =
+  /** A card past its first steps. */
+  def passed(kind: ItemKind, key: String, card: CardKind): Boolean =
     cards
       .get((kind, key))
       .exists(_.exists(each => each.kind == card && each.passed))
@@ -307,7 +345,8 @@ final case class Standing(cards: Map[(ItemKind, String), List[ItemCard]]) {
   def practised(point: String): Boolean =
     passed(ItemKind.Grammar, point, CardKind.Usage)
 
-  private def kindOf(symbol: String) =
+  /** What a symbol is: a kana, else a kanji. */
+  def kindOf(symbol: String): ItemKind =
     if (Kana.find(symbol).isDefined) ItemKind.Kana else ItemKind.Kanji
 
   /** A kana or kanji learned: read and written past their first steps. */

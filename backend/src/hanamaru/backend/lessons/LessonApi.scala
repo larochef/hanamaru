@@ -24,6 +24,7 @@ class LessonApi(
     LessonRoutes.unit.handleSuccess(_ => lessons.unit),
     LessonRoutes.recap.handle(recaps.recap),
     LessonRoutes.moveOn.handleSuccess(_ => lessons.movedOn(Instant.now())),
+    LessonRoutes.knownAlready.handle(_ => lessons.knownAlready(Instant.now())),
     LessonRoutes.text.handle(lessons.text),
     LessonRoutes.exercises.handle(exercises.exercises),
     LessonRoutes.freeChoices.handle(_ => free.choices()),

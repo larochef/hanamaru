@@ -37,9 +37,6 @@ enum Page {
   /** A grammar point's lesson. */
   case Lesson(point: String)
 
-  /** The grammar placement test. */
-  case GrammarPlacement
-
   /** My lesson: the unit under way, its grammar reviews due, its words in a
     * series, then its lesson.
     */
@@ -79,7 +76,6 @@ enum Page {
     case Vocabulary              => "/vocabulary"
     case Series                  => "/vocabulary/series"
     case Grammar                 => "/grammar"
-    case GrammarPlacement        => "/grammar/placement"
     case LessonSession           => "/lesson"
     case KanjiChart              => "/kanji"
     case Credits                 => "/credits"
@@ -112,7 +108,6 @@ object Page {
       case List("vocabulary")           => Vocabulary
       case List("vocabulary", "series") => Series
       case List("grammar")              => Grammar
-      case List("grammar", "placement") => GrammarPlacement
       case List("lesson")               => LessonSession
       case List("kanji")                => KanjiChart
       case List("credits")              => Credits

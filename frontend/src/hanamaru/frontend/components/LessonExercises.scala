@@ -487,14 +487,14 @@ class LessonExercises(
 
     override def open: Boolean = free
 
-    override def written: EventStream[AppResult[LessonExercise]] =
+    override def written: EventStream[AppResult[Option[LessonExercise]]] =
       practice.now().fold(EventStream.empty) { id =>
         val index = askedLast.now() + 1
         askedLast.set(index)
         bus.request(AppCommand.LoadFreeExercise(id, index)) {
           case AppEvent.FreeExerciseLoaded(written)
               if written.practice == id && written.index == index =>
-            written.exercise
+            Some(written.exercise)
         }
       }
 

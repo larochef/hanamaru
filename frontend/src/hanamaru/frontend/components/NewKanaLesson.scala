@@ -2,30 +2,28 @@ package hanamaru.frontend.components
 
 import hanamaru.frontend.i18n.Tr
 import hanamaru.frontend.model.*
-import hanamaru.shared.answers.DrawnReviews
 import hanamaru.shared.kana.Kana
-import hanamaru.shared.questions.{AskedFrom, QuestionContext}
-import hanamaru.shared.session.SessionAnswer
-import hanamaru.shared.writing.{WritingAttempt, WritingStep}
+import hanamaru.shared.writing.WritingStep
 
 import com.raquo.laminar.api.L.*
 
-/** A kana met for the first time in a session: shown stroke by stroke, then,
-  * with the stylus, written over its model and from memory, the first review of
-  * its writing; without it, read, the first review of its reading.
+/** A kana met for the first time in a session, before it is asked: shown stroke
+  * by stroke, then, with the stylus, written over its model; then `introduced`,
+  * for it to be asked, written from memory with the stylus, else read, as every
+  * kana is.
   */
-class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
-    extends ExerciseStep {
+class NewKanaLesson(
+    bus: AppBus,
+    kana: Kana,
+    stylus: Boolean,
+    introduced: () => Unit
+) extends ExerciseStep {
 
   private enum Stage {
-    case Shown, Guided, FromMemory, Read
-    case Written(attempt: WritingAttempt)
+    case Shown, Guided
   }
 
   private val stage = Var(Stage.Shown)
-
-  private def answer(sessionAnswer: SessionAnswer): Unit =
-    bus.send(AppCommand.AnswerSession(session, sessionAnswer))
 
   private def heading: HtmlElement = div(
     cls := "character-heading",
@@ -49,10 +47,7 @@ class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
         StrokesStep(
           bus,
           kana.character,
-          StrokeDemonstration(
-            _,
-            DrawingEnd.GoOnAnyTime(() => stage.set(Stage.Read))
-          )
+          StrokeDemonstration(_, DrawingEnd.GoOnAnyTime(introduced))
         )
     StepOf(div(heading, shownHow.node), shownHow.actions)
   }
@@ -65,7 +60,7 @@ class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
         bus,
         _,
         WritingStep.Guided,
-        DrawingEnd.GoOnOnceWritten(() => stage.set(Stage.FromMemory))
+        DrawingEnd.GoOnOnceWritten(introduced)
       )
     )
     StepOf(
@@ -81,83 +76,9 @@ class NewKanaLesson(bus: AppBus, session: Long, kana: Kana, stylus: Boolean)
     )
   }
 
-  private def fromMemory: ExerciseStep = {
-    val writing = StrokesStep(
-      bus,
-      kana.character,
-      strokes => {
-        val exercise = WritingExercise(
-          bus,
-          strokes,
-          WritingStep.FromMemory,
-          end = DrawingEnd.Done,
-          showCorrection = false
-        )
-        StepOf(
-          exercise.node.amend(
-            exercise.attempts --> (attempt => stage.set(Stage.Written(attempt)))
-          ),
-          exercise.actions
-        )
-      }
-    )
-    StepOf(
-      div(
-        p(
-          cls := "placement-prompt",
-          Tr("Now from memory:", "Maintenant de mémoire :")
-        ),
-        KanaReading(kana, "placement-reading"),
-        writing.node
-      ),
-      writing.actions
-    )
-  }
-
-  private def written(attempt: WritingAttempt): ExerciseStep = {
-    val review = DrawnReviews.review(attempt)
-    StepOf(
-      AnswerResult(
-        bus,
-        review,
-        KanaReading(kana, "placement-reading"),
-        List(attempt),
-        QuestionContext(
-          AskedFrom.Correction,
-          task = Some(
-            s"Write the new kana ${kana.character} (${kana.romaji}) from memory"
-          ),
-          verdict = Some(AnswerResult.told(review))
-        )
-      ).node,
-      Val(
-        ExerciseFrame.Actions.Judged(
-          review.judgement,
-          () => answer(SessionAnswer.Writing(attempt)),
-          Nil
-        )
-      )
-    )
-  }
-
-  private def read: ExerciseStep = {
-    val question = ReadingQuestion(kana)
-    StepOf(
-      question.node.amend(
-        question.answers.map(reading =>
-          SessionAnswer.Reading(kana.character, reading.typed, reading.millis)
-        ) --> (answer(_))
-      ),
-      question.actions
-    )
-  }
-
   private val steps = StepsOf(stage.signal.map {
-    case Stage.Shown            => shown
-    case Stage.Guided           => guided
-    case Stage.FromMemory       => fromMemory
-    case Stage.Written(attempt) => written(attempt)
-    case Stage.Read             => read
+    case Stage.Shown  => shown
+    case Stage.Guided => guided
   })
 
   val actions: Signal[ExerciseFrame.Actions] = steps.actions

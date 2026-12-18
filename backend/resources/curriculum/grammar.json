@@ -19,10 +19,6 @@
     ],
     "theme": "Les gens et les métiers",
     "words": ["学生", "先生", "医者", "会社員", "日本人", "人|ひと", "友達", "男", "女", "子供", "大人", "留学生", "大学", "本"],
-    "placement": [
-      { "sentence": "学生＿。", "french": "Je suis étudiant.", "choices": ["です", "ます", "を"], "answer": "です" },
-      { "sentence": "先生＿。", "french": "C'est le professeur.", "choices": ["です", "を", "の"], "answer": "です" }
-    ],
     "signature": [[{ "form": "です" }]]
   },
   {
@@ -45,10 +41,6 @@
     ],
     "theme": "Se présenter",
     "words": ["私|わたし", "あなた", "名前", "国", "日本", "日本語", "英語", "言葉", "大学生", "家族", "仕事", "会社", "銀行", "さん#1005340"],
-    "placement": [
-      { "sentence": "私＿学生です。", "french": "Je suis étudiant.", "choices": ["は", "を", "へ"], "answer": "は" },
-      { "sentence": "田中さん＿医者です。", "french": "Monsieur Tanaka est médecin.", "choices": ["は", "で", "を"], "answer": "は" }
-    ],
     "signature": [[{ "form": "は", "pos": "助詞,係助詞" }]]
   },
   {
@@ -72,10 +64,6 @@
     ],
     "theme": "Les questions",
     "words": ["何|なに", "誰", "いつ", "どこ", "どう", "いくら", "はい", "いいえ", "そう#2137720", "本当", "答え", "分かる"],
-    "placement": [
-      { "sentence": "学生です＿。", "french": "Vous êtes étudiant ?", "choices": ["か", "は", "の"], "answer": "か" },
-      { "sentence": "田中さんは先生です＿。", "french": "Monsieur Tanaka est-il professeur ?", "choices": ["か", "を", "へ"], "answer": "か" }
-    ],
     "signature": [[{ "form": "か", "pos": "助詞,終助詞" }]]
   },
   {
@@ -99,10 +87,6 @@
     ],
     "theme": "La famille",
     "words": ["父", "母", "兄", "姉", "弟", "妹", "両親", "兄弟", "お父さん", "お母さん", "お兄さん", "お姉さん", "車"],
-    "placement": [
-      { "sentence": "私＿本です。", "french": "C'est mon livre.", "choices": ["の", "は", "を"], "answer": "の" },
-      { "sentence": "日本語＿先生です。", "french": "C'est le professeur de japonais.", "choices": ["の", "を", "か"], "answer": "の" }
-    ],
     "signature": [[{ "form": "の", "pos": "助詞,格助詞" }]]
   },
   {
@@ -122,10 +106,6 @@
     ],
     "theme": "Les animaux et la nature",
     "words": ["犬", "猫", "鳥", "魚", "花", "木", "山", "川", "海", "空|そら", "池", "森|もり", "林|はやし", "石|いし", "虫|むし", "馬|うま", "羽|はね", "草|くさ"],
-    "placement": [
-      { "sentence": "私＿学生です。", "french": "Moi aussi, je suis étudiant.", "choices": ["も", "は", "の"], "answer": "も" },
-      { "sentence": "山田さん＿日本人です。", "french": "Madame Yamada aussi est japonaise.", "choices": ["も", "を", "へ"], "answer": "も" }
-    ],
     "signature": [[{ "form": "も", "pos": "助詞,係助詞" }]]
   },
   {
@@ -148,10 +128,6 @@
     ],
     "theme": "Les objets",
     "words": ["傘", "鞄", "時計", "鉛筆", "ペン", "机", "椅子", "辞書", "新聞", "雑誌", "写真", "手紙", "電話", "ノート", "財布"],
-    "placement": [
-      { "sentence": "＿は本です。", "french": "Ceci est un livre.", "choices": ["これ", "この", "ここ"], "answer": "これ" },
-      { "sentence": "＿人は先生です。", "french": "Cette personne est professeur.", "choices": ["この", "これ", "ここ"], "answer": "この" }
-    ],
     "signature": [[{ "forms": ["これ", "それ", "あれ", "どれ", "この", "その", "あの", "どの", "ここ", "そこ", "あそこ", "どこ"] }]]
   },
   {
@@ -176,10 +152,6 @@
     "theme": "La journée",
     "words": ["起きる", "寝る", "行く", "来る", "帰る", "休む", "働く", "勉強", "毎日", "毎朝", "毎晩", "朝", "晩", "夜", "そして", "それから", "よく", "夕方"],
     "text": false,
-    "placement": [
-      { "sentence": "明日、行き＿。", "french": "Demain, j'y vais.", "choices": ["ます", "です", "か"], "answer": "ます" },
-      { "sentence": "田中さんは毎日来＿。", "french": "Monsieur Tanaka vient tous les jours.", "choices": ["ます", "です", "ません"], "answer": "ます" }
-    ],
     "signature": [[{ "form": "ます", "conjugation": "終止形" }]]
   },
   {
@@ -202,10 +174,6 @@
     ],
     "theme": "Manger et boire",
     "words": ["食べる", "飲む", "買う", "読む", "水", "お茶", "コーヒー", "パン", "ご飯", "肉", "野菜", "果物", "牛乳", "卵", "料理", "麦茶"],
-    "placement": [
-      { "sentence": "水＿飲みます。", "french": "Je bois de l'eau.", "choices": ["を", "へ", "の"], "answer": "を" },
-      { "sentence": "本＿読みます。", "french": "Je lis un livre.", "choices": ["を", "に", "か"], "answer": "を" }
-    ],
     "signature": [[{ "form": "を", "pos": "助詞,格助詞" }]]
   },
   {
@@ -228,10 +196,6 @@
     ],
     "theme": "La ville",
     "words": ["学校", "駅", "病院", "郵便局", "図書館", "店", "家|いえ", "公園", "デパート", "喫茶店", "映画館", "ホテル", "町", "道", "市|し", "工場", "入口|いりぐち", "出口", "田舎"],
-    "placement": [
-      { "sentence": "学校＿行きます。", "french": "Je vais à l'école.", "choices": ["へ", "を", "の"], "answer": "へ" },
-      { "sentence": "私は家＿帰ります。", "french": "Je rentre à la maison.", "choices": ["に", "の", "を"], "answer": "に" }
-    ],
     "signature": [
       [{ "form": "へ", "pos": "助詞,格助詞" }],
       [{ "form": "に", "pos": "助詞,格助詞" }]
@@ -258,10 +222,6 @@
     ],
     "theme": "Les jours et les semaines",
     "words": ["昨日", "今日", "明日", "今|いま", "先週", "今週", "来週", "去年", "今年", "来年", "週末", "毎週", "昼", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日", "今月", "来月", "先月"],
-    "placement": [
-      { "sentence": "昨日、学校へ行き＿。", "french": "Hier, je suis allé à l'école.", "choices": ["ました", "ます", "ません"], "answer": "ました" },
-      { "sentence": "肉を食べ＿。", "french": "Je ne mange pas de viande.", "choices": ["ません", "ます", "ました"], "answer": "ません" }
-    ],
     "signature": [
       [{ "form": "ます" }, { "form": "ぬ" }],
       [{ "form": "ます" }, { "form": "た" }],
@@ -288,10 +248,6 @@
     ],
     "theme": "Les pays et les langues",
     "words": ["外国", "外国人", "アメリカ", "中国", "フランス", "イギリス", "ドイツ", "中国語", "日本人", "国", "言葉", "アメリカ人", "フランス人", "中国人"],
-    "placement": [
-      { "sentence": "学生＿。", "french": "Je ne suis pas étudiant.", "choices": ["ではありません", "です", "ません"], "answer": "ではありません" },
-      { "sentence": "これは私の本＿。", "french": "Ce n'est pas mon livre.", "choices": ["ではありません", "です", "ですか"], "answer": "ではありません" }
-    ],
     "signature": [
       [{ "form": "で", "pos": "助詞,格助詞" }, { "form": "は", "pos": "助詞,係助詞" }, { "form": "ある" }, { "form": "ます" }, { "form": "ぬ" }],
       [{ "form": "だ", "conjugation": "連用形-一般" }, { "form": "は", "pos": "助詞,係助詞" }, { "form": "ある" }, { "form": "ます" }, { "form": "ぬ" }],
@@ -319,10 +275,6 @@
     ],
     "theme": "Les adjectifs en い",
     "words": ["大きい", "小さい", "高い", "安い", "低い", "新しい", "古い", "いい", "悪い", "面白い", "つまらない", "難しい", "易しい", "美味しい", "忙しい", "楽しい", "とても", "少し"],
-    "placement": [
-      { "sentence": "＿車です。", "french": "C'est une grande voiture.", "choices": ["おおきい", "おおきいな", "おおきいの"], "answer": "おおきい" },
-      { "sentence": "この本は＿。", "french": "Ce livre est intéressant.", "choices": ["おもしろいです", "おもしろいな", "おもしろいを"], "answer": "おもしろいです" }
-    ],
     "signature": [[{ "pos": "形容詞,一般" }]]
   },
   {
@@ -346,10 +298,6 @@
     ],
     "theme": "Les adjectifs en な",
     "words": ["静か", "賑やか", "綺麗", "有名", "親切", "元気", "便利", "暇", "好き", "嫌い", "上手", "下手", "大切", "大丈夫"],
-    "placement": [
-      { "sentence": "＿部屋です。", "french": "C'est une pièce calme.", "choices": ["しずかな", "しずか", "しずかの"], "answer": "しずかな" },
-      { "sentence": "有名＿人です。", "french": "C'est quelqu'un de célèbre.", "choices": ["な", "い", "を"], "answer": "な" }
-    ],
     "signature": [
       [{ "pos": "形状詞,一般" }, { "form": "だ", "conjugation": "連体形" }],
       [{ "pos": "形状詞,一般" }]
@@ -375,10 +323,6 @@
     ],
     "theme": "Les transports",
     "words": ["電車", "バス", "車", "自転車", "飛行機", "タクシー", "地下鉄", "船", "歩く", "乗る", "降りる", "箸", "手", "切符"],
-    "placement": [
-      { "sentence": "図書館＿勉強します。", "french": "J'étudie à la bibliothèque.", "choices": ["で", "を", "の"], "answer": "で" },
-      { "sentence": "電車＿来ました。", "french": "Je suis venu en train.", "choices": ["で", "の", "を"], "answer": "で" }
-    ],
     "signature": [[{ "form": "で", "pos": "助詞,格助詞", "notFollowedBy": [{ "form": "は", "pos": "助詞,係助詞" }, { "form": "ある" }] }]]
   },
   {
@@ -401,10 +345,6 @@
     ],
     "theme": "La maison",
     "words": ["部屋", "台所", "窓", "ドア", "庭", "階段", "ベッド", "テレビ", "冷蔵庫", "上|うえ", "下|した", "中|なか", "外|そと", "前|まえ", "後ろ", "隣", "ある", "いる#1577980"],
-    "placement": [
-      { "sentence": "部屋に猫が＿。", "french": "Il y a un chat dans la chambre.", "choices": ["います", "あります", "です"], "answer": "います" },
-      { "sentence": "机の上に本が＿。", "french": "Il y a un livre sur la table.", "choices": ["あります", "います", "です"], "answer": "あります" }
-    ],
     "signature": [
       [{ "form": "が", "pos": "助詞,格助詞" }, { "forms": ["ある", "いる"] }],
       [{ "form": "が", "pos": "助詞,格助詞" }]
@@ -431,10 +371,6 @@
     ],
     "theme": "Décrire : quelle taille, quel genre",
     "words": ["大きな", "小さな", "こんな", "そんな", "あんな", "どんな", "色々"],
-    "placement": [
-      { "sentence": "＿木があります。", "french": "Il y a un grand arbre.", "choices": ["おおきな", "おおきだ", "おおきの"], "answer": "おおきな", "written": "大きな" },
-      { "sentence": "＿人ですか。", "french": "Quel genre de personne est-ce ?", "choices": ["どんな", "どう", "どこ"], "answer": "どんな" }
-    ],
     "signature": [[{ "forms": ["大きな", "小さな", "こんな", "そんな", "あんな", "どんな"], "pos": "連体詞" }]]
   },
   {
@@ -460,10 +396,6 @@
     ],
     "theme": "Les nombres et l'heure",
     "words": ["一|いち", "二|に", "三|さん", "四|よん", "五|ご", "六|ろく", "七|なな", "八|はち", "九|きゅう", "十|じゅう", "百", "千", "時間", "半", "午前", "午後", "何時", "万|まん", "分|ふん"],
-    "placement": [
-      { "sentence": "毎朝七時＿起きます。", "french": "Je me lève à sept heures tous les matins.", "choices": ["に", "を", "で"], "answer": "に" },
-      { "sentence": "九時＿学校へ行きます。", "french": "Je vais à l'école à neuf heures.", "choices": ["に", "の", "を"], "answer": "に" }
-    ],
     "signature": [
       [{ "pos": "名詞,数詞" }, { "forms": ["時", "時半", "分", "半"] }, { "form": "に", "pos": "助詞,格助詞" }],
       [{ "form": "何時" }, { "form": "に", "pos": "助詞,格助詞" }]
@@ -480,7 +412,8 @@
       "Le passé négatif combine les deux : さむくなかったです, « il ne faisait pas froid ». です reste à la fin, inchangé, pour la politesse.",
       "いい (bon) est irrégulier : il se conjugue à partir de よい. よくないです, « ce n'est pas bien » ; よかったです, « c'était bien ».",
       "Les adjectifs en な, eux, se conjuguent comme les noms : しずかでした (c'était calme), しずかではありません (ce n'est pas calme), しずかではありませんでした (ce n'était pas calme).",
-      "Pour nuancer un négatif, on place あまり ou ぜんぜん devant l'adjectif ou le verbe. あまり adoucit : あまり さむくないです, « il ne fait pas très froid » ; あまり たべません, « je ne mange pas beaucoup ». ぜんぜん renforce : ぜんぜん さむくないです, « il ne fait pas froid du tout ». Les deux vont avec un négatif : あまり さむいです ne se dit pas. ぜんぜん suivi d'un affirmatif (ぜんぜん だいじょうぶ, « ça va très bien ») s'entend dans la langue familière, mais pas dans un japonais poli."
+      "Pour nuancer un négatif, on place あまり ou ぜんぜん devant l'adjectif ou le verbe. あまり adoucit : あまり さむくないです, « il ne fait pas très froid » ; あまり たべません, « je ne mange pas beaucoup ». ぜんぜん renforce : ぜんぜん さむくないです, « il ne fait pas froid du tout ». Les deux vont avec un négatif : あまり さむいです ne se dit pas. ぜんぜん suivi d'un affirmatif (ぜんぜん だいじょうぶ, « ça va très bien ») s'entend dans la langue familière, mais pas dans un japonais poli.",
+      "よく est aussi un adverbe, tiré de いい : devant un verbe, il veut dire « bien » (よく ねました, « j'ai bien dormi ») ou « souvent » (よく いきます). Devant un nom, c'est いい : いい てんき, « du beau temps ». « Bon » pour un nom, いい ; « bien » pour un verbe, よく. よい, enfin, est le même mot que いい, plus écrit : いい てんき et よい てんき disent la même chose."
     ],
     "examples": [
       { "japanese": "今日は寒くないです。", "french": "Aujourd'hui, il ne fait pas froid." },
@@ -491,10 +424,6 @@
     ],
     "theme": "Le temps qu'il fait et les saisons",
     "words": ["天気", "雨", "雪", "風", "晴れ", "曇り", "春", "夏", "秋", "冬", "暑い", "寒い", "暖かい", "涼しい", "降る", "あまり", "全然", "でも", "良い|よい"],
-    "placement": [
-      { "sentence": "昨日は＿です。", "french": "Hier, il faisait chaud.", "choices": ["あつかった", "あつい", "あつくない"], "answer": "あつかった" },
-      { "sentence": "今日は＿です。", "french": "Aujourd'hui, il ne fait pas froid.", "choices": ["さむくない", "さむい", "さむかった"], "answer": "さむくない" }
-    ],
     "signature": [
       [{ "pos": "形容詞,一般", "conjugation": "連用形" }, { "form": "ない" }],
       [{ "pos": "形容詞", "conjugation": "連用形-促音便" }, { "form": "た" }]
@@ -510,20 +439,18 @@
       "Pour enchaîner deux adjectifs, le premier prend une forme de liaison, comme un « et ». Pour les adjectifs en い, い devient くて : あかるい → あかるくて. この へやは あかるくて、ひろいです, « cette chambre est claire et grande ».",
       "Les adjectifs en な, et les noms, prennent で : しずかで、きれいです, « c'est calme et joli ».",
       "La forme de liaison ne dit ni le temps ni la politesse : c'est la fin de la phrase qui les porte. あかるくて、ひろかったです, « c'était clair et grand ».",
-      "いい devient よくて, comme pour ses autres formes."
+      "いい devient よくて, comme pour ses autres formes.",
+      "Les couleurs. Six ont un adjectif en い, qui se place devant un nom ou finit la phrase comme les autres : あかい (rouge), あおい (bleu), しろい (blanc), くろい (noir), きいろい (jaune), ちゃいろい (marron). あかい くるま, くるまは あかいです. Chacune a aussi un nom, sans le い final, pour parler de la couleur elle-même : あかが すきです, « j'aime le rouge ». Les autres couleurs ne sont que des noms : みどり (vert), むらさき (violet), ピンク (rose), オレンジ (orange). Devant un autre nom, elles prennent の, comme tout nom : みどりの かさ, « un parapluie vert » ; en fin de phrase, です : かさは みどりです. On ne dit jamais みどりい ni みどりな."
     ],
     "examples": [
       { "japanese": "この部屋は明るくて、広いです。", "french": "Cette chambre est claire et grande." },
       { "japanese": "赤くて大きい車です。", "french": "C'est une grande voiture rouge." },
       { "japanese": "ここは静かで、きれいです。", "french": "Ici, c'est calme et joli." },
-      { "japanese": "この鞄は安くて、軽いです。", "french": "Ce sac est bon marché et léger." }
+      { "japanese": "この鞄は安くて、軽いです。", "french": "Ce sac est bon marché et léger." },
+      { "japanese": "緑の傘は軽くて、便利です。", "french": "Le parapluie vert est léger et pratique." }
     ],
     "theme": "Les couleurs et les formes",
-    "words": ["色", "赤い", "青い", "白い", "黒い", "黄色い", "茶色", "緑", "明るい", "暗い", "長い", "短い", "広い", "狭い", "軽い", "重い", "赤", "丸い"],
-    "placement": [
-      { "sentence": "この部屋は＿広いです。", "french": "Cette chambre est claire et grande.", "choices": ["あかるくて", "あかるい", "あかるいで"], "answer": "あかるくて" },
-      { "sentence": "ここは静か＿きれいです。", "french": "Ici, c'est calme et joli.", "choices": ["で", "と", "な"], "answer": "で" }
-    ],
+    "words": ["色", "赤い", "青い", "白い", "黒い", "黄色い", "茶色", "緑", "青|あお", "白|しろ", "黒|くろ", "黄色|きいろ", "明るい", "暗い", "長い", "短い", "広い", "狭い", "軽い", "重い", "赤", "丸い", "ピンク", "オレンジ", "紫"],
     "signature": [
       [{ "pos": "形容詞", "conjugation": "連用形" }, { "form": "て", "pos": "助詞,接続助詞" }],
       [{ "pos": "形状詞,一般" }, { "form": "だ", "conjugation": "連用形-一般", "notFollowedBy": [{ "form": "は", "pos": "助詞,係助詞" }] }]
@@ -539,7 +466,8 @@
       "Pour dire ce qu'on veut faire, on remplace ます par たい : みます → みたいです, « je veux voir » ; いきます → いきたいです, « je veux y aller ».",
       "たい se conjugue comme un adjectif en い : みたくないです (je ne veux pas voir), みたかったです (je voulais voir).",
       "Il dit l'envie de celui qui parle, ou la demande à celui qui écoute : なにを たべたいですか, « que voulez-vous manger ? ». Pour l'envie d'une autre personne, le japonais emploie d'autres tournures, plus loin.",
-      "Pour vouloir une chose (et non une action), on emploie ほしい : くるまが ほしいです, « je veux une voiture »."
+      "Pour vouloir une chose (et non une action), on emploie ほしい : くるまが ほしいです, « je veux une voiture ».",
+      "ほしい, « vouloir (une chose) », est un adjectif en い, et la chose voulue prend が : あたらしい くるまが ほしいです. Il dit ce que veut celui qui parle ; pour une autre personne, on évite de l'employer seul."
     ],
     "examples": [
       { "japanese": "映画を見たいです。", "french": "Je veux voir un film." },
@@ -549,10 +477,6 @@
     ],
     "theme": "Les loisirs",
     "words": ["映画", "音楽", "歌", "旅行", "買い物", "スポーツ", "泳ぐ", "遊ぶ", "見る", "聞く", "撮る", "歌う", "休み", "趣味", "欲しい", "たくさん", "もっと", "番組"],
-    "placement": [
-      { "sentence": "映画を見＿です。", "french": "Je veux voir un film.", "choices": ["たい", "ます", "ました"], "answer": "たい" },
-      { "sentence": "日本へ行き＿です。", "french": "Je veux aller au Japon.", "choices": ["たい", "ましょう", "ます"], "answer": "たい" }
-    ],
     "signature": [[{ "form": "たい", "pos": "助動詞" }]]
   },
   {
@@ -564,7 +488,8 @@
     "explanation": [
       "Pour dire qu'on va quelque part pour y faire quelque chose, on prend le verbe en ます sans ます (かいます → かい), puis に, puis 行きます, 来ます ou 帰ります : かいに行きます, « je vais acheter ».",
       "Le verbe garde ce qui le complète : 本をかりに行きます, « je vais emprunter un livre ». Le lieu se dit avant, avec へ ou に, comme d'habitude : 図書かんへ本をかりに行きます.",
-      "Avec un nom d'action, celui qui se dit aussi avec します (かいもの, りょこう, 花見), on met le nom seul devant に : かいものに行きます, « je vais faire les courses »."
+      "Avec un nom d'action, celui qui se dit aussi avec します (かいもの, りょこう, 花見), on met le nom seul devant に : かいものに行きます, « je vais faire les courses ».",
+      "かりる, « emprunter » : la personne à qui l'on emprunte prend に ou から : ともだちに ほんを かります."
     ],
     "examples": [
       { "japanese": "図書館へ本を借りに行きます。", "french": "Je vais à la bibliothèque emprunter un livre." },
@@ -574,10 +499,6 @@
     ],
     "theme": "Les sorties : où l'on va, pour quoi faire",
     "words": ["迎える", "借りる", "花見", "見物", "プール", "動物園", "美術館", "コンビニ"],
-    "placement": [
-      { "sentence": "本を借り＿行きます。", "french": "Je vais emprunter un livre.", "choices": ["に", "を", "で"], "answer": "に" },
-      { "sentence": "友達を＿に行きます。", "french": "Je vais chercher mon ami.", "choices": ["むかえ", "むかえる", "むかえて"], "answer": "むかえ", "written": "迎え" }
-    ],
     "signature": [
       [{ "pos": "動詞", "conjugation": "連用形" }, { "form": "に", "pos": "助詞,格助詞" }, { "forms": ["行く", "来る", "帰る"] }],
       [{ "pos": "名詞,普通名詞,サ変可能" }, { "form": "に", "pos": "助詞,格助詞" }, { "forms": ["行く", "来る", "帰る"] }]
@@ -604,10 +525,6 @@
     ],
     "theme": "Les sorties",
     "words": ["一緒", "会う", "待つ", "散歩", "今晩", "誕生日", "パーティー", "約束", "晩ご飯", "朝ご飯", "昼ご飯", "ええ", "ちょっと"],
-    "placement": [
-      { "sentence": "一緒に帰り＿。", "french": "Rentrons ensemble.", "choices": ["ましょう", "ません", "たいです"], "answer": "ましょう" },
-      { "sentence": "コーヒーを飲み＿。", "french": "Vous ne voulez pas boire un café ?", "choices": ["ませんか", "ます", "ました"], "answer": "ませんか" }
-    ],
     "signature": [
       [{ "form": "ます", "conjugation": "意志推量形" }],
       [{ "form": "ます" }, { "form": "ぬ" }, { "form": "か", "pos": "助詞,終助詞" }]
@@ -621,9 +538,10 @@
     "requires": ["masu", "wo"],
     "explanation": [
       "La forme en て est une forme du verbe qui sert à le relier à la suite : demander, enchaîner, dire ce qui est en cours. Elle se forme à partir de la forme en ます, selon le groupe du verbe.",
-      "Les verbes se partagent en groupes. Dans le premier, ます est simplement remplacé par て : たべます → たべて, みます → みて, おきます → おきて. La plupart des verbes dont la forme en ます finit par un son en « é » (たべます, ねます, あけます) en sont, mais pas tous : il faut le retenir avec le verbe. Deux verbes sont irréguliers : します → して, きます → きて.",
+      "Les verbes se partagent en groupes. Dans le premier, ます est simplement remplacé par て : たべます → たべて, みます → みて, おきます → おきて. Tout verbe dont la forme en ます a un son en « é » juste avant ます (たべます, ねます, あけます) en est. Avec un son en « i », il faut le retenir avec le verbe : みます, おきます en sont (みて, おきて), mais のみます, かきます sont de l'autre groupe (のんで, かいて). Deux verbes sont irréguliers : します → して, きます → きて.",
       "Dans l'autre groupe, la fin change selon la dernière syllabe avant ます : き → いて (かきます → かいて), ぎ → いで (いそぎます → いそいで), ち, り, い → って (まちます → まって, かえります → かえって, かいます → かって), み, び, に → んで (のみます → のんで, よびます → よんで), し → して (はなします → はなして). Une exception : いきます → いって.",
-      "Suivie de ください, elle demande poliment : ここに なまえを かいてください, « écrivez votre nom ici, s'il vous plaît ». C'est l'« impératif » poli : le vrai impératif japonais est brusque, et rare."
+      "Suivie de ください, elle demande poliment : ここに なまえを かいてください, « écrivez votre nom ici, s'il vous plaît ». C'est l'« impératif » poli : le vrai impératif japonais est brusque, et rare.",
+      "Quelques verbes ont leur particule : すわる prend に, le siège où l'on s'assoit (いすに すわってください) ; avec おしえる, la personne à qui l'on enseigne prend に (ともだちに えいごを おしえます)."
     ],
     "examples": [
       { "japanese": "ここに名前を書いてください。", "french": "Écrivez votre nom ici, s'il vous plaît." },
@@ -633,10 +551,6 @@
     ],
     "theme": "En classe",
     "words": ["書く", "言う", "話す", "教える", "見せる", "座る", "立つ", "開ける", "閉める", "宿題", "教室", "練習", "質問", "ゆっくり", "もう一度", "紙", "漢字"],
-    "placement": [
-      { "sentence": "ここに名前を書いて＿。", "french": "Écrivez votre nom ici, s'il vous plaît.", "choices": ["ください", "です", "ました"], "answer": "ください" },
-      { "sentence": "ちょっと＿ください。", "french": "Attendez un instant, s'il vous plaît.", "choices": ["まって", "まち", "まつ"], "answer": "まって" }
-    ],
     "signature": [[{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "くださる" }]]
   },
   {
@@ -649,7 +563,9 @@
       "La forme en て suivie de います dit d'abord une action en cours : いま、あめが ふっています, « il pleut en ce moment » ; ほんを よんでいます, « je suis en train de lire ».",
       "Elle dit aussi un état qui dure, résultat d'une action passée : けっこんしています, « je suis marié » ; とうきょうに すんでいます, « j'habite à Tokyo ».",
       "Elle dit enfin une habitude, un métier : ぎんこうで はたらいています, « je travaille dans une banque ».",
-      "しる (connaître) s'emploie à cette forme : しっていますか, « vous connaissez ? ». La réponse négative, elle, est しりません."
+      "しる (connaître) s'emploie à cette forme : しっていますか, « vous connaissez ? ». La réponse négative, elle, est しりません.",
+      "すむ, « habiter », prend に et non で, et se dit presque toujours à la forme en ている : とうきょうに すんでいます, « j'habite à Tokyo ».",
+      "もっています veut dire « avoir, posséder », pas seulement « tenir en main » : くるまを もっています, « j'ai une voiture »."
     ],
     "examples": [
       { "japanese": "田中さんは東京に住んでいます。", "french": "Monsieur Tanaka habite à Tokyo." },
@@ -659,10 +575,6 @@
     ],
     "theme": "La vie de tous les jours",
     "words": ["住む", "知る", "結婚", "持つ", "着る", "使う", "作る", "売る", "住所", "東京", "社長", "生活", "服"],
-    "placement": [
-      { "sentence": "田中さんは東京に住んで＿。", "french": "Monsieur Tanaka habite à Tokyo.", "choices": ["います", "あります", "ください"], "answer": "います" },
-      { "sentence": "今、雨が降って＿。", "french": "Il pleut en ce moment.", "choices": ["います", "あります", "です"], "answer": "います" }
-    ],
     "signature": [[{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "いる" }]]
   },
   {
@@ -675,7 +587,9 @@
       "Chaque verbe a une forme simple, celle qu'on trouve dans le dictionnaire : いく, たべる, みる, する, くる. C'est la forme en ます sans politesse, et elle sert à construire beaucoup de tournures.",
       "Pour la retrouver depuis la forme en ます : dans le groupe de たべます, on remplace ます par る (たべる, みる, おきる) ; dans l'autre, la syllabe en « i » devient la syllabe en « ou » de la même ligne : かきます → かく, のみます → のむ, かえります → かえる, かいます → かう, まちます → まつ, はなします → はなす. します → する, きます → くる.",
       "Suivie de ことが できます, elle dit ce qu'on sait ou peut faire : およぐことが できます, « je sais nager ». こと fait du verbe un nom : « la chose de nager est possible ».",
-      "Avec un nom, できます suffit : にほんごが できます, « je parle japonais » (le japonais m'est possible)."
+      "Avec un nom, できます suffit : にほんごが できます, « je parle japonais » (le japonais m'est possible).",
+      "« Jouer » se dit de plusieurs façons : d'un instrument à cordes ou à clavier, ひく (ピアノを ひく) ; d'un sport, する (テニスを する) ; あそぶ ne se dit ni d'un sport ni d'un instrument : c'est s'amuser.",
+      "ひとりで, « seul, tout seul », et じぶんで, « soi-même », prennent で : ひとりで りょうりが できます."
     ],
     "examples": [
       { "japanese": "私は泳ぐことができます。", "french": "Je sais nager." },
@@ -685,10 +599,6 @@
     ],
     "theme": "Ce qu'on sait faire",
     "words": ["できる", "運転", "ピアノ", "ギター", "弾く", "走る", "スキー", "テニス", "サッカー", "自分", "一人", "外国語", "天才"],
-    "placement": [
-      { "sentence": "私は泳ぐ＿できます。", "french": "Je sais nager.", "choices": ["ことが", "のを", "が"], "answer": "ことが" },
-      { "sentence": "日本語を話す＿ができます。", "french": "Je sais parler japonais.", "choices": ["こと", "もの", "ところ"], "answer": "こと" }
-    ],
     "signature": [[{ "pos": "動詞", "conjugation": "連体形" }, { "form": "こと" }, { "form": "が", "pos": "助詞,格助詞" }, { "form": "できる" }]]
   },
   {
@@ -701,7 +611,9 @@
       "La forme en ない est le négatif simple, sans politesse : いかない (je ne vais pas), たべない (je ne mange pas). Elle se forme sur la forme du dictionnaire.",
       "Dans le groupe de たべる, on remplace る par ない : たべない, みない, おきない. Dans l'autre, la syllabe en « ou » devient la syllabe en « a » de la même ligne : かく → かかない, のむ → のまない, まつ → またない ; mais une fin en う devient わ : かう → かわない. する → しない, くる → こない, et ある → ない.",
       "Suivie de でください, elle demande poliment de ne pas faire : ここで たばこを すわないでください, « ne fumez pas ici, s'il vous plaît ».",
-      "ない se conjugue comme un adjectif en い : いかなかった (je ne suis pas allé), en style simple."
+      "ない se conjugue comme un adjectif en い : いかなかった (je ne suis pas allé), en style simple.",
+      "Pour dire qu'on a mal : la partie du corps prend が, suivie de いたい : あたまが いたいです, « j'ai mal à la tête ».",
+      "Pour un médicament, on « boit » : くすりを のむ. La fièvre, on l'« a » avec ある : ねつが あります. Un rhume, on l'« attrape » : かぜを ひく."
     ],
     "examples": [
       { "japanese": "ここで煙草を吸わないでください。", "french": "Ne fumez pas ici, s'il vous plaît." },
@@ -711,10 +623,6 @@
     ],
     "theme": "La santé",
     "words": ["病気", "薬", "風邪", "熱", "頭", "お腹", "痛い", "煙草", "吸う", "心配", "無理", "危ない", "忘れる", "気分"],
-    "placement": [
-      { "sentence": "ここで煙草を吸わ＿ください。", "french": "Ne fumez pas ici, s'il vous plaît.", "choices": ["ないで", "て", "なくて"], "answer": "ないで" },
-      { "sentence": "心配し＿ください。", "french": "Ne vous inquiétez pas.", "choices": ["ないで", "て", "ます"], "answer": "ないで" }
-    ],
     "signature": [[{ "pos": "動詞", "conjugation": "未然形" }, { "form": "ない", "pos": "助動詞" }]]
   },
   {
@@ -727,7 +635,9 @@
       "La forme en た est le passé simple, sans politesse : いった (je suis allé), たべた (j'ai mangé). Elle se forme exactement comme la forme en て, avec た au lieu de て : たべて → たべた, かいて → かいた, のんで → のんだ, いって → いった.",
       "Suivie de ことが あります, elle dit une expérience : ふじさんに のぼったことが あります, « je suis déjà monté sur le mont Fuji ». Au négatif : 〜たことが ありません, « je n'ai jamais… ».",
       "Pour demander à quelqu'un s'il a déjà fait quelque chose : 〜たことが ありますか.",
-      "Elle sert aussi, seule, au style familier entre amis : きのう、えいがを みた, « hier, j'ai vu un film » (au lieu de みました)."
+      "Elle sert aussi, seule, au style familier entre amis : きのう、えいがを みた, « hier, j'ai vu un film » (au lieu de みました).",
+      "とまる, « loger, passer la nuit », prend に : ホテルに とまりました.",
+      "かい compte les fois. Certains nombres changent : いっかい, にかい, さんかい, よんかい, ごかい, ろっかい, ななかい, はっかい, きゅうかい, じゅっかい."
     ],
     "examples": [
       { "japanese": "富士山に登ったことがあります。", "french": "Je suis déjà monté sur le mont Fuji." },
@@ -737,10 +647,6 @@
     ],
     "theme": "Les voyages",
     "words": ["海外", "島", "お寺", "神社", "登る", "初めて", "一度", "地図", "切符", "空港", "荷物", "泊まる", "寿司", "旅館", "一回", "門|もん"],
-    "placement": [
-      { "sentence": "富士山に登った＿があります。", "french": "Je suis déjà monté sur le mont Fuji.", "choices": ["こと", "もの", "の"], "answer": "こと" },
-      { "sentence": "すしを食べ＿ことがありません。", "french": "Je n'ai jamais mangé de sushis.", "choices": ["た", "て", "ます"], "answer": "た" }
-    ],
     "signature": [[{ "pos": "動詞", "conjugation": "連用形" }, { "forms": ["た", "だ"], "pos": "助動詞" }]]
   },
   {
@@ -753,7 +659,9 @@
       "Entre amis et en famille, on laisse de côté です et ます : les verbes prennent leur forme simple (いく, いかない, いった, いかなかった) et les adjectifs en い restent seuls (あつい, あつかった).",
       "です devient だ après un nom ou un adjectif en な : がくせいだ, しずかだ. Dans une question, だ disparaît : がくせい？ Et après un adjectif en い, rien : あつい.",
       "Deux petites particules de fin de phrase, très fréquentes : ね cherche l'accord (« n'est-ce pas ? », « hein ») ; よ apporte une information à l'autre (« tu sais », « je te dis »).",
-      "Le style familier est celui des amis, de la famille, des enfants. Avec un inconnu, un aîné ou au travail, on garde です et ます."
+      "Le style familier est celui des amis, de la famille, des enfants. Avec un inconnu, un aîné ou au travail, on garde です et ます.",
+      "Les noms et les adjectifs en な ont aussi leurs formes simples : がくせいだ, がくせいじゃない (« ce n'est pas un étudiant »), がくせいだった (« c'était un étudiant »), がくせいじゃなかった ; de même しずかだ, しずかじゃない, しずかだった, しずかじゃなかった. À l'écrit, じゃ devient では : がくせいではない.",
+      "ぼく est le « je » familier des garçons et des hommes ; きみ, « tu », se dit à un égal ou à plus jeune que soi, jamais à un aîné."
     ],
     "examples": [
       { "japanese": "今日は暑いね。", "french": "Il fait chaud aujourd'hui, hein ?" },
@@ -763,10 +671,6 @@
     ],
     "theme": "Entre amis",
     "words": ["僕", "君", "うん", "すごい", "じゃあ", "また", "皆", "話", "メール", "返事", "遅い", "早い"],
-    "placement": [
-      { "sentence": "今日は暑い＿。", "french": "Il fait chaud aujourd'hui, hein ? (entre amis)", "choices": ["ね", "を", "に"], "answer": "ね" },
-      { "sentence": "明日、学校に＿？", "french": "Tu vas à l'école demain ? (entre amis)", "choices": ["いく", "いった", "いって"], "answer": "いく" }
-    ],
     "signature": [
       [{ "form": "だ", "conjugation": "終止形" }],
       [{ "pos": "動詞", "conjugation": "終止形" }, { "pos": "補助記号" }],
@@ -784,7 +688,9 @@
       "まで marque le point d'arrivée, la limite : ごじまで, « jusqu'à cinq heures » ; いえまで, « jusqu'à la maison ».",
       "Les deux vont souvent ensemble : くじから ごじまで はたらきます, « je travaille de neuf heures à cinq heures ».",
       "Ils peuvent finir la phrase avec です : じゅぎょうは なんじからですか, « le cours commence à quelle heure ? ».",
-      "はじまる (commencer) et おわる (finir) disent ce qui commence ou finit de soi-même : じゅぎょうは くじに はじまります. De même あく (ouvrir) et しまる (fermer), pour un magasin : みせは じゅうじに あきます. Pour ouvrir ou fermer quelque chose soi-même, ce sont あける et しめる."
+      "はじまる (commencer) et おわる (finir) disent ce qui commence ou finit de soi-même : じゅぎょうは くじに はじまります. De même あく (ouvrir) et しまる (fermer), pour un magasin : みせは じゅうじに あきます. Pour ouvrir ou fermer quelque chose soi-même, ce sont あける et しめる.",
+      "Les mois sont le nombre suivi de がつ, avec trois lectures à retenir : しがつ (avril), しちがつ (juillet), くがつ (septembre). Jamais よんがつ ni きゅうがつ.",
+      "とおい et ちかい disent la distance par rapport à un lieu : えきから とおいです, « c'est loin de la gare » ; えきに ちかいです (ou えきから ちかいです), « c'est près de la gare »."
     ],
     "examples": [
       { "japanese": "九時から五時まで働きます。", "french": "Je travaille de neuf heures à cinq heures." },
@@ -794,10 +700,6 @@
     ],
     "theme": "Les horaires et les distances",
     "words": ["始まる", "終わる", "授業", "会議", "夏休み", "遠い", "近い", "時々", "閉まる", "開く|あく", "月|がつ"],
-    "placement": [
-      { "sentence": "九時＿五時まで働きます。", "french": "Je travaille de neuf heures à cinq heures.", "choices": ["から", "に", "で"], "answer": "から" },
-      { "sentence": "駅から家＿歩きます。", "french": "Je marche de la gare jusqu'à la maison.", "choices": ["まで", "の", "が"], "answer": "まで" }
-    ],
     "signature": [
       [{ "form": "から", "pos": "助詞,格助詞" }],
       [{ "form": "まで", "pos": "助詞,副助詞" }]
@@ -813,7 +715,10 @@
       "Placé après une proposition entière, から donne la raison : つかれましたから、はやく ねます, « je suis fatigué, alors je me couche tôt ».",
       "L'ordre est l'inverse du français : la raison d'abord, avec から, puis la conséquence.",
       "On peut répondre à どうして (pourquoi) par une raison seule, terminée par から : どうして きませんでしたか。— あめでしたから, « parce qu'il pleuvait ».",
-      "Ce から-là suit un verbe ou un adjectif (ou です) ; celui de la leçon précédente suit un nom de lieu ou de moment."
+      "Ce から-là suit un verbe ou un adjectif (ou です) ; celui de la leçon précédente suit un nom de lieu ou de moment.",
+      "« Je suis fatigué » se dit つかれました (ou つかれています) : つかれます voudrait dire « je vais me fatiguer ».",
+      "Les adjectifs de sentiment (さびしい, かなしい, こわい, うれしい) disent ce que ressent celui qui parle. Ce qui provoque le sentiment prend が : いぬが こわいです, « j'ai peur des chiens ».",
+      "Devant un verbe, un adjectif en い change い en く (はやく ねます, « je me couche tôt ») ; un adjectif en な prend に (しずかに はなします, « je parle doucement »)."
     ],
     "examples": [
       { "japanese": "疲れましたから、早く寝ます。", "french": "Je suis fatigué, alors je me couche tôt." },
@@ -823,10 +728,6 @@
     ],
     "theme": "Les raisons et les sentiments",
     "words": ["どうして", "疲れる", "眠い", "寂しい", "嬉しい", "悲しい", "困る", "怖い", "出かける", "早く"],
-    "placement": [
-      { "sentence": "疲れました＿、早く寝ます。", "french": "Je suis fatigué, alors je me couche tôt.", "choices": ["から", "まで", "と"], "answer": "から" },
-      { "sentence": "雨が降っています＿、出かけません。", "french": "Il pleut, alors je ne sors pas.", "choices": ["から", "まで", "は"], "answer": "から" }
-    ],
     "signature": [[{ "form": "から", "pos": "助詞,接続助詞" }]]
   },
   {
@@ -840,7 +741,8 @@
       "や relie des noms quand la liste n'est qu'un exemple : りんごや みかん, « des pommes, des mandarines… ». On ajoute parfois など à la fin : « etc. ».",
       "と dit aussi « avec quelqu'un » : ともだちと えいがを みました, « j'ai vu un film avec un ami ».",
       "Ni と ni や ne relient des verbes ou des phrases : pour cela, on emploie la forme en て.",
-      "Pour compter des objets, on dit ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお. Le nombre se place après la particule, sans particule à lui : りんごを みっつ かいます, « j'achète trois pommes ». Les prix se disent avec えん : ひゃくえん ; ぜんぶで, « en tout »."
+      "Pour compter des objets, on dit ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお. Le nombre se place après la particule, sans particule à lui : りんごを みっつ かいます, « j'achète trois pommes ». Les prix se disent avec えん : ひゃくえん ; ぜんぶで, « en tout ».",
+      "Les prix butent sur les changements de son : ひゃく devient びゃく ou ぴゃく (さんびゃく, ろっぴゃく, はっぴゃく), せん devient ぜん ou se double (さんぜん, はっせん). 10 000 se dit いちまん, avec いち : on ne dit jamais まん seul."
     ],
     "examples": [
       { "japanese": "友達と映画を見ました。", "french": "J'ai vu un film avec un ami." },
@@ -850,10 +752,6 @@
     ],
     "theme": "Les courses",
     "words": ["スーパー", "円", "りんご", "蜜柑", "バナナ", "砂糖", "塩", "醤油", "箱", "全部", "一つ", "二つ", "三つ", "八百屋", "米|こめ", "玉ねぎ", "貝|かい"],
-    "placement": [
-      { "sentence": "友達＿映画を見ました。", "french": "J'ai vu un film avec un ami.", "choices": ["と", "を", "へ"], "answer": "と" },
-      { "sentence": "りんご＿みかんを買いました。", "french": "J'ai acheté des pommes, des mandarines, etc.", "choices": ["や", "を", "で"], "answer": "や" }
-    ],
     "signature": [
       [{ "form": "と", "pos": "助詞,格助詞" }],
       [{ "form": "や", "pos": "助詞,副助詞" }]
@@ -880,10 +778,6 @@
     ],
     "theme": "Le corps",
     "words": ["背", "若い", "目", "耳", "口", "鼻", "足", "体", "顔", "髪", "どちら", "一番", "方|ほう", "首|くび", "毛|け"],
-    "placement": [
-      { "sentence": "兄は私＿背が高いです。", "french": "Mon grand frère est plus grand que moi.", "choices": ["より", "から", "まで"], "answer": "より" },
-      { "sentence": "猫の＿が好きです。", "french": "Je préfère les chats.", "choices": ["ほう", "もの", "こと"], "answer": "ほう" }
-    ],
     "signature": [
       [{ "form": "より", "pos": "助詞,格助詞" }],
       [{ "forms": ["方", "ほう"] }, { "form": "が", "pos": "助詞,格助詞" }],
@@ -901,7 +795,10 @@
       "とき (le moment) relie une circonstance à la suite : こどもの とき, « quand j'étais enfant » ; ひまな とき, « quand j'ai du temps ».",
       "Devant とき, on met ce qui se met devant un nom : un nom avec の (こどもの とき), un adjectif en な avec な (ひまな とき), un adjectif en い tel quel (さむい とき), un verbe à la forme simple (いく とき, いった とき).",
       "Le temps se dit à la fin de la phrase : こどもの とき、よく およぎました.",
-      "とき s'écrit souvent en kana : on le reconnaît mieux ainsi."
+      "とき s'écrit souvent en kana : on le reconnaît mieux ainsi.",
+      "Le temps du verbe devant とき dit l'ordre des choses : にほんへ いく とき, « en partant pour le Japon, avant d'y être » ; にほんへ いった とき, « une fois au Japon ». いく とき、カメラを かいました : je l'ai acheté avant de partir.",
+      "« Je me souviens » se dit おぼえています ; « je ne me souviens pas », おぼえていません.",
+      "ころ se lit ころ après の (こどもの ころ, « quand j'étais enfant »), mais ごろ après une heure ou une date (さんじごろ, « vers trois heures »)."
     ],
     "examples": [
       { "japanese": "子供のとき、よく川で泳ぎました。", "french": "Quand j'étais enfant, je nageais souvent dans la rivière." },
@@ -911,10 +808,6 @@
     ],
     "theme": "L'enfance et les souvenirs",
     "words": ["小学校", "中学校", "高校", "昔", "思い出す", "覚える", "生まれる", "頃", "カメラ", "王様", "絵|え", "日記", "弓|ゆみ", "矢|や", "刀|かたな"],
-    "placement": [
-      { "sentence": "子供の＿、よく川で泳ぎました。", "french": "Quand j'étais enfant, je nageais souvent dans la rivière.", "choices": ["とき", "ほう", "こと"], "answer": "とき" },
-      { "sentence": "暇な＿、本を読みます。", "french": "Quand j'ai du temps, je lis.", "choices": ["とき", "こと", "ほう"], "answer": "とき" }
-    ],
     "signature": [[{ "form": "とき", "pos": "名詞" }]]
   },
   {
@@ -927,7 +820,7 @@
       "まえに dit « avant » : après un verbe à la forme du dictionnaire, ねる まえに, « avant de me coucher » ; après un nom avec の, しょくじの まえに, « avant le repas ».",
       "あとで dit « après » : après un verbe à la forme en た, たべた あとで, « après avoir mangé » ; après un nom avec の, じゅぎょうの あとで.",
       "Attention au temps : avant まえ, le verbe est toujours au présent, même dans un récit passé ; avant あと, toujours au passé.",
-      "Comme pour とき, ce qui se passe d'abord est dit en premier.",
+      "La partie avec まえに ou あとで se place en tête, la phrase principale à la fin, quel que soit l'ordre des actions : ねる まえに はを みがきます, « je me brosse les dents avant de me coucher » (le brossage vient d'abord, mais se dit en second).",
       "Quelques tournures de la toilette : はを みがく (se brosser les dents), シャワーを あびる (prendre une douche), おふろに はいる (prendre un bain, avec に : on entre dans le bain)."
     ],
     "examples": [
@@ -938,10 +831,6 @@
     ],
     "theme": "La routine",
     "words": ["歯", "磨く", "洗う", "シャワー", "浴びる", "風呂", "入る|はいる", "着替える", "準備", "掃除", "洗濯", "後|あと"],
-    "placement": [
-      { "sentence": "寝る＿に、歯を磨きます。", "french": "Avant de me coucher, je me brosse les dents.", "choices": ["まえ", "あと", "なか"], "answer": "まえ" },
-      { "sentence": "ご飯を食べた＿で、散歩します。", "french": "Après avoir mangé, je me promène.", "choices": ["あと", "まえ", "なか"], "answer": "あと" }
-    ],
     "signature": [
       [{ "pos": "動詞", "conjugation": "連体形" }, { "forms": ["前", "まえ"] }, { "form": "に", "pos": "助詞,格助詞" }],
       [{ "pos": "助動詞,*,*,*,助動詞-タ" }, { "forms": ["後", "あと"] }, { "form": "で", "pos": "助詞,格助詞" }],
@@ -958,7 +847,9 @@
       "La forme en て suivie de もいいです demande ou donne une permission : しゃしんを とっても いいですか, « puis-je prendre une photo ? » ; ええ、とっても いいですよ, « oui, vous pouvez ».",
       "La forme en て suivie de は いけません interdit : ここで たばこを すっては いけません, « il est interdit de fumer ici ». C'est ferme : on l'entend dans les règlements.",
       "Pour refuser une permission avec douceur, on dit plutôt すみません、ちょっと… : « désolé, c'est que… ».",
-      "Le は de ては se lit « wa »."
+      "Le は de ては se lit « wa ».",
+      "さわる, « toucher », prend に : えに さわっては いけません.",
+      "とめる (止める) veut dire ici « arrêter, garer » : ここに くるまを とめては いけません."
     ],
     "examples": [
       { "japanese": "ここで写真を撮ってもいいですか。", "french": "Puis-je prendre une photo ici ?" },
@@ -968,10 +859,6 @@
     ],
     "theme": "Les règles",
     "words": ["駐車場", "規則", "止める", "置く", "触る", "駄目", "すみません", "危険"],
-    "placement": [
-      { "sentence": "ここで写真を撮って＿いいですか。", "french": "Puis-je prendre une photo ici ?", "choices": ["も", "は", "を"], "answer": "も" },
-      { "sentence": "ここで煙草を吸って＿いけません。", "french": "Il est interdit de fumer ici.", "choices": ["は", "を", "が"], "answer": "は" }
-    ],
     "signature": [
       [{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "も", "pos": "助詞,係助詞" }, { "form": "いい" }],
       [{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "は", "pos": "助詞,係助詞" }, { "form": "いける" }]
@@ -997,10 +884,6 @@
     ],
     "theme": "Les cadeaux et les fêtes",
     "words": ["プレゼント", "お祝い", "送る", "あげる", "もらう", "くれる", "クリスマス", "正月", "カード", "お土産", "人形", "ネクタイ"],
-    "placement": [
-      { "sentence": "友達に花を＿ました。", "french": "J'ai offert des fleurs à un ami.", "choices": ["あげ", "もらい", "くれ"], "answer": "あげ" },
-      { "sentence": "母に時計を＿ました。", "french": "J'ai reçu une montre de ma mère.", "choices": ["もらい", "あげ", "くれ"], "answer": "もらい" }
-    ],
     "signature": [[{ "forms": ["あげる", "もらう", "くれる"] }]]
   },
   {
@@ -1013,7 +896,9 @@
       "つもり dit une intention décidée : après un verbe à la forme du dictionnaire, にほんへ りゅうがくする つもりです, « j'ai l'intention d'aller étudier au Japon ».",
       "Après la forme en ない, une intention de ne pas faire : なにも たべない つもりです, « je compte ne rien manger ».",
       "つもり est plus ferme que l'envie de たい : c'est un projet, pas un souhait.",
-      "Pour demander ses projets à quelqu'un : なにを する つもりですか, « qu'est-ce que vous comptez faire ? »."
+      "Pour demander ses projets à quelqu'un : なにを する つもりですか, « qu'est-ce que vous comptez faire ? ».",
+      "なにも, だれも, どこも vont avec un négatif : なにも たべません, « je ne mange rien » ; だれも いません, « il n'y a personne » ; どこも いきません, « je ne vais nulle part ».",
+      "そつぎょう, « finir ses études », prend を pour l'école quittée : だいがくを そつぎょうします. しゅうしょく, « trouver un emploi », prend に : かいしゃに しゅうしょくします."
     ],
     "examples": [
       { "japanese": "来年、日本へ留学するつもりです。", "french": "J'ai l'intention d'aller étudier au Japon l'an prochain." },
@@ -1023,10 +908,6 @@
     ],
     "theme": "Les projets",
     "words": ["将来", "夢", "予定", "計画", "卒業", "就職", "留学", "引っ越す", "試験"],
-    "placement": [
-      { "sentence": "来年、日本へ留学する＿です。", "french": "J'ai l'intention d'aller étudier au Japon l'an prochain.", "choices": ["つもり", "こと", "とき"], "answer": "つもり" },
-      { "sentence": "今日は何も食べない＿です。", "french": "Aujourd'hui, je compte ne rien manger.", "choices": ["つもり", "とき", "ほう"], "answer": "つもり" }
-    ],
     "signature": [[{ "form": "つもり" }]]
   },
   {
@@ -1040,7 +921,8 @@
       "Après un adjectif en い, le い devient く : あたたかく なりました, « il fait plus doux ».",
       "Au passé, なりました dit souvent un changement constaté maintenant : « c'est devenu… », « voilà que… ».",
       "Avec たい : いしゃに なりたいです, « je veux devenir médecin ».",
-      "もう et まだ changent de sens avec la négation. もう avec un affirmatif dit « déjà » : もう はるに なりました ; avec un négatif, « ne… plus » : もう さむくないです. まだ avec un affirmatif dit « encore » : まだ さむいです ; avec un négatif, « pas encore » : まだ きていません, « il n'est pas encore venu »."
+      "もう et まだ changent de sens avec la négation. もう avec un affirmatif dit « déjà » : もう はるに なりました ; avec un négatif, « ne… plus » : もう さむくないです. まだ avec un affirmatif dit « encore » : まだ さむいです ; avec un négatif, « pas encore » : まだ きていません, « il n'est pas encore venu ».",
+      "ふとる et やせる disent un changement ; l'état se dit avec ている : ふとっています, « il est gros » ; ふとりました, « j'ai grossi » ; ふとります, « je vais grossir »."
     ],
     "examples": [
       { "japanese": "春になりました。", "french": "Le printemps est arrivé." },
@@ -1050,10 +932,6 @@
     ],
     "theme": "Changer, grandir",
     "words": ["なる", "変わる", "増える", "減る", "太る", "痩せる", "季節", "急に", "だんだん#1597350", "もう", "まだ"],
-    "placement": [
-      { "sentence": "春＿なりました。", "french": "Le printemps est arrivé.", "choices": ["に", "を", "が"], "answer": "に" },
-      { "sentence": "＿なりましたね。", "french": "Il fait plus doux, hein ?", "choices": ["あたたかく", "あたたかい", "あたたかに"], "answer": "あたたかく" }
-    ],
     "signature": [
       [{ "form": "に", "pos": "助詞,格助詞" }, { "form": "なる" }],
       [{ "form": "だ", "conjugation": "連用形-ニ" }, { "form": "なる" }],
@@ -1071,7 +949,9 @@
       "と marque ce qui est pensé, comme des guillemets. Devant, tout est à la forme simple : ふる, ふらない, ふった ; おもしろい ; しずかだ, がくせいだ (avec だ pour les noms et les adjectifs en な).",
       "Pour un avis négatif, le japonais met la négation dans la pensée, pas dans おもう : こないと おもいます, « je pense qu'il ne viendra pas ».",
       "Pour demander l'avis de quelqu'un : どう おもいますか, « qu'en pensez-vous ? ».",
-      "たぶん (sans doute) et きっと (sûrement) se placent en tête de la pensée et vont bien avec と おもいます : たぶん こないと おもいます, « je pense qu'il ne viendra sans doute pas »."
+      "たぶん (sans doute) et きっと (sûrement) se placent en tête de la pensée et vont bien avec と おもいます : たぶん こないと おもいます, « je pense qu'il ne viendra sans doute pas ».",
+      "おなじ, « même », se place devant un nom sans な ni の : おなじ ほん, « le même livre ». En fin de phrase, il prend です : おなじです.",
+      "ちがう est un verbe et non un adjectif : ちがいます, « c'est différent, c'est faux » ; au passé, ちがいました."
     ],
     "examples": [
       { "japanese": "明日は雨が降ると思います。", "french": "Je pense qu'il pleuvra demain." },
@@ -1081,10 +961,6 @@
     ],
     "theme": "Les opinions",
     "words": ["思う", "考える", "意見", "多分", "きっと", "正しい", "違う", "同じ", "簡単", "大変"],
-    "placement": [
-      { "sentence": "明日は雨が降る＿思います。", "french": "Je pense qu'il pleuvra demain.", "choices": ["と", "を", "に"], "answer": "と" },
-      { "sentence": "田中さんは来ない＿思います。", "french": "Je pense que monsieur Tanaka ne viendra pas.", "choices": ["と", "が", "で"], "answer": "と" }
-    ],
     "signature": [[{ "form": "と", "pos": "助詞,格助詞" }, { "form": "思う" }]]
   },
   {
@@ -1097,7 +973,9 @@
       "Pour rapporter ce que quelqu'un a dit, on met ses paroles devant と いいました. Au discours indirect, à la forme simple : せんせいは あした やすむと いいました, « le professeur a dit qu'il serait absent demain ».",
       "Au discours direct, entre guillemets japonais 「」, les paroles restent telles qu'elles ont été dites : ははは「はやく かえって」と いいました.",
       "Pour demander ce qui a été dit : なんと いいましたか, « qu'a-t-il dit ? ».",
-      "〜と いっていました (forme en ている) rapporte une parole entendue plus tôt, qu'on transmet : « il disait que… »."
+      "〜と いっていました (forme en ている) rapporte une parole entendue plus tôt, qu'on transmet : « il disait que… ».",
+      "きこえる, « s'entendre, parvenir à l'oreille », prend が : おとが きこえます. きく, « écouter », prend を.",
+      "« Mentir » se dit うそを つく, pas うそを いう. Avec こたえる, la question prend に : しつもんに こたえます."
     ],
     "examples": [
       { "japanese": "先生は明日休むと言いました。", "french": "Le professeur a dit qu'il serait absent demain." },
@@ -1107,10 +985,6 @@
     ],
     "theme": "Rapporter des paroles",
     "words": ["伝える", "説明", "意味", "嘘", "ニュース", "聞こえる", "呼ぶ", "答える", "頼む"],
-    "placement": [
-      { "sentence": "先生は明日休む＿言いました。", "french": "Le professeur a dit qu'il serait absent demain.", "choices": ["と", "を", "が"], "answer": "と" },
-      { "sentence": "田中さんは何＿言いましたか。", "french": "Qu'a dit monsieur Tanaka ?", "choices": ["と", "に", "で"], "answer": "と" }
-    ],
     "signature": [[{ "form": "と", "pos": "助詞,格助詞" }, { "form": "言う" }]]
   },
   {
@@ -1123,7 +997,8 @@
       "でしょう dit une supposition assez sûre : あしたは はれるでしょう, « demain, il fera sans doute beau ». C'est le ton des bulletins météo.",
       "かもしれません dit une possibilité : たなかさんは もう かえったかもしれません, « monsieur Tanaka est peut-être déjà rentré ».",
       "Devant, la forme simple, comme pour と おもいます ; mais sans だ après un nom ou un adjectif en な : あめでしょう, ひまかもしれません.",
-      "Avec une intonation montante, でしょう demande une confirmation : いいでしょう？, « c'est bien, non ? »."
+      "Avec une intonation montante, でしょう demande une confirmation : いいでしょう？, « c'est bien, non ? ».",
+      "Pour le temps qu'il fait en ce moment, on emploie ている : はれています, « il fait beau » ; はれます dit « il va faire beau »."
     ],
     "examples": [
       { "japanese": "明日は晴れるでしょう。", "french": "Demain, il fera sans doute beau." },
@@ -1133,10 +1008,6 @@
     ],
     "theme": "Prévoir le temps",
     "words": ["天気予報", "晴れる", "曇る", "台風", "気温", "明後日", "星", "月|つき", "太陽", "雲|くも"],
-    "placement": [
-      { "sentence": "明日は晴れる＿。", "french": "Demain, il fera sans doute beau.", "choices": ["でしょう", "ます", "ましょう"], "answer": "でしょう" },
-      { "sentence": "田中さんはもう帰った＿しれません。", "french": "Monsieur Tanaka est peut-être déjà rentré.", "choices": ["かも", "でも", "から"], "answer": "かも" }
-    ],
     "signature": [
       [{ "form": "です", "conjugation": "意志推量形" }],
       [{ "form": "か", "pos": "助詞,副助詞" }, { "form": "も" }, { "form": "しれる" }]
@@ -1162,10 +1033,6 @@
     ],
     "theme": "Les langues",
     "words": ["平仮名", "片仮名", "発音", "文法", "単語", "文", "作文", "会話", "翻訳"],
-    "placement": [
-      { "sentence": "私は漢字が＿ます。", "french": "Je sais lire les kanji.", "choices": ["よめ", "よみ", "よま"], "answer": "よめ", "written": "読め" },
-      { "sentence": "明日は来＿ますか。", "french": "Pourrez-vous venir demain ?", "choices": ["られ", "たい", "て"], "answer": "られ" }
-    ],
     "signature": [
       [{ "form": "られる", "pos": "助動詞" }],
       [{ "forms": ["読める", "話せる", "泳げる", "書ける", "行ける", "飲める", "歩ける", "帰れる", "待てる", "使える", "会える", "歌える", "弾ける", "乗れる", "眠れる", "買える", "作れる", "撮れる", "走れる", "聞ける", "休める", "働ける", "住める", "出せる", "取れる", "見せられる"] }]
@@ -1181,7 +1048,8 @@
       "La forme volitive est la forme simple de ましょう : いこう (allons-y), たべよう (mangeons). Entre amis, elle propose : いっしょに いこう.",
       "Dans le groupe de たべる, る devient よう : たべよう, ねよう. Dans l'autre, la syllabe en « ou » devient la syllabe en « o » allongée : いく → いこう, のむ → のもう, かえる → かえろう. する → しよう, くる → こよう.",
       "Suivie de と おもいます, elle dit une intention qu'on a en tête : らいねん、にほんへ いこうと おもいます, « je pense aller au Japon l'an prochain ».",
-      "〜ようと おもっています dit une intention qui dure depuis un moment, plus mûrie."
+      "〜ようと おもっています dit une intention qui dure depuis un moment, plus mûrie.",
+      "やめる (止める, arrêter une habitude) s'écrit comme とめる (arrêter une chose, une voiture) : la lecture se déduit du sens."
     ],
     "examples": [
       { "japanese": "来年、日本へ行こうと思います。", "french": "Je pense aller au Japon l'an prochain." },
@@ -1191,10 +1059,6 @@
     ],
     "theme": "Les bonnes résolutions",
     "words": ["決める", "始める", "止める|やめる", "続ける", "頑張る", "運動", "ダイエット", "習う", "貯金"],
-    "placement": [
-      { "sentence": "来年、日本へ＿と思います。", "french": "Je pense aller au Japon l'an prochain.", "choices": ["いこう", "いきます", "いきましょう"], "answer": "いこう", "written": "行こう" },
-      { "sentence": "今晩、早く＿と思います。", "french": "Ce soir, je pense me coucher tôt.", "choices": ["ねよう", "ねます", "ねましょう"], "answer": "ねよう", "written": "寝よう" }
-    ],
     "signature": [[{ "pos": "動詞", "conjugation": "意志推量形" }, { "form": "と", "pos": "助詞,格助詞" }, { "form": "思う" }]]
   },
   {
@@ -1208,7 +1072,8 @@
       "Elle dit aussi « une fois que », pour ce qui arrivera sûrement : えきに ついたら、でんわしてください, « quand vous serez à la gare, appelez-moi ».",
       "Elle se forme sur toutes les formes en た : いったら, たべたら, やすかったら (adjectifs en い), ひまだったら et あめだったら (noms et adjectifs en な).",
       "La suite peut être une demande, une envie, une proposition : c'est la condition la plus souple du japonais.",
-      "もし, en tête de phrase, annonce la condition et renforce le « si » : もし あめが ふったら、でかけません. Il n'est pas obligatoire."
+      "もし, en tête de phrase, annonce la condition et renforce le « si » : もし あめが ふったら、でかけません. Il n'est pas obligatoire.",
+      "おくれる, « être en retard », et まにあう, « être à l'heure », prennent に : でんしゃに おくれました ; じゅぎょうに まにあいました. « Se perdre » se dit みちに まよう."
     ],
     "examples": [
       { "japanese": "雨が降ったら、出かけません。", "french": "S'il pleut, je ne sors pas." },
@@ -1218,10 +1083,6 @@
     ],
     "theme": "Les imprévus",
     "words": ["遅れる", "間に合う", "無くす", "探す", "見つける", "連絡", "急ぐ", "迷う", "着く", "もし#1012500"],
-    "placement": [
-      { "sentence": "雨が降っ＿、出かけません。", "french": "S'il pleut, je ne sors pas.", "choices": ["たら", "たり", "ない"], "answer": "たら" },
-      { "sentence": "安かっ＿、買います。", "french": "Si c'est bon marché, je l'achète.", "choices": ["たら", "て", "ない"], "answer": "たら" }
-    ],
     "signature": [[{ "pos": "助動詞,*,*,*,助動詞-タ", "conjugation": "仮定形" }]]
   },
   {
@@ -1244,10 +1105,6 @@
     ],
     "theme": "Les obligations",
     "words": ["出す", "払う", "返す", "守る", "レポート", "締め切り", "書類", "必要", "お金"],
-    "placement": [
-      { "sentence": "宿題を出さ＿なりません。", "french": "Je dois rendre mes devoirs.", "choices": ["なければ", "なくて", "ないで"], "answer": "なければ" },
-      { "sentence": "明日は早く起き＿。", "french": "Demain, je dois me lever tôt.", "choices": ["なければなりません", "ましょう", "たいです"], "answer": "なければなりません" }
-    ],
     "signature": [[{ "form": "ない", "conjugation": "仮定形" }, { "form": "ば" }, { "form": "なる" }]]
   },
   {
@@ -1270,10 +1127,6 @@
     ],
     "theme": "Les conseils",
     "words": ["健康", "注意", "歯医者", "休憩", "寝坊", "薬局", "相談", "具合"],
-    "placement": [
-      { "sentence": "薬を飲んだ＿がいいです。", "french": "Vous devriez prendre un médicament.", "choices": ["ほう", "こと", "もの"], "answer": "ほう" },
-      { "sentence": "早く寝た＿いいですよ。", "french": "Tu ferais mieux de te coucher tôt.", "choices": ["ほうが", "ことが", "ものが"], "answer": "ほうが" }
-    ],
     "signature": [[{ "pos": "助動詞,*,*,*,助動詞-タ" }, { "forms": ["ほう", "方"] }, { "form": "が", "pos": "助詞,格助詞" }, { "form": "いい" }]]
   },
   {
@@ -1286,7 +1139,9 @@
       "La forme en て suivie de しまう dit qu'une action est faite jusqu'au bout, et souvent qu'on le regrette : さいふを おとしてしまいました, « j'ai perdu mon portefeuille (zut) ».",
       "Avec une action voulue, elle dit qu'on l'a terminée entièrement : しゅくだいを やってしまいました, « j'ai fini mes devoirs, c'est fait ».",
       "À l'oral, 〜てしまう se contracte en 〜ちゃう, et 〜でしまう en 〜じゃう : わすれちゃった, « j'ai oublié ».",
-      "Le ton dépend du contexte : un objet perdu, c'est un regret ; un travail fini, un soulagement."
+      "Le ton dépend du contexte : un objet perdu, c'est un regret ; un travail fini, un soulagement.",
+      "こわす et こわれる vont par paire : こわす, « casser quelque chose », prend を (とけいを こわしました) ; こわれる, « se casser », prend が (とけいが こわれました).",
+      "« Se blesser » se dit けがを する : あしに けがを しました."
     ],
     "examples": [
       { "japanese": "財布を落としてしまいました。", "french": "J'ai perdu mon portefeuille." },
@@ -1296,10 +1151,6 @@
     ],
     "theme": "Les petits accidents",
     "words": ["落とす", "壊す", "壊れる", "間違える", "割る", "汚す", "遅刻", "転ぶ", "怪我", "コップ#1050390", "直す"],
-    "placement": [
-      { "sentence": "財布を落として＿ました。", "french": "J'ai perdu mon portefeuille.", "choices": ["しまい", "おき", "み"], "answer": "しまい" },
-      { "sentence": "宿題を忘れて＿ました。", "french": "J'ai oublié mes devoirs.", "choices": ["しまい", "み", "あげ"], "answer": "しまい" }
-    ],
     "signature": [[{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "しまう" }]]
   },
   {
@@ -1323,10 +1174,6 @@
     ],
     "theme": "Essayer, goûter",
     "words": ["試す", "味", "着物", "靴", "履く", "帽子", "眼鏡", "似合う", "サイズ", "ケーキ", "甘い"],
-    "placement": [
-      { "sentence": "このケーキを食べて＿ます。", "french": "Je vais goûter ce gâteau.", "choices": ["み", "おき", "しまい"], "answer": "み" },
-      { "sentence": "着物を着て＿たいです。", "french": "J'aimerais essayer un kimono.", "choices": ["み", "しまい", "あげ"], "answer": "み" }
-    ],
     "signature": [[{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "みる" }]]
   },
   {
@@ -1349,10 +1196,6 @@
     ],
     "theme": "Préparer un voyage",
     "words": ["予約", "調べる", "用意", "パスポート", "冷やす", "ビール", "資料", "両替", "案内"],
-    "placement": [
-      { "sentence": "旅行の前に、ホテルを予約して＿ます。", "french": "Avant le voyage, je réserve l'hôtel.", "choices": ["おき", "み", "しまい"], "answer": "おき" },
-      { "sentence": "ビールを冷やして＿ました。", "french": "J'ai mis la bière au frais.", "choices": ["おき", "あげ", "くれ"], "answer": "おき" }
-    ],
     "signature": [[{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "おく" }]]
   },
   {
@@ -1365,7 +1208,8 @@
       "そう, placé après la base d'un adjectif ou d'un verbe, dit ce qu'on devine à l'aspect : おいしそうです, « ça a l'air bon » ; あめが ふりそうです, « on dirait qu'il va pleuvoir ».",
       "Pour un adjectif en い, on enlève le い : おいしい → おいしそう. Pour un adjectif en な, on ajoute そう tel quel : げんきそう. Pour un verbe, on part de la forme en ます sans ます : ふります → ふりそう.",
       "いい devient よさそう, et ない devient なさそう.",
-      "Ce そう se conjugue comme un adjectif en な : おいしそうな ケーキ, « un gâteau qui a l'air bon »."
+      "Ce そう se conjugue comme un adjectif en な : おいしそうな ケーキ, « un gâteau qui a l'air bon ».",
+      "Deux あつい à ne pas confondre : 暑い pour le temps qu'il fait, 熱い pour ce qu'on touche ou boit. De même, つめたい se dit de ce qu'on touche (つめたい みず), さむい du temps (さむい ひ)."
     ],
     "examples": [
       { "japanese": "このケーキはおいしそうです。", "french": "Ce gâteau a l'air bon." },
@@ -1375,10 +1219,6 @@
     ],
     "theme": "Les goûts et les apparences",
     "words": ["辛い", "苦い", "熱い", "冷たい", "柔らかい", "硬い", "強い", "弱い", "優しい"],
-    "placement": [
-      { "sentence": "このケーキはおいし＿です。", "french": "Ce gâteau a l'air bon.", "choices": ["そう", "い", "く"], "answer": "そう" },
-      { "sentence": "雨が降り＿です。", "french": "On dirait qu'il va pleuvoir.", "choices": ["そう", "たい", "ます"], "answer": "そう" }
-    ],
     "signature": [[{ "form": "そう", "pos": "形状詞,助動詞語幹" }]]
   },
   {
@@ -1401,10 +1241,6 @@
     ],
     "theme": "Faire deux choses à la fois",
     "words": ["ラジオ", "食事", "アルバイト", "通う", "手伝う", "片付ける", "留守"],
-    "placement": [
-      { "sentence": "音楽を聞き＿、勉強します。", "french": "J'étudie en écoutant de la musique.", "choices": ["ながら", "たら", "ます"], "answer": "ながら" },
-      { "sentence": "歩き＿話しましょう。", "french": "Parlons en marchant.", "choices": ["ながら", "たい", "て"], "answer": "ながら" }
-    ],
     "signature": [[{ "form": "ながら", "pos": "助詞,接続助詞" }]]
   },
   {
@@ -1427,10 +1263,6 @@
     ],
     "theme": "S'excuser",
     "words": ["謝る", "失礼", "都合", "用事", "残念", "理由", "許す", "断る", "お先に"],
-    "placement": [
-      { "sentence": "熱がある＿、休みます。", "french": "Comme j'ai de la fièvre, je reste chez moi.", "choices": ["ので", "まで", "より"], "answer": "ので" },
-      { "sentence": "雨が降っている＿、タクシーで行きます。", "french": "Comme il pleut, j'y vais en taxi.", "choices": ["ので", "まで", "より"], "answer": "ので" }
-    ],
     "signature": [
       [{ "form": "の", "pos": "助詞,準体助詞" }, { "form": "だ", "conjugation": "連用形-一般" }],
       [{ "form": "だ", "conjugation": "連体形" }, { "form": "の", "pos": "助詞,準体助詞" }, { "form": "だ", "conjugation": "連用形-一般" }]
@@ -1446,7 +1278,8 @@
       "La forme en て d'un verbe d'action suivie de あります dit l'état laissé par une action faite exprès : まどが あけてあります, « la fenêtre a été ouverte (et l'est restée) ».",
       "Ce qui est dans cet état prend が : かべに カレンダーが はってあります, « un calendrier est accroché au mur ».",
       "Comparer avec ている sur un verbe qui dit un changement de lui-même : まどが あいています, « la fenêtre est ouverte » (simple constat), et まどが あけてあります, « quelqu'un l'a ouverte, exprès ».",
-      "Beaucoup de verbes vont par paires : l'un pour agir (あける, ouvrir quelque chose), l'autre pour ce qui change (あく, s'ouvrir) ; de même つける / つく, けす / きえる, しめる / しまる."
+      "Beaucoup de verbes vont par paires : l'un pour agir (あける, ouvrir quelque chose), l'autre pour ce qui change (あく, s'ouvrir) ; de même つける / つく, けす / きえる, しめる / しまる.",
+      "開く se lit ひらく quand on ouvre quelque chose (ほんを ひらく) et あく quand une chose s'ouvre (まどが あく)."
     ],
     "examples": [
       { "japanese": "窓が開けてあります。", "french": "La fenêtre a été laissée ouverte." },
@@ -1456,10 +1289,6 @@
     ],
     "theme": "Ranger la maison",
     "words": ["電気", "つける#1610400", "消す", "開く|ひらく", "飾る", "貼る", "並べる", "棚", "壁", "ポスター", "カレンダー", "消える"],
-    "placement": [
-      { "sentence": "窓が開けて＿。", "french": "La fenêtre a été laissée ouverte.", "choices": ["あります", "ください", "みます"], "answer": "あります" },
-      { "sentence": "壁にカレンダーが貼って＿。", "french": "Un calendrier est accroché au mur.", "choices": ["あります", "しまいます", "ください"], "answer": "あります" }
-    ],
     "signature": [[{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "ある" }]]
   },
   {
@@ -1472,7 +1301,8 @@
       "Le passif dit ce qu'on subit. Dans le groupe de たべる, る devient られる (たべられる, comme le potentiel) ; dans l'autre, la syllabe en « ou » devient celle en « a », plus れる : よぶ → よばれる, しかる → しかられる. する → される, くる → こられる.",
       "L'auteur de l'action est marqué par に : せんせいに よばれました, « j'ai été appelé par le professeur ».",
       "Le passif japonais dit souvent un désagrément, même quand on ne subit rien directement : あめに ふられました, « j'ai été surpris par la pluie » (la pluie m'est tombée dessus).",
-      "Pour un objet qu'on vous prend : さいふを ぬすまれました, « on m'a volé mon portefeuille » ; celui qui subit reste le sujet."
+      "Pour un objet qu'on vous prend : さいふを ぬすまれました, « on m'a volé mon portefeuille » ; celui qui subit reste le sujet.",
+      "Pour un verbe en う, う devient わ, comme au négatif : わらう → わらわれる, かう → かわれる."
     ],
     "examples": [
       { "japanese": "先生に呼ばれました。", "french": "J'ai été appelé par le professeur." },
@@ -1482,10 +1312,6 @@
     ],
     "theme": "Les mésaventures",
     "words": ["盗む", "叱る", "褒める", "踏む", "笑う", "泥棒", "警察", "起こす", "噛む", "捕まえる"],
-    "placement": [
-      { "sentence": "先生に呼ば＿ました。", "french": "J'ai été appelé par le professeur.", "choices": ["れ", "せ", "せられ"], "answer": "れ" },
-      { "sentence": "財布を盗ま＿ました。", "french": "On m'a volé mon portefeuille.", "choices": ["れ", "せ", "い"], "answer": "れ" }
-    ],
     "signature": [[{ "form": "れる", "pos": "助動詞" }]]
   },
   {
@@ -1498,7 +1324,8 @@
       "Le causatif dit qu'on fait faire, ou qu'on laisse faire. Dans le groupe de たべる, る devient させる : たべさせる. Dans l'autre, la syllabe en « ou » devient celle en « a », plus せる : よむ → よませる, はらう → はらわせる. する → させる, くる → こさせる.",
       "Celui qu'on fait agir est marqué par に quand il y a un complément : こどもに やさいを たべさせます, « je fais manger des légumes à mon enfant ».",
       "Avec てください, il demande poliment la permission d'agir soi-même : わたしに はらわせてください, « laissez-moi payer ».",
-      "Le causatif part de celui qui a autorité : on ne l'emploie pas envers un supérieur."
+      "Le causatif part de celui qui a autorité : on ne l'emploie pas envers un supérieur.",
+      "Quand le verbe n'a pas de complément, la personne qu'on fait agir prend を : こどもを あそばせます ; avec un complément, に : こどもに やさいを たべさせます."
     ],
     "examples": [
       { "japanese": "子供に野菜を食べさせます。", "french": "Je fais manger des légumes à mon enfant." },
@@ -1508,10 +1335,6 @@
     ],
     "theme": "Au travail",
     "words": ["生徒", "部長", "部下", "社員", "運ぶ", "残業", "早退", "会社員"],
-    "placement": [
-      { "sentence": "子供に野菜を食べ＿ます。", "french": "Je fais manger des légumes à mon enfant.", "choices": ["させ", "られ", "たい"], "answer": "させ" },
-      { "sentence": "私に払わ＿てください。", "french": "Laissez-moi payer.", "choices": ["せ", "れ", "ない"], "answer": "せ" }
-    ],
     "signature": [[{ "forms": ["せる", "させる"], "pos": "助動詞" }]]
   },
   {
@@ -1535,10 +1358,6 @@
     ],
     "theme": "Les excès",
     "words": ["多い", "少ない", "太い", "細い", "うるさい", "汚い", "濃い", "薄い"],
-    "placement": [
-      { "sentence": "このかばんは高＿ます。", "french": "Ce sac est trop cher.", "choices": ["すぎ", "そう", "く"], "answer": "すぎ" },
-      { "sentence": "この部屋は狭＿ます。", "french": "Cette chambre est trop petite.", "choices": ["すぎ", "かった", "そう"], "answer": "すぎ" }
-    ],
     "signature": [
       [{ "form": "すぎる" }],
       [{ "formEndsWith": "すぎる", "pos": "動詞" }]
@@ -1564,10 +1383,6 @@
     ],
     "theme": "Les objets du quotidien",
     "words": ["道具", "鋏", "機械", "パソコン", "形", "軽い", "持つ", "糸|いと", "戸|と", "線|せん"],
-    "placement": [
-      { "sentence": "このペンは書き＿です。", "french": "Ce stylo est agréable pour écrire.", "choices": ["やすい", "たい", "そう"], "answer": "やすい" },
-      { "sentence": "この漢字は覚え＿です。", "french": "Ce kanji est difficile à retenir.", "choices": ["にくい", "たい", "ない"], "answer": "にくい" }
-    ],
     "signature": [[{ "forms": ["やすい", "にくい"], "pos": "接尾辞" }]]
   },
   {
@@ -1580,7 +1395,8 @@
       "La forme en ば pose une condition : やすければ、かいます, « si c'est bon marché, je l'achète ». La suite ne se réalise que si la condition est remplie.",
       "Pour les verbes, la syllabe en « ou » devient celle en « é », plus ば : いく → いけば, ある → あれば, たべる → たべれば. する → すれば, くる → くれば.",
       "Pour les adjectifs en い, い devient ければ : やすい → やすければ, いい → よければ. Pour les noms et les adjectifs en な : 〜なら (ひまなら).",
-      "ば insiste sur la condition elle-même ; たら, plus souple, se dit aussi pour « une fois que ». Les deux sont souvent possibles."
+      "ば insiste sur la condition elle-même ; たら, plus souple, se dit aussi pour « une fois que ». Les deux sont souvent possibles.",
+      "Les examens ont leurs particules : しけんを うける, « passer un examen » ; しけんに ごうかくする, « réussir » ; しけんに おちる, « échouer »."
     ],
     "examples": [
       { "japanese": "安ければ、買います。", "french": "Si c'est bon marché, je l'achète." },
@@ -1590,10 +1406,6 @@
     ],
     "theme": "Les études",
     "words": ["合格", "成績", "点", "受ける", "落ちる", "問題", "復習", "予習", "数学", "計算", "科学"],
-    "placement": [
-      { "sentence": "安けれ＿、買います。", "french": "Si c'est bon marché, je l'achète.", "choices": ["ば", "て", "と"], "answer": "ば" },
-      { "sentence": "時間が＿ば、行きます。", "french": "Si j'ai le temps, j'irai.", "choices": ["あれ", "ある", "あり"], "answer": "あれ" }
-    ],
     "signature": [
       [{ "pos": "動詞", "conjugation": "仮定形" }, { "form": "ば" }],
       [{ "pos": "形容詞", "conjugation": "仮定形" }, { "form": "ば" }]
@@ -1609,7 +1421,9 @@
       "と, après un verbe à la forme du dictionnaire, dit une conséquence automatique : この ボタンを おすと、おちゃが でます, « quand on appuie sur ce bouton, du thé sort ».",
       "On l'emploie pour les lois de la nature, les machines, les habitudes, et les itinéraires : まっすぐ いくと、えきが あります, « en allant tout droit, on trouve la gare ».",
       "La suite ne peut pas être une volonté, une demande ou une proposition : pour cela, on prend たら.",
-      "Ce と n'est pas celui qui relie des noms (« et ») ni celui des paroles rapportées : il suit un verbe et ouvre une suite."
+      "Ce と n'est pas celui qui relie des noms (« et ») ni celui des paroles rapportées : il suit un verbe et ouvre une suite.",
+      "Le lieu qu'on parcourt ou qu'on traverse prend を : はしを わたる ; かどを みぎに まがる, « tourner à droite au coin » ; こうえんを さんぽする.",
+      "みえる, « être visible », prend が : ぎんこうが みえます."
     ],
     "examples": [
       { "japanese": "このボタンを押すと、お茶が出ます。", "french": "Quand on appuie sur ce bouton, du thé sort." },
@@ -1619,10 +1433,6 @@
     ],
     "theme": "Le chemin",
     "words": ["押す", "ボタン#1123880", "咲く", "曲がる", "右", "左", "まっすぐ", "信号", "角", "交差点", "橋", "渡る", "見える", "東|ひがし", "西|にし", "南|みなみ", "北|きた"],
-    "placement": [
-      { "sentence": "このボタンを押す＿、お茶が出ます。", "french": "Quand on appuie sur ce bouton, du thé sort.", "choices": ["と", "を", "が"], "answer": "と" },
-      { "sentence": "まっすぐ行く＿、駅があります。", "french": "En allant tout droit, on trouve la gare.", "choices": ["と", "に", "の"], "answer": "と" }
-    ],
     "signature": [[{ "form": "と", "pos": "助詞,接続助詞" }]]
   },
   {
@@ -1636,7 +1446,8 @@
       "Il porte souvent une nuance de regret, de reproche ou d'étonnement, plus forte que « mais ».",
       "Devant のに, la forme simple ; un nom ou un adjectif en な prend な, comme devant ので : ひまなのに.",
       "En fin de phrase, のに exprime un regret : いけば よかったのに, « tu aurais dû y aller ».",
-      "せっかく, « exprès, pour une fois », annonce un effort ou une occasion qu'on regrette de voir perdue, et va souvent avec のに : せっかく つくったのに、だれも たべませんでした, « je l'avais fait exprès, et personne n'en a mangé »."
+      "せっかく, « exprès, pour une fois », annonce un effort ou une occasion qu'on regrette de voir perdue, et va souvent avec のに : せっかく つくったのに、だれも たべませんでした, « je l'avais fait exprès, et personne n'en a mangé ».",
+      "まける, « perdre », et かつ, « gagner », prennent に : しあいに まけました."
     ],
     "examples": [
       { "japanese": "たくさん勉強したのに、試験に落ちました。", "french": "J'ai beaucoup travaillé, et pourtant j'ai raté l'examen." },
@@ -1646,10 +1457,6 @@
     ],
     "theme": "Les déceptions",
     "words": ["一生懸命", "がっかり", "結局", "試合", "負ける", "勝つ", "約束", "せっかく"],
-    "placement": [
-      { "sentence": "たくさん勉強した＿、試験に落ちました。", "french": "J'ai beaucoup travaillé, et pourtant j'ai raté l'examen.", "choices": ["のに", "ので", "から"], "answer": "のに" },
-      { "sentence": "雨が降っている＿、出かけました。", "french": "Il pleuvait, et pourtant il est sorti.", "choices": ["のに", "ので", "から"], "answer": "のに" }
-    ],
     "signature": [[{ "form": "の", "pos": "助詞,準体助詞" }, { "form": "に", "pos": "助詞,格助詞" }]]
   },
   {
@@ -1662,7 +1469,8 @@
       "けど relie deux propositions opposées, comme « mais » : たかいけど、かいます, « c'est cher, mais je l'achète ». C'est la forme parlée ; けれども est plus soignée.",
       "が, placé après une proposition (et non après un nom), dit la même chose dans un style poli : にほんごは むずかしいですが、おもしろいです.",
       "Les deux servent aussi à introduire une demande avec douceur : すみませんが、… ; ちょっと ききたいんですけど、…",
-      "En fin de phrase, けど laisse une phrase en suspens, par politesse : ちょっと よていが あるんですけど…, « c'est que j'ai un engagement… »."
+      "En fin de phrase, けど laisse une phrase en suspens, par politesse : ちょっと よていが あるんですけど…, « c'est que j'ai un engagement… ».",
+      "〜んです (forme parlée de 〜のです) donne une explication ou en demande une : ききたいんですけど, « c'est que je voudrais demander… »."
     ],
     "examples": [
       { "japanese": "高いけど、買います。", "french": "C'est cher, mais je l'achète." },
@@ -1672,10 +1480,6 @@
     ],
     "theme": "Acheter",
     "words": ["値段", "品物", "店員", "レジ", "割引", "売り場", "安売り", "おつり"],
-    "placement": [
-      { "sentence": "高い＿、買います。", "french": "C'est cher, mais je l'achète.", "choices": ["けど", "から", "ので"], "answer": "けど" },
-      { "sentence": "日本語は難しいです＿、おもしろいです。", "french": "Le japonais est difficile, mais intéressant.", "choices": ["が", "から", "ので"], "answer": "が" }
-    ],
     "signature": [
       [{ "form": "けど", "pos": "助詞,接続助詞" }],
       [{ "form": "が", "pos": "助詞,接続助詞" }]
@@ -1691,7 +1495,8 @@
       "ために dit le but : にほんへ いく ために、おかねを ためています, « j'économise pour aller au Japon ». Devant, un verbe à la forme du dictionnaire.",
       "Avec un nom, の ために : けんこうの ために、まいにち あるきます, « pour ma santé, je marche tous les jours ». Il veut aussi dire « pour quelqu'un » : ははの ために.",
       "Le but avec ために dépend de la volonté de celui qui agit : on vise un résultat qu'on peut atteindre soi-même.",
-      "Pour un but qui ne dépend pas de soi (« pour que je puisse… », « pour ne pas oublier »), on emploie ように : leçon suivante."
+      "Pour un but qui ne dépend pas de soi (« pour que je puisse… », « pour ne pas oublier »), on emploie ように : leçon suivante.",
+      "やくに たつ, « être utile », a ses particules : ce qui est utile prend が ou は, ce à quoi il sert prend に : にほんごは しごとに やくに たちます."
     ],
     "examples": [
       { "japanese": "日本へ行くために、お金を貯めています。", "french": "J'économise pour aller au Japon." },
@@ -1701,10 +1506,6 @@
     ],
     "theme": "Les buts",
     "words": ["目的", "貯める", "役に立つ", "集める", "機会", "経験", "努力"],
-    "placement": [
-      { "sentence": "日本へ行く＿に、お金を貯めています。", "french": "J'économise pour aller au Japon.", "choices": ["ため", "こと", "とき"], "answer": "ため" },
-      { "sentence": "健康の＿に、毎日歩きます。", "french": "Pour ma santé, je marche tous les jours.", "choices": ["ため", "とき", "まえ"], "answer": "ため" }
-    ],
     "signature": [[{ "forms": ["ため", "為"] }, { "form": "に", "pos": "助詞,格助詞" }]]
   },
   {
@@ -1728,10 +1529,6 @@
     ],
     "theme": "Les précautions",
     "words": ["メモ", "声", "気", "鍵", "掛ける", "間違い", "ひく"],
-    "placement": [
-      { "sentence": "忘れない＿に、メモします。", "french": "Je note, pour ne pas oublier.", "choices": ["よう", "ため", "こと"], "answer": "よう" },
-      { "sentence": "よく聞こえる＿、大きい声で話してください。", "french": "Parlez fort, pour qu'on entende bien.", "choices": ["ように", "ために", "ことに"], "answer": "ように" }
-    ],
     "signature": [[{ "form": "よう", "pos": "形状詞,助動詞語幹" }, { "form": "だ", "conjugation": "連用形-ニ", "notFollowedBy": [{ "form": "なる" }] }]]
   },
   {
@@ -1744,7 +1541,8 @@
       "〜ように なる dit un changement d'habitude ou de capacité, qui s'est fait peu à peu : にほんごが はなせるように なりました, « j'en suis venu à pouvoir parler japonais ».",
       "Devant, un verbe à la forme du dictionnaire, très souvent potentielle ; à la forme en ない pour ce qu'on ne fait plus : たばこを すわないように なりました, « j'ai arrêté de fumer ».",
       "〜ように する, lui, dit un effort qu'on fait volontairement : まいあさ はしるように しています, « je m'efforce de courir chaque matin ».",
-      "Comparer avec なる seul (leçon « devenir »), qui suit un nom ou un adjectif."
+      "Comparer avec なる seul (leçon « devenir »), qui suit un nom ou un adjectif.",
+      "なれる, « s'habituer », prend に : にほんの せいかつに なれました."
     ],
     "examples": [
       { "japanese": "日本語が話せるようになりました。", "french": "J'en suis venu à pouvoir parler japonais." },
@@ -1754,10 +1552,6 @@
     ],
     "theme": "Les progrès",
     "words": ["慣れる", "少しずつ", "以前", "最近", "習慣", "上達", "続く"],
-    "placement": [
-      { "sentence": "日本語が話せる＿になりました。", "french": "J'en suis venu à pouvoir parler japonais.", "choices": ["よう", "ため", "こと"], "answer": "よう" },
-      { "sentence": "毎朝走る＿しています。", "french": "Je m'efforce de courir chaque matin.", "choices": ["ように", "ために", "のに"], "answer": "ように" }
-    ],
     "signature": [[{ "form": "よう", "pos": "形状詞,助動詞語幹" }, { "form": "だ", "conjugation": "連用形-ニ" }, { "forms": ["なる", "する"] }]]
   },
   {
@@ -1780,10 +1574,6 @@
     ],
     "theme": "Le week-end",
     "words": ["釣り", "登山", "ドライブ", "ゲーム", "昼寝", "のんびり", "村|むら", "谷|たに", "野原", "田んぼ", "里|さと", "岩|いわ", "竹|たけ"],
-    "placement": [
-      { "sentence": "映画を見＿、本を読んだりします。", "french": "Je regarde des films, je lis…", "choices": ["たり", "て", "ながら"], "answer": "たり" },
-      { "sentence": "掃除をし＿、洗濯をしたりします。", "french": "Je fais le ménage, la lessive…", "choices": ["たり", "ても", "たら"], "answer": "たり" }
-    ],
     "signature": [[{ "forms": ["たり", "だり"], "pos": "助詞,副助詞" }]]
   },
   {
@@ -1806,10 +1596,6 @@
     ],
     "theme": "Chez des Japonais",
     "words": ["脱ぐ", "スリッパ", "玄関", "畳", "布団", "遠慮", "気にする", "どうぞ"],
-    "placement": [
-      { "sentence": "明日は来＿もいいです。", "french": "Ce n'est pas la peine de venir demain.", "choices": ["なくて", "ないで", "なければ"], "answer": "なくて" },
-      { "sentence": "靴を脱がなくて＿いいですか。", "french": "Je ne suis pas obligé d'enlever mes chaussures ?", "choices": ["も", "は", "が"], "answer": "も" }
-    ],
     "signature": [[{ "form": "ない", "conjugation": "連用形" }, { "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "も" }, { "form": "いい" }]]
   },
   {
@@ -1822,7 +1608,9 @@
       "そうです, après la forme simple complète, rapporte une information entendue ou lue : あしたは あめが ふるそうです, « il paraît qu'il pleuvra demain ».",
       "Ne pas confondre avec le そう de l'apparence (おいしそう, « ça a l'air bon ») : celui-là s'attache à une base tronquée ; celui-ci suit une forme entière : ふるそう (il paraît qu'il pleut) contre ふりそう (on dirait qu'il va pleuvoir).",
       "Pour dire d'où vient l'information : 〜に よると、 : てんきよほうに よると、あめが ふるそうです.",
-      "Après un nom ou un adjectif en な, on garde だ : がくせいだそうです, « il paraît qu'il est étudiant »."
+      "Après un nom ou un adjectif en な, on garde だ : がくせいだそうです, « il paraît qu'il est étudiant ».",
+      "Un évènement qui a lieu se dit avec ある : じしんが ありました, « il y a eu un séisme ».",
+      "いっしゅうかん, « une semaine » : いち devient いっ devant しゅう."
     ],
     "examples": [
       { "japanese": "明日は雨が降るそうです。", "french": "Il paraît qu'il pleuvra demain." },
@@ -1832,10 +1620,6 @@
     ],
     "theme": "Les nouvelles",
     "words": ["噂", "事故", "地震", "火事", "発表", "一週間", "によると"],
-    "placement": [
-      { "sentence": "明日は雨が降る＿です。", "french": "Il paraît qu'il pleuvra demain.", "choices": ["そう", "よう", "こと"], "answer": "そう" },
-      { "sentence": "田中さんは結婚した＿です。", "french": "Il paraît que monsieur Tanaka s'est marié.", "choices": ["そう", "とき", "こと"], "answer": "そう" }
-    ],
     "signature": [[{ "form": "そう", "pos": "名詞,助動詞語幹" }]]
   },
   {
@@ -1849,7 +1633,10 @@
       "Devant, la forme simple ; un nom prend の devant ようです (せんせいの ようです) mais rien devant みたいです (せんせいみたいです).",
       "らしいです dit une supposition fondée sur ce qu'on a entendu dire, avec un peu de distance : あの ひとは せんせいらしいです, « il paraît que c'est un professeur, à ce qu'on dit ».",
       "Comparer : そうです rapporte une information ; ようです en tire une conclusion soi-même ; らしい mêle les deux.",
-      "だれか (quelqu'un), なにか (quelque chose) et どこか (quelque part) sont un mot interrogatif suivi de か : だれか いる ようです, « on dirait qu'il y a quelqu'un »."
+      "だれか (quelqu'un), なにか (quelque chose) et どこか (quelque part) sont un mot interrogatif suivi de か : だれか いる ようです, « on dirait qu'il y a quelqu'un ».",
+      "« On entend un bruit », « ça sent » : おとが する, においが する.",
+      "ちかく est un nom : えきの ちかく, « près de la gare » ; ちかくの みせ, « le magasin d'à côté ».",
+      "Un adjectif en な garde な devant ようです (しずかな ようです), mais pas devant みたいです (しずか みたいです)."
     ],
     "examples": [
       { "japanese": "誰もいないようです。", "french": "On dirait qu'il n'y a personne." },
@@ -1859,10 +1646,6 @@
     ],
     "theme": "Les indices",
     "words": ["音", "匂い", "様子", "誰か", "何か", "どこか", "変", "近く", "向こう", "鳴く", "光る"],
-    "placement": [
-      { "sentence": "誰もいない＿です。", "french": "On dirait qu'il n'y a personne.", "choices": ["よう", "そう", "こと"], "answer": "よう" },
-      { "sentence": "風邪をひいた＿です。", "french": "On dirait que j'ai attrapé froid.", "choices": ["みたい", "ため", "とき"], "answer": "みたい" }
-    ],
     "signature": [
       [{ "form": "よう", "pos": "形状詞,助動詞語幹" }, { "form": "です" }],
       [{ "form": "みたい" }],
@@ -1879,7 +1662,8 @@
     "explanation": [
       "Après la forme en た, ばかり dit qu'une action vient d'avoir lieu : にほんに きた ばかりです, « je viens d'arriver au Japon ».",
       "Ce « tout juste » est subjectif : une semaine peut compter comme « tout juste » si celui qui parle la ressent comme récente. ばかり se comporte comme un nom : ばかりです, ばかりの + nom (かった ばかりの かさ, « le parapluie que je venais d'acheter »).",
-      "Après un nom, ばかり a un autre sens, « rien que » (あめ ばかり, « rien que de la pluie ») ; ici, après la forme en た, il dit toujours « venir de »."
+      "Après un nom, ばかり a un autre sens, « rien que » (あめ ばかり, « rien que de la pluie ») ; ici, après la forme en た, il dit toujours « venir de ».",
+      "Le lieu qu'on quitte prend を : いえを でる, えきを しゅっぱつする, びょういんを たいいんする."
     ],
     "examples": [
       { "japanese": "日本に来たばかりです。", "french": "Je viens d'arriver au Japon." },
@@ -1889,10 +1673,6 @@
     ],
     "theme": "Ce qui vient d'arriver",
     "words": ["届く", "到着", "出発", "帰国", "入社", "退院", "開店", "新人", "最初", "さっき"],
-    "placement": [
-      { "sentence": "日本に来た＿です。", "french": "Je viens d'arriver au Japon.", "choices": ["ばかり", "まえ", "とき"], "answer": "ばかり" },
-      { "sentence": "さっき食べた＿です。", "french": "Je viens juste de manger.", "choices": ["ばかり", "ほう", "まえ"], "answer": "ばかり" }
-    ],
     "signature": [[{ "pos": "助動詞,*,*,*,助動詞-タ" }, { "form": "ばかり" }]]
   },
   {
@@ -1914,10 +1694,6 @@
     ],
     "theme": "Le bon moment",
     "words": ["ちょうど", "途中", "これから", "出る", "支度", "帰り", "戻る", "今朝", "今夜", "ところ"],
-    "placement": [
-      { "sentence": "今から出かける＿です。", "french": "Je suis sur le point de sortir.", "choices": ["ところ", "こと", "はず"], "answer": "ところ" },
-      { "sentence": "ちょうど家に帰った＿です。", "french": "Je viens tout juste de rentrer à la maison.", "choices": ["ところ", "まま", "ため"], "answer": "ところ" }
-    ],
     "signature": [
       [{ "pos": "動詞" }, { "form": "ところ" }, { "forms": ["です", "だ"] }],
       [{ "pos": "助動詞,*,*,*,助動詞-タ" }, { "form": "ところ" }, { "forms": ["です", "だ"] }]
@@ -1942,10 +1718,6 @@
     ],
     "theme": "Ce qu'on attend",
     "words": ["確か", "当然", "予想", "配達", "郵便", "開始", "終了", "時刻表", "期待", "知らせる"],
-    "placement": [
-      { "sentence": "荷物は明日届く＿です。", "french": "Le colis devrait arriver demain.", "choices": ["はず", "ため", "まま"], "answer": "はず" },
-      { "sentence": "会議は三時に始まる＿です。", "french": "La réunion doit commencer à trois heures.", "choices": ["はず", "ばかり", "こと"], "answer": "はず" }
-    ],
     "signature": [[{ "form": "はず" }]]
   },
   {
@@ -1967,10 +1739,6 @@
     ],
     "theme": "Les décisions",
     "words": ["決心", "禁煙", "転勤", "辞める", "早起き", "引っ越し", "進学", "結論", "毎月"],
-    "placement": [
-      { "sentence": "煙草をやめる＿にしました。", "french": "J'ai décidé d'arrêter de fumer.", "choices": ["こと", "ところ", "はず"], "answer": "こと" },
-      { "sentence": "大阪に転勤すること＿なりました。", "french": "Il a été décidé que je serais muté à Osaka.", "choices": ["に", "が", "を"], "answer": "に" }
-    ],
     "signature": [
       [{ "form": "こと" }, { "form": "に", "pos": "助詞,格助詞" }, { "form": "する" }],
       [{ "form": "こと" }, { "form": "に", "pos": "助詞,格助詞" }, { "form": "なる" }]
@@ -1995,10 +1763,6 @@
     ],
     "theme": "Les consignes",
     "words": ["命令", "指示", "伝言", "必ず", "早めに", "患者", "看護師", "禁止", "許可"],
-    "placement": [
-      { "sentence": "医者に薬を飲む＿言われました。", "french": "Le médecin m'a dit de prendre le médicament.", "choices": ["ように", "ために", "ことに"], "answer": "ように" },
-      { "sentence": "先生は静かにする＿言いました。", "french": "Le professeur a dit de se taire.", "choices": ["ように", "ところ", "はず"], "answer": "ように" }
-    ],
     "signature": [[{ "form": "よう", "pos": "形状詞,助動詞語幹" }, { "form": "だ", "conjugation": "連用形-ニ" }, { "forms": ["言う", "頼む", "伝える"] }]]
   }
 ]

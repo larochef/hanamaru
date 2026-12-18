@@ -65,8 +65,8 @@ class MainNav(bus: AppBus, page: Signal[Page]) extends ReactiveElement {
       ),
       link(
         {
-          case Page.Grammar | Page.Lesson(_) | Page.GrammarPlacement => true
-          case _                                                     => false
+          case Page.Grammar | Page.Lesson(_) => true
+          case _                             => false
         },
         Page.Grammar,
         Tr("Grammar", "Grammaire")

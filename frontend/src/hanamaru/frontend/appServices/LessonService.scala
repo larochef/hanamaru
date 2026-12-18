@@ -3,7 +3,6 @@ package hanamaru.frontend.appServices
 import hanamaru.frontend.api.ApiClient
 import hanamaru.frontend.model.*
 import hanamaru.frontend.utils.AppStreams
-import hanamaru.shared.placement.GrammarPlacementState
 
 import com.raquo.laminar.api.L.*
 
@@ -86,27 +85,18 @@ class LessonService(bus: AppBus, apiClient: ApiClient) {
         case Left(reason) =>
           bus.publish(AppEvent.RequestFailed(command, reason))
       }
+    case command @ AppCommand.KnownAlreadyUnit =>
+      AppStreams.runOnce(apiClient.knownAlready()) {
+        case Right(unit)  => bus.publish(AppEvent.UnitMovedOn(unit))
+        case Left(reason) =>
+          bus.publish(AppEvent.RequestFailed(command, reason))
+      }
     case command @ AppCommand.LoadLessonPlan =>
       AppStreams.runOnce(apiClient.lessonPlan()) {
         case Right(plan)  => bus.publish(AppEvent.LessonPlanLoaded(plan))
         case Left(reason) =>
           bus.publish(AppEvent.RequestFailed(command, reason))
       }
-    case command @ AppCommand.LoadGrammarPlacement =>
-      placement(command, apiClient.grammarPlacement())
-    case command @ AppCommand.StartGrammarPlacement =>
-      placement(command, apiClient.startGrammarPlacement())
-    case command @ AppCommand.AnswerGrammarPlacement(answer) =>
-      placement(command, apiClient.answerGrammarPlacement(answer))
     case _ => ()
   }(using unsafeWindowOwner)
-
-  private def placement(
-      command: AppCommand,
-      call: EventStream[AppResult[GrammarPlacementState]]
-  ): Unit =
-    AppStreams.runOnce(call) {
-      case Right(state) => bus.publish(AppEvent.GrammarPlacementUpdated(state))
-      case Left(reason) => bus.publish(AppEvent.RequestFailed(command, reason))
-    }
 }

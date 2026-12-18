@@ -113,7 +113,8 @@ hiragana and katakana.
       the points learned, words tapped for their meaning;
    3. (done) exercises (a particle chosen, a sentence translated) and
       corrections by the tutor, recorded as reviews of the point;
-   4. (done) grammar placement, two questions per point written by hand;
+   4. (done, then replaced) grammar placement, two questions per point
+      written by hand; replaced by a unit declared known by the learner;
    5. (done) the Lesson session: grammar reviews due, then the next lesson;
    6. (done) My lesson: the units' grammar, vocabulary and kanji in one
       session ([`09`](09-sessions.md)).

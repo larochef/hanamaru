@@ -53,7 +53,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
         client
           .structured[Text](
             system =
-              "You write short reading texts for a beginner learning Japanese, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words) that follow one another, about one person or one scene. あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです).",
+              "You write short reading texts for a beginner learning Japanese, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words) that follow one another, about one person or one scene. " + TextWriter.usage,
             user =
               s"""Write a text of 3 to 5 sentences that uses, in at least two sentences, the grammar point "${point.pattern}: ${point.title}".
               |Grammar the learner knows (use no other particle, ending or conjugation):
@@ -136,7 +136,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
         client
           .structured[Text](
             system =
-              "You write sentences for a beginner learning Japanese to practise a grammar point, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words), each saying something that makes sense in everyday life, each in another situation: other people, places and things from one sentence to the next. あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです). Write every word as a Japanese adult writes it, in its usual kanji (明日, 行きます, 本屋), never in kana for the learner's sake. The French says exactly what the Japanese says, word for word in meaning (a 図書館 is a bibliothèque, not a librairie).",
+              "You write sentences for a beginner learning Japanese to practise a grammar point, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words), each saying something that makes sense in everyday life, each in another situation: other people, places and things from one sentence to the next. " + TextWriter.usage + " Write every word as a Japanese adult writes it, in its usual kanji (明日, 行きます, 本屋), never in kana for the learner's sake. The French says exactly what the Japanese says, word for word in meaning (a 図書館 is a bibliothèque, not a librairie).",
             user =
               s"""Write $sentencesAsked separate sentences, each using the grammar point "${point.pattern}: ${point.title}".
               |Grammar the learner knows (use no other particle, ending or conjugation):
@@ -292,7 +292,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
         client
           .structured[Text](
             system =
-              "You write Japanese for a learner to translate or read, in polite Japanese, with its French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Every sentence says something that makes sense in everyday life: a word that does not fit is left out, never forced in. Sentences a little richer than a textbook's first examples: besides who and what, say when, where, with whom or what kind, with the grammar given. Vary the people, places and situations from one request to the next. あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです). Write every word as a Japanese adult writes it, in its usual kanji (明日, 行きます, 本屋), never in kana for the learner's sake: the learner's page shows each word in kana or kanji as they know it. The French says exactly what the Japanese says, word for word in meaning (a 図書館 is a bibliothèque, not a librairie).",
+              "You write Japanese for a learner to translate or read, in polite Japanese, with its French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Every sentence says something that makes sense in everyday life: a word that does not fit is left out, never forced in. Sentences a little richer than a textbook's first examples: besides who and what, say when, where, with whom or what kind, with the grammar given. Vary the people, places and situations from one request to the next. " + TextWriter.usage + " Write every word as a Japanese adult writes it, in its usual kanji (明日, 行きます, 本屋), never in kana for the learner's sake: the learner's page shows each word in kana or kanji as they know it. The French says exactly what the Japanese says, word for word in meaning (a 図書館 is a bibliothèque, not a librairie).",
             // what is the same from one request to the next comes first: the
             // tutor reads it once, kept from the request before
             user = s"""Grammar the learner knows (use no other particle, ending or conjugation):
@@ -431,6 +431,10 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
 }
 
 object TextWriter {
+
+  /** How some words are used, which the model gets wrong otherwise. */
+  val usage: String =
+    "あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです). いい, not よい, for \"good\" as it is (いい天気です), its other forms from よ (よくない, よかった). A colour with no い form (緑, 紫, ピンク, オレンジ) is a noun: 緑の傘, never 緑い傘 nor 緑な傘."
 
   /** What a free exercise is to be on: points, words (those written with its
     * kanji among them, their kanji writing first) and kanji, any of the kanji

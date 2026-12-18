@@ -15,15 +15,12 @@ enum KanaToday {
 }
 
 /** Today, as the learner stands: what the kana ask besides My lesson, the unit
-  * under way (none once all are acquired), My lesson's plan, and whether the
-  * grammar placement test is worth offering (never taken, the unit's lesson
-  * still to do).
+  * under way (none once all are acquired), and My lesson's plan.
   */
 final case class Today(
     kana: Option[KanaToday],
     unit: Option[UnitProgress],
-    plan: LessonPlan,
-    grammarPlacement: Boolean
+    plan: LessonPlan
 )
 
 /** What the menu offers: the kana, until they are settled. */

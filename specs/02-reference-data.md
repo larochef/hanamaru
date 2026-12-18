@@ -82,6 +82,13 @@ the application's storage and queried by the backend.
   readings, and meanings, French first (all but one of the school kanji have
   French ones). Its grades 1 to 6 hold 80, 160, 200, 202, 193 and 191 kanji:
   1,026, the current (2020) school list.
+- **What each kanji shows** (built): for the 240 kanji the units may teach
+  (grades 1 and 2), a few sentences in French on its drawing and how it gives
+  its meaning (休: a person leaning against a tree, resting), written by hand
+  in `kanji/stories.json`: its true origin when it is known; where a part
+  only gave the sound in Chinese, said so, and an image to remember it by
+  offered as one, never as its history. Shown under its meanings, when it is
+  introduced and on its page; a test checks each taught kanji has one.
 - **French in JMdict**, measured: 57% of its common words have French glosses,
   79% of the 4,000 most frequent, and 98% of the JLPT N5 to N2 words (79% of
   N1). The words without French get the English glosses, said so. JMdict's

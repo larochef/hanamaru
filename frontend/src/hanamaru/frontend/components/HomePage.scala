@@ -132,18 +132,6 @@ class HomePage(bus: AppBus) extends ReactiveElement {
           Page.LessonSession,
           cls := "button primary",
           Tr("Start my lesson", "Commencer ma leçon")
-        ),
-        // a learner with some grammar skips what they know
-        Option.when(today.grammarPlacement)(
-          PageLink(
-            bus,
-            Page.GrammarPlacement,
-            cls := "button",
-            Tr(
-              "Some grammar already? Placement test",
-              "Déjà des bases ? Test de placement"
-            )
-          )
         )
       )
     )

@@ -1,7 +1,12 @@
 package hanamaru.backend.lessons
 
 import hanamaru.backend.learner.{CardKind, ItemKind, LearnerStore}
-import hanamaru.backend.reference.{Dictionary, KanjiBook, WordMeanings}
+import hanamaru.backend.reference.{
+  Dictionary,
+  KanjiBook,
+  KanjiStories,
+  WordMeanings
+}
 import hanamaru.backend.storage.{Database, Places}
 import hanamaru.shared.dictionary.{DictionaryWord, Meaning}
 import hanamaru.shared.kana.{Kana, Script}
@@ -230,6 +235,72 @@ object UnitsTests extends TestSuite {
           units.current
             .map(_._1.id)
             .contains(Curriculum.points(Units.firstUnitWithKanji + 1).id)
+        )
+      }
+    }
+    test("each kanji the units may teach has its story, and no other") {
+      kanjiBook.foreach { book =>
+        val taught = (1 to Units.kanjiGrades)
+          .flatMap(book.ofGrade)
+          .map(_.literal)
+          .toSet
+        val written = KanjiStories.all.keySet
+        assert(taught -- written == Set.empty[String])
+        assert(written -- taught == Set.empty[String])
+      }
+    }
+    test("a unit known already: its cards known, to confirm, then left") {
+      dictionary.foreach { words =>
+        val learner = LearnerStore(
+          Database.open(
+            Files.createTempDirectory("hanamaru-units").resolve("learner.db")
+          )
+        )
+        val units = Units(
+          Curriculum.points,
+          () => Some(words),
+          learner,
+          () =>
+            Some(literal => Option.when(literal == "学")(KanjiFacts(1, 8, Nil)))
+        )
+        val at = Instant.parse("2026-11-24T10:00:00Z")
+        val first = Curriculum.points.head
+        val word = units.wordsOf(first).head
+        // a word past its first steps already is left as it was
+        learner.reviewed(
+          ItemKind.Word,
+          word.id.toString,
+          CardKind.Production,
+          Grade.Easy,
+          "",
+          at
+        )
+        val before = learner.memory(
+          ItemKind.Word,
+          word.id.toString,
+          CardKind.Production
+        )
+        assert(units.declaredKnown(at.plusSeconds(60)).isRight)
+        assert(
+          units.current.map(_.point.id).contains(Curriculum.points(1).id),
+          learner
+            .memory(
+              ItemKind.Word,
+              word.id.toString,
+              CardKind.Meaning
+            )
+            .nonEmpty,
+          learner.memory(ItemKind.Grammar, first.id, CardKind.Usage).nonEmpty,
+          learner.memory(ItemKind.Kana, "あ", CardKind.Writing).nonEmpty
+        )
+        val standing = units.progressOf(first, units.standing())
+        assert(
+          standing.acquired,
+          learner.memory(
+            ItemKind.Word,
+            word.id.toString,
+            CardKind.Production
+          ) == before
         )
       }
     }

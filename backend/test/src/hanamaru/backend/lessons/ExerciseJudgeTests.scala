@@ -232,6 +232,46 @@ object ExerciseJudgeTests extends TestSuite {
       val verdict = judge.judged(ExerciseAnswer(translation, "わたしわがくせいです"))
       assert(verdict.right, verdict.explanation.exists(_.contains("は")))
     }
+    test("いい for よい, この for その: right, no difference shown") {
+      val parts = List(
+        SentencePart("その", false, false),
+        SentencePart("ほん", false, true),
+        SentencePart("は", true, false),
+        SentencePart("よい", false, true),
+        SentencePart("です。", false, false)
+      )
+      val good = translation.copy(parts = parts, expected = "そのほんはよいです。")
+      val verdict = judge.judged(ExerciseAnswer(good, "このほんはいいです"))
+      assert(
+        verdict.right,
+        !verdict.byTutor,
+        verdict.review.judgement == Judgement.Right,
+        verdict.explanation.exists(_.contains("いい et よい")),
+        verdict.explanation.exists(_.contains("その"))
+      )
+      // a place is not one: ここ for そこ says another place
+      assert(
+        ExerciseJudge
+          .saidOtherwise(
+            "ここです",
+            List(
+              SentencePart("そこ", false, false),
+              SentencePart("です", false, false)
+            )
+          )
+          .isEmpty,
+        // nor are いい's letters in another word
+        ExerciseJudge
+          .saidOtherwise(
+            "つよいです",
+            List(
+              SentencePart("つよい", false, false),
+              SentencePart("です", false, false)
+            )
+          )
+          .isEmpty
+      )
+    }
     test("じゃありません for ではありません is right, the written form said") {
       val negation = translation.copy(expected = "がくせいではありません。")
       val verdict = judge.judged(ExerciseAnswer(negation, "がくせいじゃありません"))

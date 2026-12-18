@@ -11,7 +11,8 @@ import sttp.tapir.Schema
 /** A kanji: its school grade (1 to 6; 8 for the rest of the jōyō list), its
   * stroke count, its frequency rank in newspapers, its readings (on, in
   * katakana; kun, in hiragana, the okurigana after a dot), and its meanings, in
-  * French when KANJIDIC2 has them (`inEnglish` otherwise).
+  * French when KANJIDIC2 has them (`inEnglish` otherwise); for the kanji the
+  * units teach, what its drawing shows and how it gives its meaning, in French.
   */
 final case class Kanji(
     literal: String,
@@ -21,7 +22,8 @@ final case class Kanji(
     on: List[String],
     kun: List[String],
     meanings: List[String],
-    inEnglish: Boolean
+    inEnglish: Boolean,
+    story: Option[String] = None
 )
 
 /** A kanji with words of the core vocabulary written with it, the most basic

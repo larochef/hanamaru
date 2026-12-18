@@ -19,8 +19,9 @@ and a free afternoon are both useful.
     takes (ten).
   - **My lesson**: the unit under way, where it stands (its words, its
     lesson, its symbols, and what it waits for), what today's session holds
-    (grammar reviews, a series, the lesson, kana and kanji), and the grammar
-    placement test while it was never taken and the unit's lesson is to do.
+    (grammar reviews, a series, the lesson, kana and kanji), and, until the
+    unit is acquired, the way to declare it known already
+    ([`06`](06-curriculum-and-lessons.md)).
     From it, **the unit's page** (`/unit/<point>`, any unit so far): its
     lesson read again with its exercises; its words, each new, being learned
     or acquired, and a series on them alone (due first, a few new, then the
@@ -127,9 +128,14 @@ and a free afternoon are both useful.
     from its reading, and a **new kana**: shown stroke by stroke, written over
     its model, then from memory (its writing's first review), or, without the
     stylus, shown then read (its reading's first review);
+  - each answer's result shown as in every series, the next exercise once
+    the learner goes on (a series as every other, `ExerciseSeries`, open,
+    the server giving the next exercise with each answer);
   - the same card never twice in a row when there is another; the session ends
-    when its time is up, the exercise under way finished, and shows what it
-    did: reviews, those right, new kana;
+    when its time is up, the exercise under way finished, or when the learner
+    leaves it, and shows what it did, as every series: how many right, nearly
+    and missed, the kana missed with what was answered, then the kana read
+    and written, and the new ones;
   - each session is kept (`study_session`) with the exercise it asks, so that
     an answer to another one is refused, and each review keeps its session, so
     that the time exercises take can be measured later.
@@ -271,7 +277,7 @@ and a free afternoon are both useful.
   exercises, My lesson's session, a unit's practices, the known words
   chosen), the frame opens in a pop-in over the whole screen
   (`ExercisePopin`), leaving it returning to the page as it was; dedicated
-  pages (rapid series, Express session, review, placement tests, free
+  pages (rapid series, Express session, review, the kana placement test, free
   practice) hold it in the page, the page's menus put away while it runs.
   My lesson's session is a run of its steps, its bar saying which ("step 2
   of 4: the words"), each step's own progress shown; a new lesson is read,

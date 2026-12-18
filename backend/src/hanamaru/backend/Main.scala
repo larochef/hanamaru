@@ -106,15 +106,9 @@ object Main extends OxApp {
     )
     val kanaPlacement =
       KanaPlacementTest(PlacementStore(database), learner, attempts)
-    val grammarPlacement = GrammarPlacementTest(
-      PlacementStore(database),
-      learner,
-      Curriculum.points,
-      () => reference.analyser
-    )
     val myLesson = MyLesson(lessons, vocabulary, characters)
     val today =
-      Today(learner, lessons, myLesson, kanaPlacement, grammarPlacement)
+      Today(learner, lessons, myLesson, kanaPlacement)
     val server = NettySyncServer()
       // a restart does not have to wait for the previous run's port; and
       // stopping does not wait for the page's open connections longer than
@@ -178,7 +172,7 @@ object Main extends OxApp {
         ).endpoints
       )
       .addEndpoints(
-        PlacementApi(kanaPlacement, grammarPlacement).endpoints
+        PlacementApi(kanaPlacement).endpoints
       )
       .addEndpoints(
         SessionApi(

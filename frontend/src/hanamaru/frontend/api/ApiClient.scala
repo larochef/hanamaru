@@ -142,17 +142,6 @@ class ApiClient(baseUri: Uri) {
   ): EventStream[AppResult[ExercisesTally]] =
     call(LessonRoutes.done, done)
 
-  def grammarPlacement(): EventStream[AppResult[GrammarPlacementState]] =
-    call(PlacementRoutes.grammar, ())
-
-  def startGrammarPlacement(): EventStream[AppResult[GrammarPlacementState]] =
-    call(PlacementRoutes.startGrammar, ())
-
-  def answerGrammarPlacement(
-      answer: GrammarPlacementAnswer
-  ): EventStream[AppResult[GrammarPlacementState]] =
-    call(PlacementRoutes.answerGrammar, answer)
-
   def lessonPlan(): EventStream[AppResult[LessonPlan]] =
     call(LessonRoutes.plan, ())
 
@@ -164,6 +153,9 @@ class ApiClient(baseUri: Uri) {
 
   def moveOn(): EventStream[AppResult[Option[UnitProgress]]] =
     call(LessonRoutes.moveOn, ())
+
+  def knownAlready(): EventStream[AppResult[Option[UnitProgress]]] =
+    call(LessonRoutes.knownAlready, ())
 
   def knownWords(): EventStream[AppResult[List[WordsKnown]]] =
     call(VocabularyRoutes.known, ())

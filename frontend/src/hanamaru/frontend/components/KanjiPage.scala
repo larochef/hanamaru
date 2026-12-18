@@ -107,6 +107,7 @@ class KanjiPage(bus: AppBus) extends ReactiveElement {
         span(cls := "kanji-model", lang := "ja", kanji.literal),
         div(
           div(cls := "kanji-meanings", kanji.meanings.take(5).mkString(", ")),
+          kanji.story.map(story => p(cls := "kanji-story", story)),
           Option.when(kanji.inEnglish)(
             span(cls := "in-english", Tr("", "en anglais"))
           ),

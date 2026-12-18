@@ -140,10 +140,20 @@ class ExerciseSeries[T](
     )
 
   private def stop(serial: Int): Unit =
-    if (state.now().serial == serial) {
+    if (state.now().serial == serial) { val _ = stop() }
+
+  /** The series over now, kept as its plan says, if it is under way: whether it
+    * was.
+    */
+  def stop(): Boolean = {
+    val underWay =
+      state.now().phase == Phase.Asking || state.now().phase == Phase.Writing
+    if (underWay) {
       moved(stopping)
       asked(stopping)
     }
+    underWay
+  }
 
   private def retried(phase: Phase): Unit = {
     moved(phase)
@@ -172,6 +182,7 @@ class ExerciseSeries[T](
         ),
         count("is-wrong", plan.missedSaid, now.missed)
       ),
+      plan.summarised,
       Option.when(now.toGoOver.nonEmpty)(
         div(
           p(cls := "frame-label", Tr("To go over", "À revoir")),
@@ -261,7 +272,8 @@ class ExerciseSeries[T](
       case Left(reason) => moved(Phase.Failed(reason, Phase.Loading))
     },
     writes.events.flatMapSwitch(_ => plan.written) --> {
-      case Right(task) =>
+      case Right(None)       => val _ = stop()
+      case Right(Some(task)) =>
         state.update(now =>
           now.copy(
             tasks = List(task),
@@ -331,8 +343,8 @@ object ExerciseSeries {
       */
     def open: Boolean = false
 
-    /** The next task, the series open. */
-    def written: EventStream[AppResult[T]] = EventStream.empty
+    /** The next task, the series open; none, it is over. */
+    def written: EventStream[AppResult[Option[T]]] = EventStream.empty
 
     /** Whether, once over, it is kept (`kept`). */
     def keeps: Boolean = false
@@ -345,6 +357,9 @@ object ExerciseSeries {
 
     /** Its summary's title. */
     def overSaid: String
+
+    /** What its summary says besides how many were right and missed. */
+    def summarised: Modifier[HtmlElement] = emptyMod
 
     /** The answers missed, in a word. */
     def missedSaid: String = Tr("missed", "ratés")
