@@ -14,7 +14,14 @@ typography (`<ruby>` furigana, vertical text if ever wanted).
 - **Stack and layout**:
   - Scala 3, built with **Mill**, JDK 25 (Ox runs on virtual threads)
   - `backend`: **Tapir** on Netty (sync server), **Ox** for concurrency
-  - `frontend`: **Scala.js** with **Laminar**, bundled by **Vite**
+  - `frontend`: **Scala.js** with **Laminar**, bundled by **Vite** in a
+    cached Mill task: again only when the Scala.js code, the page's files, the
+    npm packages or `vite.config.js` changed. Mill brings its own Node.js and
+    npm (`node.mill`), unpacked in `~/.cache/mill/nodejs`: none has to be
+    installed. The packages are those of `package-lock.json`, installed under
+    `out/`; after a change to `package.json`,
+    `./mill frontend.npm install --package-lock-only` updates it. The assets are
+    also written gzipped, and served so to a browser that accepts it
   - `shared`: compiled for both; the Tapir endpoints and the types exchanged,
     with **jsoniter-scala** codecs, plus logic that must run in the browser
     (stroke matching, romaji → kana conversion)
@@ -23,9 +30,9 @@ typography (`<ruby>` furigana, vertical text if ever wanted).
   is moved on by **Flyway** migrations, in the backend's resources under
   `db/migration`, applied as the server starts. Flyway logs only its warnings;
   one line says the schema's version and the migrations applied.
-- **Ports**: the backend listens on `localhost:4323` (`HANAMARU_PORT`), Vite's
-  dev server on 5175, away from the usual defaults so that other local
-  applications can run beside it. Only `localhost`: nothing else on the network
+- **Port**: the backend listens on `localhost:4323` (`HANAMARU_PORT`),
+  away from the usual defaults so that other local applications can run beside
+  it. Only `localhost`: nothing else on the network
   reaches the learner's data.
 - **All the Japanese tooling stays on the JVM**: a morphological analyser
   with a Java implementation, **Sudachi** with its core dictionary ([`02`](02-reference-data.md)),

@@ -1,26 +1,22 @@
 import { defineConfig } from 'vite'
+import { compression } from 'vite-plugin-compression2'
 
-const scalajsMode = process.env.SCALAJS_MODE || "fast";
-
+// launched by Mill (`frontend.fastBundle`, `frontend.fullBundle`), which names the
+// output folder and that of the linked Scala.js
 export default defineConfig({
   root: 'frontend',
   build: {
-    outDir: process.env.VITE_OUT_DIR || 'dist',
     emptyOutDir: true,
   },
-  server: {
-    port: 5175,
-    proxy: { '/api': { target: 'http://localhost:4323' } },
-  },
+  plugins: [
+    // the only encoding the backend serves
+    compression({ algorithms: ['gzip'] }),
+  ],
   resolve: {
     alias: [
       {
         find: /^scalajs:(.*)$/,
-        // where the build linked it (it may build in another output folder),
-        // else Mill's usual output folder
-        replacement: process.env.SCALAJS_OUTPUT
-          ? `${process.env.SCALAJS_OUTPUT}/$1`
-          : `/../out/frontend/${scalajsMode}LinkJS.dest/$1`
+        replacement: `${process.env.SCALAJS_DIR}/$1`
       }
     ]
   }

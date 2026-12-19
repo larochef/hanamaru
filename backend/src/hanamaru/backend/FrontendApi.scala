@@ -24,7 +24,11 @@ object FrontendApi {
   }
 
   val endpoints: List[ServerEndpoint[Any, Identity]] = List(
-    staticResourcesGetServerEndpoint[Identity]("assets")(classLoader, "assets"),
+    staticResourcesGetServerEndpoint[Identity]("assets")(
+      classLoader,
+      "assets",
+      options = FilesOptions.default[Identity].withUseGzippedIfAvailable
+    ),
     endpoint.get
       .in(paths)
       .errorOut(statusCode(StatusCode.NotFound))

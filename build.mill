@@ -1,4 +1,4 @@
-//| mill-version: 1.3.1
+//| mill-version: 1.4.1
 //| mvnDeps:
 //| - "com.goyeau::mill-scalafix::0.6.2"
 
@@ -12,9 +12,9 @@ import mill.api.BuildCtx
 import mill.scalalib.scalafmt.ScalafmtModule
 
 val scalaV = "3.10.1"
-val tapirV = "1.14.1"
-val jsoniterV = "2.43.0"
-val oxV = "1.1.1"
+val tapirV = "1.14.5"
+val jsoniterV = "2.45.0"
+val oxV = "1.1.3"
 
 trait BaseScala extends ScalaModule with ScalafmtModule with ScalafixModule {
   def scalaVersion: T[String] = scalaV
@@ -79,80 +79,30 @@ object backend extends BaseScala {
     mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros:$jsoniterV",
   )
 
-  // the Scala.js code linked in `linked`, bundled by Vite into `destDir`
-  private def buildFrontend(mode: String, linked: os.Path, destDir: os.Path): PathRef = {
-    val root = BuildCtx.workspaceRoot
-    if (!os.exists(root / "node_modules"))
-      os.proc("npm", "install").call(cwd = root, stdout = os.Inherit)
-    os.proc(
-      "npm",
-      "run",
-      "build",
-      "--",
-      "--outDir",
-      destDir.toString,
-      "--emptyOutDir",
-    ).call(
-      cwd = root,
-      stdout = os.Inherit,
-      env = Map("SCALAJS_MODE" -> mode, "SCALAJS_OUTPUT" -> linked.toString),
-    )
-    PathRef(destDir)
-  }
-
-  private def frontendDir = Task.Source(
-    Task.dest / ".." / "front-dist",
-  )
-
-  override def run(args: Task[Args]): Task.Command[Unit] = {
-    val newArgs = Task.Anon {
-      Task.log.info(s"Building frontend (fast) in ${frontendDir().path}")
-      buildFrontend("fast", frontend.fastLinkJS().dest.path, frontendDir().path)
-      args()
-    }
-    super.run(newArgs)
-  }
-
-  // what Vite bundles besides the Scala.js code: a change to them alone must
-  // rebuild the page
-  private def pageSources = Task.Sources(
-    BuildCtx.workspaceRoot / "frontend" / "index.html",
-    BuildCtx.workspaceRoot / "frontend" / "main.js",
-    BuildCtx.workspaceRoot / "frontend" / "app.css",
-    BuildCtx.workspaceRoot / "frontend" / "public",
-    BuildCtx.workspaceRoot / "package.json",
-    BuildCtx.workspaceRoot / "vite.config.js",
-  )
-
-  private def frontendBundle = Task {
-    Task.log.info(s"Building frontend (full) in ${Task.dest}")
-    pageSources()
-    buildFrontend("full", frontend.fullLinkJS().dest.path, Task.dest / "dist")
-  }
-
+  // the jar carries the optimised page; `run` serves the fast one instead
   override def jar: T[PathRef] = Task {
     val jar = Task.dest / "out.jar"
     mill.util.Jvm.createJar(
       jar,
-      (frontendBundle() +: localClasspath()).map(_.path).filter(os.exists),
+      (frontend.fullBundle() +: localClasspath()).map(_.path).filter(os.exists),
       manifest(),
     )
     PathRef(jar)
   }
 
   override def runClasspath: T[Seq[PathRef]] = Task {
-    frontendDir() +: super.runClasspath()
+    frontend.fastBundle() +: super.runClasspath()
   }
 
   def mvnDeps: T[Seq[Dep]] = Seq(
-    mvn"ch.qos.logback:logback-classic:1.6.8",
-    mvn"com.typesafe.scala-logging::scala-logging:3.9.6",
+    mvn"ch.qos.logback:logback-classic:1.6.10",
+    mvn"com.typesafe.scala-logging::scala-logging:4.0.0",
     mvn"com.softwaremill.sttp.tapir::tapir-files:$tapirV",
     mvn"com.softwaremill.sttp.tapir::tapir-netty-server-sync:$tapirV",
     mvn"com.softwaremill.ox::core:$oxV",
     // the learner's data: one SQLite file, its schema moved on by Flyway
-    mvn"org.xerial:sqlite-jdbc:3.54.1.0",
-    mvn"org.flywaydb:flyway-core:13.13.0",
+    mvn"org.xerial:sqlite-jdbc:3.55.0.0",
+    mvn"org.flywaydb:flyway-core:13.15.0",
     // splits Japanese into words, with their readings and dictionary forms
     mvn"com.worksap.nlp:sudachi:0.8.2",
   )
@@ -177,10 +127,54 @@ object backend extends BaseScala {
   }
 }
 
-object frontend extends BaseScalaJS {
+object frontend extends BaseScalaJS with NodeToolchain {
   def moduleDeps: Seq[JavaModule] = Seq(shared.js)
   def mvnDeps: T[Seq[Dep]] = Seq(
     mvn"com.raquo::laminar::17.2.1",
     mvn"com.softwaremill.sttp.tapir::tapir-sttp-client4::$tapirV",
   )
+
+  private def packageJson = Task.Source(BuildCtx.workspaceRoot / "package.json")
+  private def npmSources = Task.Sources(
+    BuildCtx.workspaceRoot / "package-lock.json",
+    BuildCtx.workspaceRoot / ".npmrc",
+  )
+  private def viteConfig = Task.Source(BuildCtx.workspaceRoot / "vite.config.js")
+
+  // what Vite bundles besides the linked Scala.js
+  private def pageSources = Task.Sources("index.html", "main.js", "app.css", "public")
+
+  // Vite, its plugin and the font, as the lockfile says, installed again only
+  // when it or Node.js changes
+  private def nodeModules = Task {
+    (packageJson() +: npmSources()).foreach(source => os.copy.into(source.path, Task.dest))
+    os.proc(npmBinary(), "ci", "--no-audit", "--no-fund")
+      .call(cwd = Task.dest, env = nodeEnv(), stdout = os.Inherit)
+    PathRef(Task.dest / "node_modules")
+  }
+
+  // the page the backend serves. Vite runs on a copy of its declared inputs, so
+  // that a file Mill does not know of cannot end up in a cached page
+  private def bundle(linked: Task[PathRef]) = Task.Anon {
+    val project = Task.dest / "project"
+    val page = Task.dest / "page"
+    os.makeDir.all(project / "frontend")
+    os.copy.into(packageJson().path, project)
+    os.copy.into(viteConfig().path, project)
+    pageSources().foreach(source => os.copy.into(source.path, project / "frontend"))
+    os.symlink(project / "node_modules", nodeModules().path)
+    os.proc(npmBinary(), "run", "build", "--", "--outDir", page)
+      .call(
+        cwd = project,
+        stdout = os.Inherit,
+        env = nodeEnv() + ("SCALAJS_DIR" -> linked().path.toString),
+      )
+    PathRef(page)
+  }
+
+  // what `backend.run` serves
+  def fastBundle: T[PathRef] = Task(bundle(Task.Anon(fastLinkJS().dest))())
+
+  // what the jar carries, through the full Scala.js linker
+  def fullBundle: T[PathRef] = Task(bundle(Task.Anon(fullLinkJS().dest))())
 }
