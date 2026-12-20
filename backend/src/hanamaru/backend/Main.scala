@@ -47,7 +47,10 @@ object Main extends OxApp {
     val model = LlamaServer(
       LocalSettings.read(places.settings),
       places.settings,
-      HuggingFaceCache(HuggingFaceCache.rootOf(sys.env, home)),
+      ModelFiles(
+        HuggingFaceCache(HuggingFaceCache.rootOf(sys.env, home)),
+        http
+      ),
       LlamaBuilds(places.runtimes.resolve("llama-cpp"), http, download),
       places.logs,
       http
@@ -55,7 +58,7 @@ object Main extends OxApp {
     releaseAfterScope(model.stop())
     forkUnsupervised(model.run()).discard
     val tutor = LlamaClient(model, http)
-    val refusals = Refusals(database, model.modelFile)
+    val refusals = Refusals(database, () => model.modelFile)
     val units = Units(
       Curriculum.points,
       () => reference.dictionary,
@@ -167,7 +170,7 @@ object Main extends OxApp {
             () => reference.dictionary,
             () => reference.kanji,
             units,
-            model.modelFile
+            () => model.modelFile
           )
         ).endpoints
       )

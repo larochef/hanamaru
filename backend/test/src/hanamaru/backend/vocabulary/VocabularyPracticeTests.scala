@@ -38,7 +38,7 @@ object VocabularyPracticeTests extends TestSuite {
     val tutor = LlamaServer(
       LocalSettings(Map.empty),
       directory.resolve("hanamaru.properties"),
-      HuggingFaceCache(directory),
+      ModelFiles(HuggingFaceCache(directory), http),
       LlamaBuilds(directory, http, Download(http)),
       directory,
       http
@@ -54,7 +54,7 @@ object VocabularyPracticeTests extends TestSuite {
           SentenceWriter(
             LlamaClient(tutor, http),
             () => None,
-            Refusals(database, "none")
+            Refusals(database, () => "none")
           ),
           Units(Nil, () => Some(dictionary), learner, () => Some(_ => None)),
           KanjiHand.of(() => None, learner)

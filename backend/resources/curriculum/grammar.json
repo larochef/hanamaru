@@ -678,6 +678,66 @@
     ]
   },
   {
+    "id": "relative",
+    "level": 5,
+    "title": "Un verbe devant un nom : きのう かった ほん",
+    "pattern": "〜る ひと・〜た ほん",
+    "requires": ["plain"],
+    "explanation": [
+      "Pour dire « le livre que j'ai acheté », le français ajoute « que » ou « qui » après le nom. Le japonais n'a pas de mot pour cela : il place toute la description devant le nom. かった ほん, « le livre que j'ai acheté » ; きのう かった ほん, « le livre que j'ai acheté hier ».",
+      "Le verbe prend sa forme simple, jamais ます : よむ ほん (le livre que je lis), よまない ほん (que je ne lis pas), よんだ ほん (que j'ai lu), よんで いる ほん (que je suis en train de lire). La politesse se marque seulement à la fin de la phrase.",
+      "C'est la même place que l'adjectif : たかい ほん, « un livre cher » ; かった ほん, « un livre acheté ». Rien ne s'ajoute entre le verbe et le nom, ni の ni な.",
+      "L'ensemble se comporte ensuite comme un simple nom, avec sa particule : きのう かった ほんを よみます, « je lis le livre que j'ai acheté hier ». Pour s'y retrouver dans une longue phrase, on cherche le nom qui suit un verbe à la forme simple : ce qui est devant le décrit.",
+      "Dans la description, celui qui agit prend が, pas は : ははが つくった りょうり, « le plat que ma mère a fait ». On entend aussi の : ははの つくった りょうり.",
+      "Décrire quelqu'un par ce qu'il porte se fait ainsi, avec ている : コートを きて いる ひと, « la personne qui porte un manteau ». きる se dit du haut du corps, はく du bas (ズボン, スカート, くつした), かける des lunettes."
+    ],
+    "examples": [
+      { "japanese": "昨日買った本は面白いです。", "french": "Le livre que j'ai acheté hier est intéressant." },
+      { "japanese": "母が作った料理を食べました。", "french": "J'ai mangé le plat que ma mère a fait." },
+      { "japanese": "コートを着ている人は先生です。", "french": "La personne qui porte un manteau est le professeur." },
+      { "japanese": "肉を食べない人もいます。", "french": "Il y a aussi des gens qui ne mangent pas de viande." },
+      { "japanese": "あれは父が働く会社です。", "french": "Là-bas, c'est l'entreprise où travaille mon père." }
+    ],
+    "theme": "Les vêtements",
+    "words": ["洋服", "上着", "セーター", "コート", "ズボン", "スカート", "履く", "靴下", "ワイシャツ", "ハンカチ", "ポケット", "可愛い", "丈夫|じょうぶ", "男の子", "女の子"],
+    "signature": [
+      [{ "pos": "動詞", "conjugation": "連体形", "notFollowedBy": [{ "form": "こと" }] }, { "pos": "名詞,普通名詞" }],
+      [{ "pos": "助動詞,*,*,*,助動詞-タ", "conjugation": "連体形", "notFollowedBy": [{ "form": "こと" }] }, { "pos": "名詞,普通名詞" }],
+      [{ "forms": ["ない", "たい"], "pos": "助動詞", "conjugation": "連体形", "notFollowedBy": [{ "form": "こと" }] }, { "pos": "名詞,普通名詞" }],
+      [{ "pos": "動詞", "conjugation": "連体形" }, { "pos": "形容詞", "conjugation": "連体形" }, { "pos": "名詞,普通名詞" }],
+      [{ "pos": "助動詞,*,*,*,助動詞-タ", "conjugation": "連体形" }, { "pos": "形容詞", "conjugation": "連体形" }, { "pos": "名詞,普通名詞" }]
+    ]
+  },
+  {
+    "id": "no-ga-suki",
+    "level": 5,
+    "title": "〜のが すきです : aimer faire",
+    "pattern": "〜のが すきです・〜のは たのしいです",
+    "requires": ["relative", "na-adjectives"],
+    "explanation": [
+      "すき, じょうず ou たのしい parlent d'une chose : すしが すきです. Pour parler d'une action, on fait du verbe un nom : la forme du dictionnaire suivie de の. たべる, « manger » ; たべるの, « le fait de manger ».",
+      "On aime ou on sait bien faire, avec が : およぐのが すきです, « j'aime nager » ; うたうのが じょうずです, « il chante bien ». De même avec だいすき (adorer), きらい et へた.",
+      "Pour porter un jugement sur l'action, は : りょうりを つくるのは たのしいです, « cuisiner, c'est amusant » ; かんじを かくのは むずかしいです, « écrire les kanji est difficile ».",
+      "Le verbe garde ce qui le complète : あさ コーヒーを のむのが すきです, « j'aime boire un café le matin ».",
+      "の et こと font tous deux d'un verbe un nom. Dans ことが できます et 〜たことが あります, c'est toujours こと ; avec すき, じょうず et les jugements, の est le plus naturel.",
+      "Avec を : かうのを わすれました, « j'ai oublié d'acheter (quelque chose) »."
+    ],
+    "examples": [
+      { "japanese": "泳ぐのが好きです。", "french": "J'aime nager." },
+      { "japanese": "母は歌を歌うのが上手です。", "french": "Ma mère chante bien." },
+      { "japanese": "漢字を書くのは難しいです。", "french": "Écrire les kanji est difficile." },
+      { "japanese": "レストランで食べるのは楽しいです。", "french": "Manger au restaurant, c'est agréable." },
+      { "japanese": "バターを買うのを忘れました。", "french": "J'ai oublié d'acheter du beurre." }
+    ],
+    "theme": "Manger et boire : ce qu'on aime",
+    "words": ["食べ物", "飲み物", "カレー", "牛肉", "豚肉", "鶏肉", "バター", "お菓子", "飴|あめ", "紅茶", "お酒", "レストラン", "食堂", "大好き", "不味い"],
+    "signature": [
+      [{ "pos": "動詞", "conjugation": "連体形" }, { "form": "の", "pos": "助詞,準体助詞" }, { "form": "が", "pos": "助詞,格助詞" }],
+      [{ "pos": "動詞", "conjugation": "連体形" }, { "form": "の", "pos": "助詞,準体助詞" }, { "form": "は", "pos": "助詞,係助詞" }],
+      [{ "pos": "動詞", "conjugation": "連体形" }, { "form": "の", "pos": "助詞,準体助詞" }, { "form": "を", "pos": "助詞,格助詞" }]
+    ]
+  },
+  {
     "id": "kara-made",
     "level": 5,
     "title": "から, まで : depuis, jusqu'à",
@@ -690,16 +750,19 @@
       "Ils peuvent finir la phrase avec です : じゅぎょうは なんじからですか, « le cours commence à quelle heure ? ».",
       "はじまる (commencer) et おわる (finir) disent ce qui commence ou finit de soi-même : じゅぎょうは くじに はじまります. De même あく (ouvrir) et しまる (fermer), pour un magasin : みせは じゅうじに あきます. Pour ouvrir ou fermer quelque chose soi-même, ce sont あける et しめる.",
       "Les mois sont le nombre suivi de がつ, avec trois lectures à retenir : しがつ (avril), しちがつ (juillet), くがつ (septembre). Jamais よんがつ ni きゅうがつ.",
+      "Les jours du mois ont un nom à part jusqu'à dix : ついたち (le 1er), ふつか (le 2), みっか (3), よっか (4), いつか (5), むいか (6), なのか (7), ようか (8), ここのか (9), とおか (10). Ensuite, c'est le nombre suivi de にち : じゅういちにち, « le 11 ». Trois exceptions : じゅうよっか (14), はつか (20) et にじゅうよっか (24). 17 et 19 se disent じゅうしちにち et じゅうくにち (de même 27 et 29).",
+      "Une date va du plus grand au plus petit, le mois puis le jour : ごがつ みっか, « le 3 mai ». Pour la demander : なんがつ, « quel mois ? » ; なんにち, « quel jour du mois ? ». Les mêmes mots comptent aussi les jours : みっか, « le 3 » ou « trois jours ». Seul le premier diffère : ついたち, « le 1er », mais いちにち, « un jour, une journée ».",
       "とおい et ちかい disent la distance par rapport à un lieu : えきから とおいです, « c'est loin de la gare » ; えきに ちかいです (ou えきから ちかいです), « c'est près de la gare »."
     ],
     "examples": [
       { "japanese": "九時から五時まで働きます。", "french": "Je travaille de neuf heures à cinq heures." },
       { "japanese": "駅から家まで歩きます。", "french": "Je marche de la gare jusqu'à la maison." },
       { "japanese": "授業は何時からですか。", "french": "À quelle heure commence le cours ?" },
-      { "japanese": "夏休みは八月までです。", "french": "Les vacances d'été durent jusqu'en août." }
+      { "japanese": "夏休みは八月までです。", "french": "Les vacances d'été durent jusqu'en août." },
+      { "japanese": "夏休みは七月二十日から八月三十一日までです。", "french": "Les vacances d'été vont du 20 juillet au 31 août." }
     ],
-    "theme": "Les horaires et les distances",
-    "words": ["始まる", "終わる", "授業", "会議", "夏休み", "遠い", "近い", "時々", "閉まる", "開く|あく", "月|がつ"],
+    "theme": "Les horaires, les dates et les distances",
+    "words": ["始まる", "終わる", "授業", "会議", "夏休み", "遠い", "近い", "時々", "閉まる", "開く|あく", "月|がつ", "一日|ついたち", "二日", "三日", "四日", "五日", "六日", "七日", "八日", "九日", "十日", "二十日"],
     "signature": [
       [{ "form": "から", "pos": "助詞,格助詞" }],
       [{ "form": "まで", "pos": "助詞,副助詞" }]
@@ -741,7 +804,7 @@
       "や relie des noms quand la liste n'est qu'un exemple : りんごや みかん, « des pommes, des mandarines… ». On ajoute parfois など à la fin : « etc. ».",
       "と dit aussi « avec quelqu'un » : ともだちと えいがを みました, « j'ai vu un film avec un ami ».",
       "Ni と ni や ne relient des verbes ou des phrases : pour cela, on emploie la forme en て.",
-      "Pour compter des objets, on dit ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお. Le nombre se place après la particule, sans particule à lui : りんごを みっつ かいます, « j'achète trois pommes ». Les prix se disent avec えん : ひゃくえん ; ぜんぶで, « en tout ».",
+      "Les prix se disent avec えん : ひゃくえん, « cent yens » ; ぜんぶで, « en tout ».",
       "Les prix butent sur les changements de son : ひゃく devient びゃく ou ぴゃく (さんびゃく, ろっぴゃく, はっぴゃく), せん devient ぜん ou se double (さんぜん, はっせん). 10 000 se dit いちまん, avec いち : on ne dit jamais まん seul."
     ],
     "examples": [
@@ -751,10 +814,153 @@
       { "japanese": "母と買い物に行きます。", "french": "Je vais faire les courses avec ma mère." }
     ],
     "theme": "Les courses",
-    "words": ["スーパー", "円", "りんご", "蜜柑", "バナナ", "砂糖", "塩", "醤油", "箱", "全部", "一つ", "二つ", "三つ", "八百屋", "米|こめ", "玉ねぎ", "貝|かい"],
+    "words": ["スーパー", "円", "りんご", "蜜柑", "バナナ", "砂糖", "塩", "醤油", "箱", "全部", "八百屋", "米|こめ", "玉ねぎ", "貝|かい", "ください"],
     "signature": [
       [{ "form": "と", "pos": "助詞,格助詞" }],
       [{ "form": "や", "pos": "助詞,副助詞" }]
+    ]
+  },
+  {
+    "id": "te-kara",
+    "level": 5,
+    "title": "〜て, 〜てから : faire, puis faire",
+    "pattern": "〜て、〜・〜てから",
+    "requires": ["te-kudasai", "kara-because", "to-ya"],
+    "explanation": [
+      "La forme en て relie des actions qui se suivent : あさ おきて、かおを あらって、がっこうへ いきます, « le matin je me lève, je me lave le visage et je vais à l'école ». L'ordre des verbes est celui des actions.",
+      "て ne dit ni le temps ni la politesse : c'est le dernier verbe qui les porte pour tous. うちに かえって、ねました, « je suis rentré et j'ai dormi ».",
+      "Attention : と ne relie que des noms. Entre deux verbes, c'est て.",
+      "てから insiste sur l'ordre, « après avoir fait » : てを あらってから、たべます, « je mange après m'être lavé les mains ». On ne commence la seconde action qu'une fois la première finie.",
+      "から a donc trois emplois : après un nom, le point de départ (くじから, « à partir de neuf heures ») ; après une phrase, la raison (つかれましたから, « parce que je suis fatigué ») ; après la forme en て, « après avoir ». たべてから n'est pas たべましたから.",
+      "La forme en て dit aussi la manière : あるいて いきます, « j'y vais à pied » ; はしを つかって たべます, « je mange avec des baguettes ».",
+      "Pour demander la suite : それから, « et ensuite ? » ; すぐに, « tout de suite » ; つぎに, « ensuite »."
+    ],
+    "examples": [
+      { "japanese": "朝起きて、紅茶を飲みます。", "french": "Le matin, je me lève et je bois du thé." },
+      { "japanese": "手を洗ってから、ご飯を食べます。", "french": "Je mange après m'être lavé les mains." },
+      { "japanese": "家へ帰って、すぐに寝ました。", "french": "Je suis rentré et je me suis couché tout de suite." },
+      { "japanese": "宿題をしてから、テレビを見ました。", "french": "J'ai regardé la télévision après avoir fait mes devoirs." },
+      { "japanese": "野菜を切って、カレーに入れてください。", "french": "Coupez les légumes et mettez-les dans le curry, s'il vous plaît." }
+    ],
+    "theme": "À table",
+    "words": ["入れる", "切る|きる", "取る|とる", "石鹸", "お手洗い", "トイレ", "お弁当", "夕飯", "テーブル", "スプーン", "フォーク", "ナイフ", "茶碗", "次|つぎ", "すぐ#1430610", "いつも", "洗う"],
+    "signature": [
+      [{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "から", "pos": "助詞,格助詞" }],
+      [{ "pos": "動詞", "conjugation": "連用形" }, { "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "pos": "補助記号,読点" }],
+      [{ "pos": "動詞", "conjugation": "連用形" }, { "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "pos": "動詞,一般" }]
+    ]
+  },
+  {
+    "id": "counting",
+    "level": 5,
+    "title": "ひとつ, ふたり, 〜まい : compter les choses et les gens",
+    "pattern": "ひとつ・ふたり・〜まい",
+    "requires": ["to-ya", "aru-iru", "time"],
+    "explanation": [
+      "En japonais, un nombre ne se colle pas tel quel à un nom : on lui ajoute un petit mot, le compteur, qui dépend de ce qu'on compte. Le français le fait parfois (« trois feuilles de papier », « deux tranches de pain ») ; le japonais, toujours.",
+      "Pour les choses en général, une série suffit, de un à dix : ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお. Au-delà, on dit le nombre seul : じゅういち, じゅうに. C'est aussi la série de secours, quand on ne connaît pas le bon compteur.",
+      "Le nombre se place après le nom et sa particule, juste avant le verbe, sans particule à lui : りんごを みっつ かいます, « j'achète trois pommes ». Pour commander : コーヒーを ふたつ ください, « deux cafés, s'il vous plaît ».",
+      "Les personnes : ひとり (une), ふたり (deux), puis le nombre suivi de にん : さんにん, よにん, ごにん, ろくにん, しちにん, はちにん, きゅうにん, じゅうにん. Quatre se dit よにん, jamais よんにん.",
+      "まい compte ce qui est plat (papier, timbres, assiettes, chemises), et ne change jamais : いちまい, にまい, さんまい, よんまい… こ compte les petits objets (œufs, gommes), avec quatre formes à retenir : いっこ (1), ろっこ (6), はっこ (8), じゅっこ (10).",
+      "さい dit l'âge : いっさい (1 an), はっさい (8), じゅっさい (10), les autres sans changement : にさい, さんさい… Vingt ans a son propre mot : はたち.",
+      "Pour demander combien : いくつ pour les choses, なんにん pour les gens, なんまい, なんこ ; pour l'âge, なんさいですか ou, plus poli, おいくつですか."
+    ],
+    "examples": [
+      { "japanese": "りんごを三つ買いました。", "french": "J'ai acheté trois pommes." },
+      { "japanese": "子供が二人います。", "french": "J'ai deux enfants." },
+      { "japanese": "家族は四人です。", "french": "Nous sommes quatre dans ma famille." },
+      { "japanese": "切手を五枚ください。", "french": "Cinq timbres, s'il vous plaît." },
+      { "japanese": "兄弟は何人いますか。", "french": "Combien de frères et sœurs avez-vous ?" },
+      { "japanese": "姉は二十歳です。", "french": "Ma grande sœur a vingt ans." }
+    ],
+    "theme": "Compter les choses et les gens",
+    "words": ["一つ", "二つ", "三つ", "四つ", "五つ", "六つ", "七つ", "八つ", "九つ", "二人", "いくつ", "枚|まい", "個|こ", "歳|さい", "二十歳|はたち", "切手", "皿", "シャツ"],
+    "signature": [
+      [{ "pos": "名詞,数詞" }, { "forms": ["つ", "人", "枚", "個", "歳"], "notFollowedBy": [{ "form": "が", "pos": "助詞,格助詞" }] }],
+      [{ "forms": ["二人", "何人", "いくつ", "何枚", "何個", "何歳", "二十歳"], "notFollowedBy": [{ "form": "が", "pos": "助詞,格助詞" }] }]
+    ]
+  },
+  {
+    "id": "counters",
+    "level": 5,
+    "title": "〜ほん, 〜ひき, 〜さつ, 〜はい : les compteurs qui changent de son",
+    "pattern": "〜ほん・〜ひき・〜さつ・〜はい",
+    "requires": ["counting"],
+    "explanation": [
+      "Certains compteurs changent de son au contact du nombre, comme ふん (les minutes) et かい (les fois), déjà vus. Les changements tombent presque toujours aux mêmes endroits : 1, 6, 8, 10, et 3.",
+      "ほん compte ce qui est long et fin : crayons, parapluies, bouteilles. Il s'écrit comme ほん, le livre, mais ne compte pas les livres. いっぽん, にほん, さんぼん, よんほん, ごほん, ろっぽん, ななほん, はっぽん, きゅうほん, じゅっぽん.",
+      "La règle : après 1, 6, 8 et 10, le nombre finit par un petit っ, et ほ devient ぽ ; après 3, ほ devient ぼ. なん, « combien », fait comme 3 : なんぼん.",
+      "ひき (les petits animaux : chats, chiens, poissons) et はい (les verres et les tasses pleins) suivent la même règle : いっぴき, にひき, さんびき ; いっぱい, にはい, さんばい ; なんびき, なんばい. Les grands animaux se comptent avec とう, les oiseaux avec わ.",
+      "さつ compte les livres et les cahiers. Il ne change pas, mais le nombre prend un っ à 1, 8 et 10 : いっさつ, はっさつ, じゅっさつ ; puis にさつ, さんさつ, なんさつ.",
+      "だい compte les voitures et les machines, et ne change jamais : いちだい, にだい, さんだい. かい dit aussi l'étage, en comptant le rez-de-chaussée : いっかい est le rez-de-chaussée, にかい le premier étage. Seul le troisième diffère des fois : さんがい (l'étage), さんかい (trois fois).",
+      "Pour commencer, il suffit de retenir pour chaque compteur ses formes avec 1, 2 et 3 : les autres s'en déduisent presque toutes."
+    ],
+    "examples": [
+      { "japanese": "鉛筆を三本買いました。", "french": "J'ai acheté trois crayons." },
+      { "japanese": "猫が二匹います。", "french": "Il y a deux chats." },
+      { "japanese": "先週、本を一冊読みました。", "french": "La semaine dernière, j'ai lu un livre." },
+      { "japanese": "毎朝、コーヒーを二杯飲みます。", "french": "Je bois deux tasses de café tous les matins." },
+      { "japanese": "傘は何本ありますか。", "french": "Combien y a-t-il de parapluies ?" },
+      { "japanese": "犬は一匹、猫は三匹います。", "french": "Il y a un chien et trois chats." }
+    ],
+    "theme": "Compter les animaux, les livres, les verres",
+    "words": ["匹|ひき", "冊|さつ", "杯|はい", "台|だい", "階|かい", "動物", "金魚", "兎", "瓶|びん", "ワイン", "漫画", "小説", "本棚", "消しゴム", "ボールペン"],
+    "signature": [
+      [{ "pos": "名詞,数詞" }, { "forms": ["本", "匹", "冊", "杯", "台", "階"] }],
+      [{ "forms": ["何本", "何匹", "何冊", "何杯", "何台", "何階", "一杯"] }]
+    ]
+  },
+  {
+    "id": "dake-shika",
+    "level": 5,
+    "title": "〜だけ, 〜しか 〜ません : seulement",
+    "pattern": "〜だけ・〜しか〜ません",
+    "requires": ["counting", "masen-mashita"],
+    "explanation": [
+      "だけ, après un nom ou un nombre, dit « seulement » : みずだけ のみました, « je n'ai bu que de l'eau » ; ひとつだけ ください, « un seul, s'il vous plaît ».",
+      "しか dit aussi « seulement », mais toujours avec un verbe au négatif, comme « ne… que » en français : せんえんしか ありません, « je n'ai que mille yens ».",
+      "Le verbe est négatif, le sens ne l'est pas : にくしか たべません veut dire « il ne mange que de la viande », et non « il ne mange pas de viande ».",
+      "La différence est dans le ton. だけ constate : せんえんだけ あります, « j'ai mille yens, pas plus ». しか trouve que c'est peu : せんえんしか ありません, « je n'ai que mille yens (ça ne suffit pas) ».",
+      "が et を disparaissent le plus souvent devant だけ, toujours devant しか : みずを のみます, みずしか のみません. Les autres particules restent, devant しか : がっこうでしか はなしません, « je ne le parle qu'à l'école ».",
+      "Avec un verbe affirmatif, しか est une faute : せんえんしか あります ne se dit pas."
+    ],
+    "examples": [
+      { "japanese": "一つだけください。", "french": "Un seul, s'il vous plaît." },
+      { "japanese": "今日は水だけ飲みました。", "french": "Aujourd'hui, je n'ai bu que de l'eau." },
+      { "japanese": "千円しかありません。", "french": "Je n'ai que mille yens." },
+      { "japanese": "クラスに女の子は三人しかいません。", "french": "Il n'y a que trois filles dans la classe." },
+      { "japanese": "テストは半分しか書きませんでした。", "french": "Je n'ai écrit que la moitié du contrôle." }
+    ],
+    "theme": "L'école et la poste",
+    "words": ["葉書", "出す", "封筒", "ポスト", "番号", "コピー", "ページ", "半分", "大勢", "クラス", "テスト", "文章", "万年筆", "一昨日|おととい"],
+    "signature": [
+      [{ "form": "だけ", "pos": "助詞,副助詞" }],
+      [{ "form": "しか", "pos": "助詞,副助詞" }]
+    ]
+  },
+  {
+    "id": "kurai",
+    "level": 5,
+    "title": "〜くらい, どのくらい : environ, combien de temps",
+    "pattern": "〜くらい・どのくらい",
+    "requires": ["counting", "kara-made"],
+    "explanation": [
+      "くらい, après un nombre et son compteur, dit « environ » : にじゅっぷんくらい, « environ vingt minutes » ; さんじゅうにんくらい, « une trentaine de personnes ». ぐらい veut dire la même chose ; les deux se disent.",
+      "どのくらい (ou どれくらい) demande une quantité qu'on mesure : le temps, la distance, le prix. どのくらい にほんごを べんきょうしましたか, « combien de temps avez-vous étudié le japonais ? ».",
+      "かかる, « prendre (du temps), coûter », va souvent avec : うちから えきまで どのくらい かかりますか, « combien de temps faut-il de chez vous à la gare ? ». じゅっぷんくらい かかります, « il faut environ dix minutes ». Le nombre ne prend pas de particule.",
+      "くらい mesure une quantité, pas un moment : « vers trois heures », une heure à l'horloge, se dit plutôt さんじごろ. Comparer さんじかんくらい, « environ trois heures (de temps) ».",
+      "Les durées : じゅっぷん (dix minutes), いちじかん (une heure), いちにち (un jour), いっしゅうかん (une semaine), いっかげつ (un mois), いちねん (un an)."
+    ],
+    "examples": [
+      { "japanese": "駅まで二十分くらいかかります。", "french": "Il faut environ vingt minutes jusqu'à la gare." },
+      { "japanese": "家から学校までどのくらいかかりますか。", "french": "Combien de temps faut-il de la maison à l'école ?" },
+      { "japanese": "パーティーに三十人くらい来ました。", "french": "Une trentaine de personnes sont venues à la fête." },
+      { "japanese": "飛行機で十二時間くらいです。", "french": "C'est à environ douze heures d'avion." }
+    ],
+    "theme": "Le quartier",
+    "words": ["掛かる|かかる", "建物", "アパート", "エレベーター", "廊下", "交番", "大使館", "横|よこ", "側|そば", "辺|へん", "自動車", "止まる", "飛ぶ", "毎年", "キロメートル"],
+    "signature": [
+      [{ "forms": ["くらい", "ぐらい"], "pos": "助詞,副助詞" }]
     ]
   },
   {
@@ -790,7 +996,7 @@
     "level": 5,
     "title": "〜とき : quand",
     "pattern": "〜とき、〜",
-    "requires": ["plain", "na-adjectives"],
+    "requires": ["relative", "na-adjectives"],
     "explanation": [
       "とき (le moment) relie une circonstance à la suite : こどもの とき, « quand j'étais enfant » ; ひまな とき, « quand j'ai du temps ».",
       "Devant とき, on met ce qui se met devant un nom : un nom avec の (こどもの とき), un adjectif en な avec な (ひまな とき), un adjectif en い tel quel (さむい とき), un verbe à la forme simple (いく とき, いった とき).",
@@ -830,7 +1036,7 @@
       { "japanese": "授業の後で、図書館へ行きました。", "french": "Après le cours, je suis allé à la bibliothèque." }
     ],
     "theme": "La routine",
-    "words": ["歯", "磨く", "洗う", "シャワー", "浴びる", "風呂", "入る|はいる", "着替える", "準備", "掃除", "洗濯", "後|あと"],
+    "words": ["歯", "磨く", "シャワー", "浴びる", "風呂", "入る|はいる", "着替える", "準備", "掃除", "洗濯", "後|あと"],
     "signature": [
       [{ "pos": "動詞", "conjugation": "連体形" }, { "forms": ["前", "まえ"] }, { "form": "に", "pos": "助詞,格助詞" }],
       [{ "pos": "助動詞,*,*,*,助動詞-タ" }, { "forms": ["後", "あと"] }, { "form": "で", "pos": "助詞,格助詞" }],
@@ -1104,7 +1310,7 @@
       { "japanese": "本を返さなければなりません。", "french": "Je dois rendre le livre." }
     ],
     "theme": "Les obligations",
-    "words": ["出す", "払う", "返す", "守る", "レポート", "締め切り", "書類", "必要", "お金"],
+    "words": ["払う", "返す", "守る", "レポート", "締め切り", "書類", "必要", "お金"],
     "signature": [[{ "form": "ない", "conjugation": "仮定形" }, { "form": "ば" }, { "form": "なる" }]]
   },
   {
@@ -1173,7 +1379,7 @@
       { "japanese": "日本の料理を作ってみました。", "french": "J'ai essayé de faire de la cuisine japonaise." }
     ],
     "theme": "Essayer, goûter",
-    "words": ["試す", "味", "着物", "靴", "履く", "帽子", "眼鏡", "似合う", "サイズ", "ケーキ", "甘い"],
+    "words": ["試す", "味", "着物", "靴", "帽子", "眼鏡", "似合う", "サイズ", "ケーキ", "甘い"],
     "signature": [[{ "forms": ["て", "で"], "pos": "助詞,接続助詞" }, { "form": "みる" }]]
   },
   {

@@ -23,25 +23,30 @@ object LlamaServerTests extends TestSuite {
     root
   }
 
-  // llama.cpp's builds listed nowhere reachable: none is ever fetched
+  // llama.cpp's builds and models listed nowhere reachable: none is ever fetched
   private def server(
       settings: Map[String, String],
       cache: Path,
-      runtimes: Path = Files.createTempDirectory("hanamaru-runtimes")
+      gpuMemory: Either[String, Option[Int]] = Right(Some(128504))
   ) = {
     val http = HttpClient.newHttpClient()
     LlamaServer(
       LocalSettings(settings),
       Path.of("/settings/hanamaru.properties"),
-      HuggingFaceCache(cache),
+      ModelFiles(
+        HuggingFaceCache(cache),
+        http,
+        URI.create("http://127.0.0.1:1")
+      ),
       LlamaBuilds(
-        runtimes,
+        Files.createTempDirectory("hanamaru-runtimes"),
         http,
         Download(http),
         URI.create("http://127.0.0.1:1/releases")
       ),
       Files.createTempDirectory("hanamaru-logs"),
-      http
+      http,
+      _ => gpuMemory
     )
   }
 
@@ -103,17 +108,60 @@ object LlamaServerTests extends TestSuite {
       tutor.run()
       assert(tutor.state.isInstanceOf[ModelState.Failed])
     }
-    test("without the model, no build is fetched") {
-      val runtimes = Files.createTempDirectory("hanamaru-runtimes")
-      val tutor = server(
-        Map("model.repository" -> "a/b", "model.file" -> "missing.gguf"),
-        cacheWith("a/b", "c.gguf"),
-        runtimes
-      )
-      tutor.run()
+    test("the model: the best the graphics card can hold, or the one set") {
+      val executable = Files.createTempFile("llama-server", "")
+      executable.toFile.setExecutable(true)
+      def chosen(
+          memory: Either[String, Option[Int]],
+          set: Map[String, String] = Map.empty
+      ) = {
+        val tutor = server(
+          set + ("llama.server" -> executable.toString),
+          Files.createTempDirectory("hanamaru-hf"),
+          memory
+        )
+        tutor.run()
+        tutor
+      }
       assert(
-        tutor.state == ModelState.ModelMissing("a/b/missing.gguf"),
-        Files.list(runtimes).count() == 0
+        chosen(Right(Some(128504))).modelFile == TutorModels.best.file,
+        chosen(Right(Some(8192))).modelFile ==
+          TutorModels.fitting(8192).get.file,
+        // what cards sold with 8, 12, 16 and 24 GB say they have
+        List(8188, 12282, 16368, 24564)
+          .flatMap(TutorModels.fitting)
+          .map(_.file.split("-it-").last) ==
+          List(
+            "UD-IQ3_XXS.gguf",
+            "UD-IQ3_XXS.gguf",
+            "UD-IQ4_XS.gguf",
+            "UD-Q4_K_XL.gguf"
+          ),
+        chosen(Left("unknown")).modelFile == TutorModels.best.file,
+        chosen(
+          Right(None),
+          Map("model.repository" -> "a/b", "model.file" -> "c.gguf")
+        ).modelFile == "c.gguf"
+      )
+    }
+    test("no graphics card, or too small a one: nothing fetched, and why") {
+      val executable = Files.createTempFile("llama-server", "")
+      executable.toFile.setExecutable(true)
+      def reason(memory: Option[Int]) = {
+        val tutor = server(
+          Map("llama.server" -> executable.toString),
+          Files.createTempDirectory("hanamaru-hf"),
+          Right(memory)
+        )
+        tutor.run()
+        tutor.state match {
+          case ModelState.Failed(reason) => reason
+          case _                         => ""
+        }
+      }
+      assert(
+        reason(None).contains("no graphics card"),
+        reason(Some(4096)).contains("4096 MiB")
       )
     }
     test("the MTP head given to the server when there is one") {
@@ -141,7 +189,7 @@ object LlamaServerTests extends TestSuite {
           .exists(_.startsWith("--spec"))
       )
     }
-    test("the model not in the cache") {
+    test("the model neither here nor to be fetched") {
       val executable = Files.createTempFile("llama-server", "")
       executable.toFile.setExecutable(true)
       val tutor = server(
@@ -153,7 +201,7 @@ object LlamaServerTests extends TestSuite {
         cacheWith("a/b", "c.gguf")
       )
       tutor.run()
-      assert(tutor.state == ModelState.ModelMissing("a/b/missing.gguf"))
+      assert(tutor.state.isInstanceOf[ModelState.Failed])
     }
     test("a server path that is not an executable") {
       val tutor = server(

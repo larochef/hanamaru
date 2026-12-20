@@ -420,13 +420,18 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
   // the particles a beginner's sentence reaches for that are not learned yet:
   // those of the points to come, and the usual ones no point teaches yet
   private def notYetAt(upTo: Int, points: List[CurriculumPoint]) = {
+    def named(pattern: TokenPattern) = pattern.form.toList ++ pattern.forms
     val learnedForms =
-      points.take(upTo + 1).flatMap(_.signature.flatten).flatMap(_.form).toSet
+      points
+        .take(upTo + 1)
+        .flatMap(_.signature.flatten)
+        .flatMap(named)
+        .toSet
     (points
       .drop(upTo + 1)
       .flatMap(_.signature.flatten)
       .filter(_.pos.exists(_.startsWith("助詞")))
-      .flatMap(_.form) ++ usualParticles).distinct.filterNot(learnedForms)
+      .flatMap(named) ++ usualParticles).distinct.filterNot(learnedForms)
   }
 }
 
@@ -434,7 +439,7 @@ object TextWriter {
 
   /** How some words are used, which the model gets wrong otherwise. */
   val usage: String =
-    "あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです). いい, not よい, for \"good\" as it is (いい天気です), its other forms from よ (よくない, よかった). A colour with no い form (緑, 紫, ピンク, オレンジ) is a noun: 緑の傘, never 緑い傘 nor 緑な傘."
+    "あまり and 全然 go with a negative only (あまり寒くないです, never あまり寒いです). いい, not よい, for \"good\" as it is (いい天気です), its other forms from よ (よくない, よかった). A colour with no い form (緑, 紫, ピンク, オレンジ) is a noun: 緑の傘, never 緑い傘 nor 緑な傘. A number with its counter comes after the noun and its particle, with no particle of its own: りんごを三つ買いました, 学生が二人います, never 二人がいます. 匹 counts small animals only. The French is a complete sentence, its verb conjugated with a subject (je coupe la viande, j'aime nager), never an infinitive alone."
 
   /** What a free exercise is to be on: points, words (those written with its
     * kanji among them, their kanji writing first) and kanji, any of the kanji

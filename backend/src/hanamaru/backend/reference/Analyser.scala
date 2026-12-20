@@ -12,13 +12,16 @@ import com.worksap.nlp.sudachi.{Dictionary as SudachiDictionary, *}
 
 /** A word of a sentence as the analyser splits it: as written, its dictionary
   * form, its reading in hiragana, and its part of speech (Sudachi's, from the
-  * most general: 名詞, 動詞, 助詞…).
+  * most general: 名詞, 動詞, 助詞…); `counted`, a number or its counter read as they
+  * are said together ([[CountedNumbers]]), a reading no dictionary gives for
+  * either alone.
   */
 final case class Token(
     surface: String,
     dictionaryForm: String,
     reading: String,
-    partOfSpeech: List[String]
+    partOfSpeech: List[String],
+    counted: Boolean = false
 ) {
 
   /** Particles, auxiliaries, punctuation, affixes: the grammar around words. */
@@ -77,26 +80,28 @@ final class Analyser(dictionaryFile: Path) extends AutoCloseable {
     )
 
   /** A sentence split into words, the longest units Sudachi knows (its mode C):
-    * 日本語 rather than 日本 and 語.
+    * 日本語 rather than 日本 and 語; its numbers read with what they count.
     */
   def tokens(sentence: String): List[Token] = synchronized {
-    dictionary
-      .tokenizer()
-      // Japanese has no spaces between words: those the tutor may add are left out
-      .tokenize(
-        Tokenizer.SplitMode.C,
-        sentence.filterNot(character => character == ' ' || character == '　')
-      )
-      .asScala
-      .toList
-      .map(morpheme =>
-        Token(
-          morpheme.surface(),
-          morpheme.dictionaryForm(),
-          Romaji.asHiragana(morpheme.readingForm()),
-          morpheme.partOfSpeech().asScala.toList
+    CountedNumbers.readIn(
+      dictionary
+        .tokenizer()
+        // Japanese has no spaces between words: those the tutor may add are left out
+        .tokenize(
+          Tokenizer.SplitMode.C,
+          sentence.filterNot(character => character == ' ' || character == '　')
         )
-      )
+        .asScala
+        .toList
+        .map(morpheme =>
+          Token(
+            morpheme.surface(),
+            morpheme.dictionaryForm(),
+            Romaji.asHiragana(morpheme.readingForm()),
+            morpheme.partOfSpeech().asScala.toList
+          )
+        )
+    )
   }
 
   override def close(): Unit = dictionary.close()

@@ -22,7 +22,7 @@ object TutorQuestionsTests extends TestSuite {
     val tutor = LlamaServer(
       LocalSettings(Map.empty),
       directory.resolve("hanamaru.properties"),
-      HuggingFaceCache(directory),
+      ModelFiles(HuggingFaceCache(directory), http),
       LlamaBuilds(directory, http, Download(http)),
       directory,
       http
@@ -35,7 +35,7 @@ object TutorQuestionsTests extends TestSuite {
       () => None,
       () => None,
       Units(Curriculum.points, () => None, LearnerStore(database), () => None),
-      "none"
+      () => "none"
     )
   }
 

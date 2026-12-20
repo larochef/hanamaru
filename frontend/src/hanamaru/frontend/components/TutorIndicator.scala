@@ -13,7 +13,12 @@ class TutorIndicator(bus: AppBus) extends ReactiveElement {
     case ModelState.Ready    => "is-ready" -> Tr("Tutor ready", "Tuteur prêt")
     case ModelState.Starting =>
       "is-starting" -> Tr("Tutor loading…", "Tuteur en chargement…")
-    case _ => "is-off" -> Tr("No tutor", "Pas de tuteur")
+    case ModelState.Downloading(_, percent) =>
+      "is-starting" -> Tr(
+        s"Tutor downloading, $percent%…",
+        s"Tuteur en téléchargement, $percent %…"
+      )
+    case ModelState.Failed(_) => "is-off" -> Tr("No tutor", "Pas de tuteur")
   }
 
   override lazy val node: HtmlElement = span(

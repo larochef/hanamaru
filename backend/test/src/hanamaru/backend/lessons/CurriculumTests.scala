@@ -1,6 +1,6 @@
 package hanamaru.backend.lessons
 
-import hanamaru.backend.reference.{Analyser, Token}
+import hanamaru.backend.reference.{Analyser, SentenceLayout, Token}
 import hanamaru.backend.storage.Places
 
 import java.nio.file.{Files, Path}
@@ -89,6 +89,27 @@ object CurriculumTests extends TestSuite {
         assert(
           shows("tara", "雨が降ったら、行きません。"),
           !shows("tara", "静かなら、いいです。")
+        )
+      }
+    }
+    test("numbers read as the lessons teach them, in a sentence") {
+      analyser.foreach { analysis =>
+        def read(sentence: String) = SentenceLayout
+          .laidOut(analysis.tokens(sentence), _ => false)
+          .map(_.text)
+          .mkString
+        assert(
+          read("毎朝七時に起きます。") == "まいあさしちじにおきます。",
+          read("10時20分に寝ます。") == "じゅうじにじゅっぷんにねます。",
+          read("家族は四人です。") == "かぞくはよにんです。",
+          read("鉛筆を三本買いました。") == "えんぴつをさんぼんかいました。",
+          read("何本ありますか。") == "なんぼんありますか。",
+          read("何冊読みましたか。") == "なんさつよみましたか。",
+          read("四月一日から八月二十日まで") == "しがつついたちからはちがつはつかまで",
+          read("会議は一日から三日までです。") == "かいぎはついたちからみっかまでです。",
+          read("一日勉強しました。") == "いちにちべんきょうしました。",
+          read("一昨日買いました。") == "おとといかいました。",
+          read("三百円です。もう十分です。") == "さんびゃくえんです。もうじゅうぶんです。"
         )
       }
     }

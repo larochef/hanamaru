@@ -58,10 +58,10 @@ class SettingsPage(bus: AppBus) extends ReactiveElement {
   private def stateOf(state: ModelState): String = state match {
     case ModelState.Ready    => Tr("ready", "prêt")
     case ModelState.Starting => Tr("starting…", "en cours de démarrage…")
-    case ModelState.ModelMissing(name) =>
+    case ModelState.Downloading(name, percent) =>
       Tr(
-        s"its model is not in the Hugging Face cache ($name)",
-        s"son modèle n'est pas dans le cache Hugging Face ($name)"
+        s"downloading $name, $percent%",
+        s"téléchargement de $name, $percent %"
       )
     case ModelState.Failed(reason) =>
       Tr(s"could not start: $reason", s"n'a pas pu démarrer : $reason")

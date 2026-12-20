@@ -1,6 +1,6 @@
 # 06 — Curriculum and lessons
 
-**Status:** built: units (a point, a theme, its words, its symbols), 73 points covering N5, N4 and the start of N3, lessons with vocabulary, reading texts, exercises, placement and sessions
+**Status:** built: units (a point, a theme, its words, its symbols), 80 points covering N5, N4 and the start of N3, lessons with vocabulary, reading texts, exercises, placement and sessions
 
 ## Intent
 
@@ -104,14 +104,16 @@ can be repeated with fresh content until it is acquired.
   back to relearning: a unit acquired never closes again, and the lapse is
   only the card's, reviewed again as FSRS says.
 - **Granularity**: one point per particle or form a beginner meets as one
-  thing (は, の, ます, ません and ました together, ではありません…). The 71
+  thing (は, の, ます, ません and ました together, ではありません…). The 80
   points: です, は, か, の, も, これ/この/ここ, ます, を, へ/に,
   ません/ました/でした, ではありません, the い and な adjectives, で, ある/いる
   (and が), the hour (に), the adjectives' negative and past, くて/で, たい,
   ましょう/ませんか, the て form and てください, ている, the dictionary form
   and ことができる, the ない form and ないでください, the た form and
-  たことがある, the plain style (だ, ね, よ), から/まで, から (because), と/や,
-  comparison (より, のほうが, いちばん), とき, まえに/あとで, てもいい/てはいけない,
+  たことがある, the plain style (だ, ね, よ), a verb before a noun (買った本), のが好き,
+  から/まで (and the dates), から (because), と/や, て/てから (one action then another),
+  counting (つ, 人, 枚, 個, 歳), the counters that change their sound (本, 匹, 冊,
+  杯, 台, 階), だけ/しか, くらい, comparison (より, のほうが, いちばん), とき, まえに/あとで, てもいい/てはいけない,
   あげる/もらう/くれる, つもり, なる; と思う, と言う, でしょう/かもしれない,
   the potential form, the volitional form and ようと思う, たら, なければならない,
   たほうがいい, てしまう, てみる, ておく, そう (looks), ながら, ので; てある,
@@ -122,6 +124,13 @@ can be repeated with fresh content until it is acquired.
   ように言う (said to do).
 - **Placement answers in kana** may mislead the analyser (よめ, ねよう): a
   question then gives its answer as written (`written`: 読め), for the test.
+- **Numbers read with what they count**: the analyser reads a number and its
+  counter each on its own (四時 as よんじ, 三本 as さんぽん, 10 as いちれい), in the
+  examples, the tutor's sentences and the answers alike. `CountedNumbers`
+  reads them again as they are said, by the number's last figure and the
+  counter, for the counters it knows; 十分 alone stays じゅうぶん (enough), and is
+  minutes only after an hour or another number. A counter taught later is
+  added there.
 - **What a point names is grammar**: once a point is learned, the words its
   signature names by their form (できる, しまう, みる, the potential verbs
   listed) are not unknown words in a text; what it describes by kind (any

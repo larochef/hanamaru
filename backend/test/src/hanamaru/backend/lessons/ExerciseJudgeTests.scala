@@ -22,7 +22,7 @@ object ExerciseJudgeTests extends TestSuite {
     val tutor = LlamaServer(
       LocalSettings(Map.empty),
       directory.resolve("hanamaru.properties"),
-      HuggingFaceCache(directory),
+      ModelFiles(HuggingFaceCache(directory), http),
       LlamaBuilds(directory, http, Download(http)),
       directory,
       http

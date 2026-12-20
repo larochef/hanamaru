@@ -20,13 +20,15 @@ object LocalSettings {
   /** The path to the `llama-server` executable. */
   val llamaServer = "llama.server"
 
-  /** The Hugging Face repository the tutor's model is read from, and its file.
+  /** The Hugging Face repository the tutor's model is read from, and its file:
+    * the model Hanamaru is to serve, rather than the one it chooses for this
+    * machine's graphics card.
     */
   val modelRepository = "model.repository"
   val modelFile = "model.file"
 
   /** The tutor's model's multi-token prediction head, a file of the same
-    * repository; by default, the default model's.
+    * repository; by default, that of a model Hanamaru knows.
     */
   val modelDraft = "model.draft"
 

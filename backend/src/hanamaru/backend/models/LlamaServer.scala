@@ -22,23 +22,20 @@ import ox.discard
   * backend. What it writes goes to its log file, not to the backend's. The
   * server is the one set (`llama.server`), kept as it is; none set, the newest
   * of llama.cpp's builds (`builds`), fetched as the backend starts when a newer
-  * one is published, the previous one serving when it cannot.
+  * one is published, the previous one serving when it cannot. The model is the
+  * one set too, or the best the graphics card can hold (`TutorModels`).
   */
 final class LlamaServer(
     settings: LocalSettings,
     settingsFile: Path,
-    huggingFace: HuggingFaceCache,
+    files: ModelFiles,
     builds: LlamaBuilds,
     logs: Path,
-    http: HttpClient
+    http: HttpClient,
+    gpuMemory: Path => Either[String, Option[Int]] = GpuMemory.seenBy
 ) {
   private val logger = Logger("hanamaru.backend.models")
 
-  private val defaultRepository = "unsloth/gemma-4-26b-a4b-it-GGUF"
-  private val defaultFile = "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
-  // the default model's multi-token prediction head, beside it
-  private val defaultDraft = "MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf"
-  private val defaultContext = 16384
   private val alias = "tutor"
   private val readyTimeout = Duration.ofMinutes(5)
   private val attempts = 3
@@ -52,13 +49,16 @@ final class LlamaServer(
   @volatile private var process: Option[Process] = None
   @volatile private var stopping = false
   @volatile private var served: Option[URI] = None
-  // the server launched last, and the model it serves
+  // the model chosen for this machine's graphics card, once its memory is known
+  @volatile private var chosen: ModelChoice = asked.getOrElse(TutorModels.best)
+  // the server launched last
   @volatile private var launchedWith: Option[Path] = None
-  @volatile private var servedModel: Option[Path] = None
   // the builds serving in turn, the newest first; asked to serve the newest
   // again (a newer one fetched)
   @volatile private var serving = false
   @volatile private var switching = false
+  // `run` still getting llama.cpp and the model: an update then only fetches
+  @volatile private var preparing = false
   // the number of each server pinned, as it says it
   private val pinnedBuilds =
     scala.collection.concurrent.TrieMap[Path, Option[Int]]()
@@ -71,14 +71,28 @@ final class LlamaServer(
   /** The name requests give the model. */
   def modelName: String = alias
 
-  /** The model's file, as set or by default: what answers. */
-  def modelFile: String =
-    settings.get(LocalSettings.modelFile).getOrElse(defaultFile)
+  /** The model's file, as set or chosen for this machine: what answers. */
+  def modelFile: String = chosen.file
 
   private def log: Path = logs.resolve("llama-server.log")
 
-  private def repository: String =
-    settings.get(LocalSettings.modelRepository).getOrElse(defaultRepository)
+  // the model the settings ask for, whatever the graphics card: what they leave
+  // out is the best model's
+  private def asked: Option[ModelChoice] = {
+    val repository = settings.get(LocalSettings.modelRepository)
+    val file = settings.get(LocalSettings.modelFile)
+    Option.when(repository.nonEmpty || file.nonEmpty) {
+      val from = repository.getOrElse(TutorModels.best.repository)
+      val named = file.getOrElse(TutorModels.best.file)
+      ModelChoice(
+        from,
+        named,
+        settings
+          .get(LocalSettings.modelDraft)
+          .orElse(TutorModels.headOf(from, named))
+      )
+    }
+  }
 
   private def pinned: Option[Path] =
     settings.get(LocalSettings.llamaServer).map(Path.of(_))
@@ -95,7 +109,7 @@ final class LlamaServer(
         )
       ),
       TutorModel(
-        repository,
+        chosen.repository,
         modelFile,
         draft.map(_.getFileName.toString),
         current
@@ -142,12 +156,12 @@ final class LlamaServer(
         builds.update().flatMap {
           case Some(build) =>
             logger.info(s"llama.cpp b${build.number} fetched, as asked")
-            servedModel.foreach { model =>
-              if (serving) {
-                switching = true
-                process.foreach(_.destroy())
-              } else
-                Thread.ofVirtual().start(() => servedInTurn(model)).discard
+            if (serving) {
+              switching = true
+              process.foreach(_.destroy())
+            } else if (!preparing) {
+              preparing = true
+              Thread.ofVirtual().start(() => servedBy(build.server)).discard
             }
             Right(LlamaUpdate.Updated(build.number))
           case None =>
@@ -158,49 +172,106 @@ final class LlamaServer(
     }
   }
 
-  // the model's multi-token prediction head, as set, or the default model's;
-  // none when it is not in the cache
-  private def draft: Option[Path] = {
-    settings
-      .get(LocalSettings.modelDraft)
-      .orElse(
-        Option.when(
-          repository == defaultRepository && modelFile == defaultFile
-        )(
-          defaultDraft
-        )
-      )
-      .flatMap(huggingFace.file(repository, _))
-  }
+  // the model's multi-token prediction head; none when it is not here: the
+  // model is served without it
+  private def draft: Option[Path] =
+    chosen.draft.flatMap(files.file(chosen.repository, _))
 
-  /** Launches the server and keeps it running until `stop`; returns when it
-    * cannot be launched, or has failed too many times in a row. Without the
-    * model, nothing is fetched or launched.
+  /** Launches the server and keeps it running until `stop`: llama.cpp fetched
+    * first, then the model it can serve on this machine's graphics card, when
+    * they are not here; returns when it cannot be launched, or has failed too
+    * many times in a row.
     */
-  def run(): Unit = {
-    val name = modelFile
-    (
-      huggingFace.file(repository, name),
-      settings.get(LocalSettings.llamaServer)
-    ) match {
-      case (None, _) =>
-        current = ModelState.ModelMissing(s"$repository/$name")
-        logger.info(
-          s"No tutor model: $repository/$name is not in the Hugging Face cache"
-        )
-      case (_, Some(executable)) if !Files.isExecutable(Path.of(executable)) =>
+  def run(): Unit =
+    pinned match {
+      case Some(executable) if !Files.isExecutable(executable) =>
         current = ModelState.Failed(s"$executable is not an executable file")
-      case (Some(model), Some(executable)) =>
-        servedModel = Some(model)
-        supervised(Path.of(executable), model).discard
-      case (Some(model), None) =>
-        servedByBuilds(model)
+      case Some(executable) =>
+        modelFor(executable).foreach { model =>
+          supervised(executable, model).discard
+        }
+      case None =>
+        preparing = true
+        buildsUpdated()
+        builds.installed.headOption match {
+          case None =>
+            preparing = false
+            current = ModelState.Failed("no llama.cpp build could be fetched")
+          case Some(newest) => servedBy(newest.server)
+        }
     }
+
+  // the model for this machine, as `server` sees it, served by the builds
+  private def servedBy(server: Path): Unit = {
+    val model =
+      try modelFor(server)
+      finally preparing = false
+    model.foreach(servedInTurn)
   }
 
-  // the newest build, fetched first when a newer one is published; the
-  // previous one when it cannot serve the model, the newest then blamed
-  private def servedByBuilds(model: Path): Unit = {
+  // the model for this machine, fetched with its head when it is not here; why
+  // there is none is said
+  private def modelFor(server: Path): Option[Path] = {
+    val fetching =
+      for {
+        model <- asked.map(Right(_)).getOrElse(fitting(server))
+        _ = chosen = model
+        file <- fetched(model.file)
+      } yield {
+        model.draft.foreach(name =>
+          fetched(name).left.foreach(reason =>
+            logger.warn(s"The model is served without its head: $reason")
+          )
+        )
+        file
+      }
+    fetching.left.foreach { reason =>
+      current = ModelState.Failed(reason)
+      logger.warn(s"No tutor model: $reason")
+    }
+    fetching.toOption
+  }
+
+  // the best model this machine's graphics card can hold
+  private def fitting(server: Path): Either[String, ModelChoice] =
+    gpuMemory(server) match {
+      case Left(reason) =>
+        logger.warn(
+          s"The graphics card's memory is not known, the best model is taken: $reason"
+        )
+        Right(TutorModels.best)
+      case Right(None) =>
+        Left("no graphics card that Vulkan can use was found")
+      case Right(Some(memory)) =>
+        val found = TutorModels.fitting(memory)
+        found.foreach(model =>
+          logger.info(s"Graphics memory: $memory MiB, for ${model.file}")
+        )
+        found.toRight(
+          s"the graphics card has $memory MiB of memory, the tutor needs 8 GB"
+        )
+    }
+
+  // a file of the model's, fetched when it is not here, its progress shown
+  private def fetched(name: String): Either[String, Path] =
+    files.file(chosen.repository, name).map(Right(_)).getOrElse {
+      logger.info(s"Fetching ${chosen.repository}/$name")
+      current = ModelState.Downloading(name, 0)
+      files
+        .fetched(
+          chosen.repository,
+          name,
+          percent => current = ModelState.Downloading(name, percent)
+        )
+        .map { file =>
+          logger.info(s"${chosen.repository}/$name fetched")
+          file
+        }
+    }
+
+  // the newest build fetched when a newer one is published, not waited for too
+  // long
+  private def buildsUpdated(): Unit = {
     current = ModelState.Starting
     val updating = Thread.ofVirtual().start(() => updated())
     val waited = if (builds.installed.isEmpty) firstBuildWait else updateWait
@@ -208,14 +279,12 @@ final class LlamaServer(
       logger.warn(
         "A newer llama.cpp build is still being fetched: the next start uses it"
       )
-    servedInTurn(model)
   }
 
   // the newest build serving, the previous one when it cannot, the newest
   // then blamed; again from the newest when a newer one is fetched
   private def servedInTurn(model: Path): Unit = {
     serving = true
-    servedModel = Some(model)
     try {
       var again = true
       while (again && !stopping) {
@@ -316,7 +385,7 @@ final class LlamaServer(
     val context = settings
       .get(LocalSettings.modelContext)
       .flatMap(_.toIntOption)
-      .getOrElse(defaultContext)
+      .getOrElse(chosen.context)
     current = ModelState.Starting
     launchedWith = Some(executable)
     val started = System.nanoTime()

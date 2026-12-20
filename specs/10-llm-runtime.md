@@ -32,25 +32,35 @@ later conversation. The backend runs it and keeps it within the rules of
     blamed (`failed`), never used or fetched again; when neither serves, as
     with a GPU taken, neither is. A model needing a newer llama.cpp than the
     build here (Qwen4, whose tokenizer b12420 does not know) is served once
-    one that knows it is published. Without the model, nothing is
-    fetched or launched;
+    one that knows it is published;
   - the `llama.server` setting of this machine, in
     `~/.config/hanamaru/hanamaru.properties` (`HANAMARU_CONFIG` moves it),
     outside the repository, pins a build of one's own instead, kept as it is;
-    `model.repository`, `model.file` and `model.context` override the model's
-    defaults;
-  - the model file is found in the Hugging Face cache (`HF_HUB_CACHE`, else
-    `HF_HOME/hub`, else `~/.cache/huggingface/hub`), from the snapshot its
-    `main` reference names;
+    `model.repository`, `model.file`, `model.draft` and `model.context` set
+    the model, whatever the graphics card;
+  - **the model is chosen by the graphics card's memory** (`TutorModels`), as
+    the build sees it (`GpuMemory`, from `--list-devices`): a card with a
+    memory of its own before the processor's GPU. Its whole memory counts, not
+    what is free, so that the choice is the same at each start. Without a GPU,
+    or with less than 8 GB, nothing is fetched and the page says why; memory
+    unknown, the best model is taken;
+  - **the model is fetched too** (`ModelFiles`), and its MTP head, from
+    Hugging Face into the Hugging Face cache of this machine (`HF_HUB_CACHE`,
+    else `HF_HOME/hub`, else `~/.cache/huggingface/hub`), kept there as its
+    own tools keep it: a file this large (up to 17 GB) is on the machine once, for
+    every application, and one already there is not fetched. It is checked by
+    the SHA-256 Hugging Face gives, taken up where it stopped when the
+    connection is lost or Hanamaru closed, its progress shown on the page.
+    Nothing is ever read from another application's own cache;
   - it is launched as the backend starts, on a free port of `127.0.0.1` only,
-    with every layer on the GPU, one request at a time, a 16k context, no
+    with every layer on the GPU, one request at a time, a 16k context (8k for 8 GB cards), no
     thinking before answers (`--reasoning off`) and no web page; it is watched
     until `/health` answers, launched again if it stops, given up after three
     failures in a row, and stopped with the backend;
   - what it writes goes to `~/.cache/hanamaru/logs/llama-server.log`; the
     backend logs one line when it is ready;
   - the page shows whether the tutor is ready, loading (its build fetched
-    first, when needed), or off, and says so when its model is missing.
+    first, when needed), or off, and how much of its model is downloaded.
   On the Strix Halo, the model loads in about 7 s (2 s once in the system's
   cache) and writes about 47 tokens a second; a short answer constrained by a
   JSON schema takes under 3 s.
@@ -74,13 +84,29 @@ later conversation. The backend runs it and keeps it within the rules of
   longest lesson text written in 8 s instead of 12 s. Without the head in
   the cache, the model serves without it.
 - **Model: Gemma 4 26B A4B instruct**, from the Hugging Face repository
-  `unsloth/gemma-4-26b-a4b-it-GGUF`, read from the Hugging Face cache:
+  `unsloth/gemma-4-26b-a4b-it-GGUF`, fetched as above:
   - `gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf`: the model (about 17 GB);
   - `MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf`: its multi-token prediction head,
     for faster generation (below).
 
   It is a mixture-of-experts model with few active parameters per token, so it
   is fast on a Strix Halo. The model stays swappable through the configuration.
+- **Smaller graphics cards** are given what judges best among what fits whole
+  in them (a model partly in the computer's memory is slower). Measured on
+  2026-12-20 on the Strix Halo, through the application, on the same 41
+  exercises to correct, 20 meanings and 38 questions:
+
+  | Model | Card | On the card | Exercises | Median exercise, question |
+  |---|---|---|---|---|
+  | 26B `UD-Q4_K_XL` | 20 GB and more | about 17 GiB | 39/41 | 1.4 s, 2.3 s |
+  | 26B `UD-IQ4_XS` | 16 GB | 14.3 GiB | 39/41 | 1.4 s, 2.4 s |
+  | 12B `UD-IQ3_XXS` | 8 GB | 5.8 GiB | 37/41 | 2.6 s, 5.1 s |
+  | 12B `UD-Q3_K_XL` | not kept | 7.3 GiB | 36/41 | 3.0 s, 5.3 s |
+  | 12B `UD-Q4_K_XL` | not kept | over 8 GiB | 35/41 | 2.8 s, 4.8 s |
+  | E4B `UD-Q4_K_XL` | not kept | under 6 GiB | 30/41 | 1.1 s, 7.9 s |
+
+  The E4B would fit any card, but took 8 wrong sentences for right ones: worse than no tutor. The 12B explains less well than the 26B, at times
+  in Japanese. Models made only to translate cannot be the tutor.
 - **Structured output**: every request whose answer the backend reads uses a
   JSON schema (llama-server's grammar-constrained output), not free text to
   parse.

@@ -13,7 +13,7 @@ object RefusalsTests extends TestSuite {
       val directory = Files.createTempDirectory("hanamaru-refusals")
       val database = Database.open(directory.resolve("learner.db"))
       try {
-        Refusals(database, "a model").kept(
+        Refusals(database, () => "a model").kept(
           WrittenFor.LessonText,
           "wa",
           List("いみの ひとは だれですか。" -> "Qui est la personne du sens ?"),

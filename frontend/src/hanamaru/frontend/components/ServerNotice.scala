@@ -41,15 +41,15 @@ class ServerNotice(bus: AppBus) extends ReactiveElement {
 
   private def model(state: ModelState): Option[HtmlElement] = state match {
     case ModelState.Starting | ModelState.Ready => None
-    case ModelState.ModelMissing(name)          =>
+    case ModelState.Downloading(name, percent)  =>
       Some(
         p(
           Tr(
-            "The tutor's model is not in the Hugging Face cache: ",
-            "Le modèle du tuteur n'est pas dans le cache Hugging Face : "
+            "The tutor's model is being downloaded, the first time only: ",
+            "Le modèle du tuteur se télécharge, la première fois seulement : "
           ),
           code(name),
-          "."
+          Tr(s", $percent%.", s", $percent %.")
         )
       )
     case ModelState.Failed(reason) =>

@@ -1,6 +1,6 @@
 package hanamaru.backend.lessons
 
-import hanamaru.backend.reference.Token
+import hanamaru.backend.reference.{CountedNumbers, Token}
 import hanamaru.shared.kana.Romaji
 import hanamaru.shared.lessons.{FreeChoice, FreeKind}
 
@@ -167,8 +167,10 @@ object FreePractice {
 
   /** Whether the tokens use a word of these forms. */
   def uses(tokens: List[Token], forms: Set[String]): Boolean =
-    tokens.exists(token =>
-      forms(token.dictionaryForm) || forms(token.surface) ||
-        forms(Romaji.asHiragana(token.dictionaryForm))
-    )
+    CountedNumbers
+      .wholeIn(tokens, forms)
+      .exists(token =>
+        forms(token.dictionaryForm) || forms(token.surface) ||
+          forms(Romaji.asHiragana(token.dictionaryForm))
+      )
 }

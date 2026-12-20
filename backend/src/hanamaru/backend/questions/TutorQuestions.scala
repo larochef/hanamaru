@@ -28,7 +28,7 @@ final class TutorQuestions(
     dictionary: () => Option[Dictionary],
     kanji: () => Option[KanjiBook],
     units: Units,
-    answeredBy: String
+    answeredBy: () => String
 ) {
   import TutorQuestions.*
 
@@ -59,7 +59,7 @@ final class TutorQuestions(
         _.update(
           "UPDATE tutor_question SET answer = ?, answered_by = ? WHERE id = ?",
           text,
-          answeredBy,
+          answeredBy(),
           id
         )
       )

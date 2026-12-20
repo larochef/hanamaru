@@ -16,6 +16,11 @@ class StatusService(bus: AppBus, apiClient: ApiClient) {
     .collect { case command @ AppCommand.CheckServer => command }
     .foreach(check)(using unsafeWindowOwner)
 
+  private def comingModel(state: ModelState): Boolean = state match {
+    case ModelState.Starting | ModelState.Downloading(_, _) => true
+    case ModelState.Ready | ModelState.Failed(_)            => false
+  }
+
   private def check(command: AppCommand): Unit = {
     AppStreams.runOnce(apiClient.status()) {
       case Right(status) =>
@@ -25,7 +30,7 @@ class StatusService(bus: AppBus, apiClient: ApiClient) {
           status.dictionary == ReferenceDataState.Preparing ||
           status.analyser == ReferenceDataState.Preparing ||
           status.kanji == ReferenceDataState.Preparing ||
-          status.model == ModelState.Starting
+          comingModel(status.model)
         ) {
           setTimeout(pollMillis)(check(command))
         }

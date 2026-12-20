@@ -14,7 +14,13 @@ object SentenceLayout {
   // the readings the analyser gives in a formal register, or rarely meant (何時
   // is いつ in kana, and なんじ in kanji), for the everyday ones
   private val everyday =
-    Map("私" -> "わたし", "明日" -> "あした", "日本" -> "にほん", "何時" -> "なんじ")
+    Map(
+      "私" -> "わたし",
+      "明日" -> "あした",
+      "日本" -> "にほん",
+      "何時" -> "なんじ",
+      "鶏肉" -> "とりにく"
+    )
 
   /** A word's everyday reading, where the analyser gives a formal one. */
   def everydayReading(token: Token): Option[String] =
@@ -38,7 +44,10 @@ object SentenceLayout {
       SentencePart(
         shown(
           token,
-          readIn(token, tokens.lift(index + 1)).orElse(reading(token))
+          Option
+            .when(token.counted)(token.reading)
+            .orElse(readIn(token, tokens.lift(index + 1)))
+            .orElse(reading(token))
         ),
         marked(index),
         word = word(token),
@@ -52,7 +61,7 @@ object SentenceLayout {
               )) ||
               // a counter after its number: しちじ
               (before.partOfSpeech.take(2) == List("名詞", "数詞") &&
-                token.partOfSpeech.contains("助数詞可能")) ||
+                (token.counted || token.partOfSpeech.contains("助数詞可能"))) ||
               // ある after では or じゃ: ではありません, じゃありません
               (token.dictionaryForm == "ある" &&
                 (before.dictionaryForm == "だ" ||

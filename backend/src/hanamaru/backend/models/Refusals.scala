@@ -25,7 +25,7 @@ enum WrittenFor(val key: String) {
 /** What the tutor wrote and the code refused, kept (`refused_sentence`) to be
   * gone over: which instructions would have avoided it.
   */
-final class Refusals(database: Database, writtenBy: String) {
+final class Refusals(database: Database, writtenBy: () => String) {
 
   /** Keeps a refusal: what it was written for and on (`asked`: a word, a point
     * and its words), its sentences, and the problems named.
@@ -48,7 +48,7 @@ final class Refusals(database: Database, writtenBy: String) {
           sentences.map(_._1).mkString("\n"),
           sentences.map(_._2).mkString("\n"),
           problems.mkString("\n"),
-          writtenBy
+          writtenBy()
         )
       )
       .discard

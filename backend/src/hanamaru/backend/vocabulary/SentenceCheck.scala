@@ -1,6 +1,6 @@
 package hanamaru.backend.vocabulary
 
-import hanamaru.backend.reference.{SentenceLayout, Token}
+import hanamaru.backend.reference.*
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.Romaji
 import hanamaru.shared.text.SentencePart
@@ -45,7 +45,7 @@ object SentenceCheck {
     * whether the word asked is missing).
     */
   def checked(
-      tokens: List[Token],
+      sentence: List[Token],
       asked: DictionaryWord,
       known: List[DictionaryWord]
   ): Either[List[String], List[SentencePart]] = {
@@ -58,7 +58,10 @@ object SentenceCheck {
       forms(token.dictionaryForm) || forms(token.surface) ||
       forms(Romaji.asHiragana(token.dictionaryForm))
     }
-    def isNumber(token: Token) = token.partOfSpeech.take(2) == List("名詞", "数詞")
+    def isNumber(token: Token) =
+      token.counted || token.partOfSpeech.take(2) == List("名詞", "数詞")
+    // 三つ asked, one word though the analyser splits it
+    val tokens = CountedNumbers.wholeIn(sentence, formsOf(asked))
     val unknown = tokens
       .filterNot(token =>
         token.isGrammar || isNumber(token) || structureWords(

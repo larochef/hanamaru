@@ -1,5 +1,6 @@
 package hanamaru.backend.lessons
 
+import hanamaru.backend.reference.CountedNumbers
 import hanamaru.shared.lessons.*
 import hanamaru.shared.text.{KanjiShown, SentencePart}
 
@@ -73,52 +74,24 @@ object ClockTimes {
   }
 
   /** An hour's reading: よじ, しちじ and くじ as they are said. */
-  def hourRead(hour: Int): String =
-    (hour match {
-      case 4     => "よ"
-      case 7     => "しち"
-      case 9     => "く"
-      case 10    => "じゅう"
-      case 11    => "じゅういち"
-      case 12    => "じゅうに"
-      case other => digits(other)
-    }) + "じ"
+  def hourRead(hour: Int): String = read(hour, "時")
 
   /** The readings of a number of minutes, from 1 to 59, the one taught first:
     * ふん after 2, 5, 7 and 9, ぷん after the others, the last figure deciding.
     */
   def minutesRead(minutes: Int): List[String] = {
-    val tens = minutes / 10
-    val units = minutes % 10
-    val before =
-      if (units == 0) (if (tens == 1) "" else digits(tens))
-      else if (tens == 0) ""
-      else if (tens == 1) "じゅう"
-      else digits(tens) + "じゅう"
-    val after = units match {
-      case 0 => List("じゅっぷん", "じっぷん")
-      case 1 => List("いっぷん")
-      case 2 => List("にふん")
-      case 3 => List("さんぷん")
-      case 4 => List("よんぷん")
-      case 5 => List("ごふん")
-      case 6 => List("ろっぷん")
-      case 7 => List("ななふん", "しちふん")
-      case 8 => List("はっぷん", "はちふん")
-      case _ => List("きゅうふん")
+    val taught = read(minutes, "分")
+    val other = List(
+      "じゅっぷん" -> "じっぷん",
+      "ななふん" -> "しちふん",
+      "はっぷん" -> "はちふん"
+    ).collectFirst {
+      case (ending, instead) if taught.endsWith(ending) =>
+        taught.stripSuffix(ending) + instead
     }
-    after.map(before + _)
+    taught :: other.toList
   }
 
-  private def digits(figure: Int): String = figure match {
-    case 1 => "いち"
-    case 2 => "に"
-    case 3 => "さん"
-    case 4 => "よん"
-    case 5 => "ご"
-    case 6 => "ろく"
-    case 7 => "なな"
-    case 8 => "はち"
-    case _ => "きゅう"
-  }
+  private def read(number: Int, counter: String): String =
+    CountedNumbers.said(number, counter).fold("")(_ + _)
 }
