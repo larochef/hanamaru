@@ -98,6 +98,12 @@ object Kana {
   def smallOrLarge(character: String): String =
     toggled(smallForms, character).getOrElse(character)
 
+  /** The script of a kana, the small ones not in the chart (ィ, ェ) included, as
+    * their large ones'; none for another character.
+    */
+  def scriptOf(character: String): Option[Script] =
+    find(character).orElse(find(smallOrLarge(character))).map(_.script)
+
   // each kana voiced by a dakuten, then voiced; those with a handakuten
   private val voicedForms =
     ("かがきぎくぐけげこごさざしじすずせぜそぞただちぢつづてでとどはばひびふぶへべほぼ" +

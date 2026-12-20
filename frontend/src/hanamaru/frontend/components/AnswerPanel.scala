@@ -306,7 +306,7 @@ class AnswerPanel(
       word.toList.map(_.toString)
 
     private def isKanji(character: String): Boolean =
-      Kana.find(character).isEmpty && character != "ー"
+      Kana.scriptOf(character).isEmpty && character != "ー"
 
     // the script of the character at `index`: in kana, the one chosen; in
     // kanji, a kanji's, or its kana's own (友 then だち)
@@ -315,7 +315,7 @@ class AnswerPanel(
         case Mode.Kanji =>
           charactersOf(formOf(now, swapped.now())).lift(index) match {
             case Some(character) if !isKanji(character) =>
-              Kana.find(character).map(_.script) match {
+              Kana.scriptOf(character) match {
                 case Some(Script.Hiragana) => Mode.Hiragana
                 case _                     => Mode.Katakana
               }
@@ -345,12 +345,11 @@ class AnswerPanel(
         character: KanaPad.Written
     ): List[String] =
       askedAt(index) match {
-        case KanaPad.Asked.KanaOf(_)
-            if character.candidates.nonEmpty &&
-              !character.candidates
-                .take(closest)
-                .contains(charactersOf(word)(index)) =>
-          character.candidates.take(closest)
+        case KanaPad.Asked.KanaOf(_) =>
+          CharacterRecognizer.looksLike(
+            character.candidates,
+            charactersOf(word)(index)
+          )
         case _ => Nil
       }
 
@@ -585,10 +584,4 @@ object AnswerPanel {
   enum Forgetting {
     case Offered, Not
   }
-
-  /** How many of the closest kana a box's own must be among: the recogniser
-    * puts a kana written right first nineteen times out of twenty, among the
-    * first three nearly always (`backend.calibration`).
-    */
-  val closest = 3
 }

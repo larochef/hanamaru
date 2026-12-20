@@ -945,6 +945,11 @@ button:disabled {
   vertical-align: middle;
 }
 
+/* a whole word, not a particle */
+.word-sentence .kana-blank.is-word .particle-input {
+  width: 6em;
+}
+
 .series-sentence {
   display: flex;
   flex-direction: column;

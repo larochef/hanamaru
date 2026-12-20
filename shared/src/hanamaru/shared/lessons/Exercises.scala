@@ -19,6 +19,11 @@ enum ExerciseKind {
     */
   case Form
 
+  /** The words in the point's て form (or で, for a な adjective) blanked, each
+    * written from the form it is made from (かきます, あかるい, しずか).
+    */
+  case TeForm
+
   /** The sentence given in French, written in Japanese. */
   case Translation
 
@@ -43,7 +48,8 @@ enum ExerciseKind {
   * the choices offered for a form, and the answer expected: the particles, one
   * per blank, spaced, the form, or the sentence in kana; for a translation, the
   * kanji the learner writes, which the stylus also recognises; for a reading,
-  * the other readings also right (`alsoRight`: じっぷん for じゅっぷん).
+  * the other readings also right (`alsoRight`: じっぷん for じゅっぷん); for て forms,
+  * what each is made from, in kana (`madeFrom`), those expected spaced.
   */
 final case class LessonExercise(
     point: String,
@@ -56,7 +62,8 @@ final case class LessonExercise(
     kanji: Option[KanjiExercise] = None,
     wordsInKatakana: Int = 0,
     kanjiWritten: List[String] = Nil,
-    alsoRight: List[String] = Nil
+    alsoRight: List[String] = Nil,
+    madeFrom: List[String] = Nil
 )
 
 /** An exercise answered: the particles typed, one per blank, spaced (in kana or

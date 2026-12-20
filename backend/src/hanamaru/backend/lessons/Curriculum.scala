@@ -57,8 +57,9 @@ final case class Example(japanese: String, french: String)
   * `form|reading` when the form alone is ambiguous: `上|うえ`, `form#entry` when
   * not even its reading is: `いる#1577980`), its signature, and whether it has
   * reading texts (not when what is learned up to it cannot make a text: ます
-  * without を or へ). The signature is the sequences of tokens that show it in a
-  * sentence, any one of them enough.
+  * without を or へ); `practice`, what the sentences the tutor writes for its
+  * exercises are to vary, told to it. The signature is the sequences of tokens
+  * that show it in a sentence, any one of them enough.
   */
 final case class CurriculumPoint(
     id: String,
@@ -71,7 +72,8 @@ final case class CurriculumPoint(
     theme: String,
     words: List[String],
     signature: List[List[TokenPattern]],
-    text: Boolean = true
+    text: Boolean = true,
+    practice: Option[String] = None
 ) {
   def summary: GrammarPoint = GrammarPoint(id, level, title, pattern)
 

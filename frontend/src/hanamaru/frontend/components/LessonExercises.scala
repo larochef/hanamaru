@@ -10,16 +10,16 @@ import hanamaru.shared.text.{KanjiShown, SentencePart}
 import com.raquo.laminar.api.L.*
 
 /** A lesson's exercises, one after the other: a sentence's particles typed, a
-  * form chosen, a sentence translated from French, one's meaning given in
-  * French, a kanji written; each judged by the code, else corrected by the
-  * tutor (a meaning, the tutor away, by the learner), then the series recorded
-  * as one review of the point (the kanji written are the kanji's reviews);
-  * `onDone` offers to go on, in a session. Free ([[ExercisesOf.Free]]), they
-  * start at once, are recorded as nothing, only counted, and come one by one,
-  * each written by the tutor while the learner answers the one before, as long
-  * as the learner goes on; a sentence may also be read, in kana. They start
-  * once shown; each answer's result is shown as every answer's
-  * ([[AnswerResult]]).
+  * form chosen, a て form written, a sentence translated from French, one's
+  * meaning given in French, a kanji written; each judged by the code, else
+  * corrected by the tutor (a meaning, the tutor away, by the learner), then the
+  * series recorded as one review of the point (the kanji written are the
+  * kanji's reviews); `onDone` offers to go on, in a session. Free
+  * ([[ExercisesOf.Free]]), they start at once, are recorded as nothing, only
+  * counted, and come one by one, each written by the tutor while the learner
+  * answers the one before, as long as the learner goes on; a sentence may also
+  * be read, in kana. They start once shown; each answer's result is shown as
+  * every answer's ([[AnswerResult]]).
   */
 class LessonExercises(
     bus: AppBus,
@@ -66,11 +66,12 @@ class LessonExercises(
     )
   )
 
-  // the sentence, each blank a kana field for its particle, typed or written
+  // the sentence, each blank a kana field for its particle (or its て form,
+  // in a wider one), typed or written
   // with the stylus in the blank chosen, the next one chosen once it is as
   // long as its particle; sent one per blank, spaced
-  private class Particles(exercise: LessonExercise) extends AnswerField {
-    // particles are written in hiragana, all blanks alike
+  private class Blanks(exercise: LessonExercise) extends AnswerField {
+    // written in hiragana, all blanks alike
     private val mode = Var(KanaInput.Mode.Hiragana)
     private val blanks = exercise.parts.filter(_.marked)
     private val fields = blanks.map(_ =>
@@ -89,6 +90,7 @@ class LessonExercises(
             done :+ span(
               Option.when(part.spaceBefore)(" "),
               field.node.amend(
+                cls("is-word") := exercise.kind == ExerciseKind.TeForm,
                 cls("is-current") <-- current.signal.map(_ == blank),
                 field.focused.mapTo(blank) --> current.writer
               )
@@ -147,6 +149,16 @@ class LessonExercises(
     )
   }
 
+  // what each て form is made from, in the order of the blanks
+  private def madeFrom(exercise: LessonExercise): Option[HtmlElement] =
+    Option.when(exercise.madeFrom.nonEmpty)(
+      div(
+        cls := "series-meaning",
+        lang := "ja",
+        exercise.madeFrom.mkString("、")
+      )
+    )
+
   private def prompt(said: String): HtmlElement =
     p(cls := "placement-prompt", said)
 
@@ -181,7 +193,7 @@ class LessonExercises(
   ): ExerciseStep =
     exercise.kind match {
       case ExerciseKind.Particle =>
-        val particles = Particles(exercise)
+        val particles = Blanks(exercise)
         inField(
           exercise,
           send,
@@ -192,6 +204,17 @@ class LessonExercises(
               Tr("Write the particle:", "Écris la particule :")
             else Tr("Write the particles:", "Écris les particules :")
           ),
+          p(cls := "example-french", exercise.french)
+        )
+      case ExerciseKind.TeForm =>
+        val blank = Blanks(exercise)
+        inField(
+          exercise,
+          send,
+          blank,
+          blank.none,
+          prompt(Tr("Put in the て / で form:", "Mets à la forme en て / で :")),
+          madeFrom(exercise),
           p(cls := "example-french", exercise.french)
         )
       case ExerciseKind.Form =>
@@ -369,8 +392,9 @@ class LessonExercises(
   // what was asked, in a line, for the answer's result
   private def askedShown(exercise: LessonExercise): HtmlElement =
     exercise.kind match {
-      case ExerciseKind.Particle | ExerciseKind.Form =>
+      case ExerciseKind.Particle | ExerciseKind.Form | ExerciseKind.TeForm =>
         div(
+          madeFrom(exercise),
           sentence(exercise.parts, blanked = true),
           p(cls := "example-french", exercise.french)
         )
@@ -558,6 +582,8 @@ object LessonExercises {
         s"Write the missing particles, each blank one: $blanked (expected: ${exercise.expected})"
       case ExerciseKind.Form =>
         s"Choose the missing form among ${exercise.choices.mkString(", ")}: $blanked (expected: ${exercise.expected})"
+      case ExerciseKind.TeForm =>
+        s"Write the て (or で) form of ${exercise.madeFrom.mkString(", ")}, each in its blank: $blanked (expected: ${exercise.expected})"
       case ExerciseKind.Translation =>
         s"Translate into Japanese, in kana: ${exercise.french} (expected: ${exercise.expected})"
       case ExerciseKind.Meaning =>

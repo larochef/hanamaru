@@ -138,7 +138,8 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
             system =
               "You write sentences for a beginner learning Japanese to practise a grammar point, in polite Japanese, with their French translation. The learner knows only the grammar and the words they are given: use nothing else, not even common words or particles they are not given. Short, simple, natural, complete sentences (never a list of words), each saying something that makes sense in everyday life, each in another situation: other people, places and things from one sentence to the next. " + TextWriter.usage + " Write every word as a Japanese adult writes it, in its usual kanji (明日, 行きます, 本屋), never in kana for the learner's sake. The French says exactly what the Japanese says, word for word in meaning (a 図書館 is a bibliothèque, not a librairie).",
             user =
-              s"""Write $sentencesAsked separate sentences, each using the grammar point "${point.pattern}: ${point.title}".
+              s"""Write $sentencesAsked separate sentences, each using the grammar point "${point.pattern}: ${point.title}".${point.practice
+                  .fold("")(" " + _)}
               |Grammar the learner knows (use no other particle, ending or conjugation):
               |$grammar
               |Particles and forms the learner does not know yet, never to be used: ${notYet
@@ -215,10 +216,9 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
 
   // the sentences written lately for each lesson, by its point
   private val lately = ConcurrentHashMap[String, List[String]]()
-  private val sentencesAsked = 6
   private val sentencesNeeded = 3
   private val wordsDrawn = 6
-  private val keptLately = 18
+  private val keptLately = 27
 
   /** A free exercise's sentence on its target ([[Target]]): one sentence, a
     * little richer than the lessons' (two ideas joined, a time, a place, a
@@ -396,7 +396,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
             |For each sentence, in order: does it say something that makes sense in everyday life, as a Japanese speaker would say it (no one inside a door, eating a car or going to a person; a car is not in a house)? Simple is fine.
             |And does its French say exactly what the Japanese says, each word translated by its meaning (a 図書館 is a bibliothèque, not a librairie)? A French translation that says something else is not sensible either: say which word.""".stripMargin,
           schema = sensesSchema(sentences.size),
-          maxTokens = 1024
+          maxTokens = 1536
         )
         .toOption
         .filter(_.sentences.size == sentences.size)
@@ -667,6 +667,9 @@ object TextWriter {
   private val textSchema =
     """{"type":"object","properties":{"sentences":{"type":"array","minItems":3,"maxItems":5,"items":{"type":"object","properties":{"japanese":{"type":"string"},"french":{"type":"string"}},"required":["japanese","french"]}}},"required":["sentences"]}"""
 
+  // as many as a series asks: four filled in, three translated, two understood
+  private val sentencesAsked = 9
+
   private val sentencesSchema =
-    """{"type":"object","properties":{"sentences":{"type":"array","minItems":4,"maxItems":6,"items":{"type":"object","properties":{"japanese":{"type":"string"},"french":{"type":"string"}},"required":["japanese","french"]}}},"required":["sentences"]}"""
+    s"""{"type":"object","properties":{"sentences":{"type":"array","minItems":4,"maxItems":$sentencesAsked,"items":{"type":"object","properties":{"japanese":{"type":"string"},"french":{"type":"string"}},"required":["japanese","french"]}}},"required":["sentences"]}"""
 }

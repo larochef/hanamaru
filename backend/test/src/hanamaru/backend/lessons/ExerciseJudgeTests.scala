@@ -104,6 +104,56 @@ object ExerciseJudgeTests extends TestSuite {
       assert(judge.judged(ExerciseAnswer(form, "ました")).right)
       assert(!judge.judged(ExerciseAnswer(form, "ます")).right)
     }
+    test("a て form: no detail of kana forgiven, its rule said") {
+      def judged(from: String, te: String, answer: String) = {
+        val parts =
+          List(
+            SentencePart(te, true, false),
+            SentencePart("ください。", false, false)
+          )
+        judge.judged(
+          ExerciseAnswer(
+            TeForms.exercise("te-kudasai", parts, "", "", List(from)),
+            answer
+          )
+        )
+      }
+      assert(
+        judged("のみます", "のんで", "nonde").right,
+        judged("まちます", "まって", "まって").right,
+        !judged("のみます", "のんで", "のんて").right,
+        !judged("まちます", "まって", "まつて").right,
+        !judged("のみます", "のんで", "").right,
+        judged("のみます", "のんで", "のんて").review.judgement == Judgement.Wrong,
+        judged("のみます", "のんで", "のみて").explanation
+          .contains("のみます → のんで : み devient んで.")
+      )
+    }
+    test("several て forms, each in its blank, the rule of the wrong one said") {
+      val two = TeForms.exercise(
+        "kute",
+        List(
+          SentencePart("きれいで", true, false),
+          SentencePart("、", false, false),
+          SentencePart("あかるくて", true, false),
+          SentencePart("、ひろいです。", false, false)
+        ),
+        "",
+        "",
+        List("きれい", "あかるい")
+      )
+      def judged(answer: String) = judge.judged(ExerciseAnswer(two, answer))
+      val slip = judged("きれくて あかるくて")
+      assert(
+        two.expected == "きれいで あかるくて",
+        judged("kireide akarukute").right,
+        !judged("きれいで ").right,
+        !slip.right,
+        slip.explanation.exists(said =>
+          said.contains("on ajoute で") && !said.contains("あかるくて")
+        )
+      )
+    }
     test("a meaning as expected, whatever its case, accents and punctuation") {
       assert(judge.judged(ExerciseAnswer(meaning, "je suis etudiant")).right)
     }

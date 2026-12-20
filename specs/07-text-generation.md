@@ -42,12 +42,14 @@ learned, without anyone writing them by hand.
   usually at the next; ます never does, and has none.
 - **Sentences for a lesson's exercises** (built, `TextWriter.forExercises`):
   a series of the same four examples, with a text that always told the same
-  scene, was the same series again and again. The tutor writes six separate
+  scene, was the same series again and again. The tutor writes nine separate
   sentences, each in another situation, each showing the lesson's point,
   given the same grammar and words as a reading text, with six of the
   learner's words drawn at random to use this time, and the sentences written
-  for the lesson lately (eighteen, kept while the application runs), not to
-  be written again. Each sentence is checked alone: one the code refuses
+  for the lesson lately (twenty-seven, kept while the application runs), not to
+  be written again. A point may say what its sentences are to vary
+  (`practice` in `grammar.json`: for 〜くて, い and な adjectives mixed, two or
+  three in a sentence). Each sentence is checked alone: one the code refuses
   (`SentenceGrammar`, the point not in it, written lately) is left out, the
   others read again by the tutor for their sense and their French, sentence by
   sentence (`ドアの中に姉がいます` left out, not the series). Three kept at

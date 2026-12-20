@@ -161,7 +161,7 @@ can be repeated with fresh content until it is acquired.
   (all of them when the tutor wrote fewer than three): the examples are read
   in the lesson already, and four of them in every series made every series
   the same. Each sentence asked once:
-  - **the particles typed** (when the point has a particle): the sentence
+  - **the particles typed** (when the point is taught by a particle): the sentence
     with a blank for every particle learned so far it has, the point's and
     the earlier ones' (in the lesson of の: わたし＿ ちち＿ いしゃです), each
     blank a kana field (romaji turned into hiragana as it is typed), or
@@ -196,9 +196,23 @@ can be repeated with fresh content until it is acquired.
     word of one kana aside: て would be found anywhere).
 
   - **the form chosen** (built): for the points of a verb's polite
-    endings (ます, ません, ました, ませんでした, ましょう, たい), the ending
-    blanked as one, chosen among four learned by then (none while ます is
-    the only one): the French says which (tense, negation, wish, invitation);
+    endings (ます, ません, ました, ませんでした, ましょう, ませんか, たい), the
+    ending blanked as one, chosen among four learned by then (none while ます
+    is the only one): the French says which (tense, negation, wish,
+    invitation). These points have no particles typed, even with a particle
+    in their ending (the か of ませんか);
+  - **the て form written** (built, `TeForms`): for the points made with it
+    (〜くて, 〜てください, 〜ています, 〜てから, 〜てもいい, 〜てしまう, 〜なくてもいい…),
+    each word in it blanked with its て (several in a sentence at times:
+    しずか、ひろい → その いけは ＿、＿、きれいです), written in kana from the form
+    the lessons make it from: ます for a verb (かきます → かいて: the dictionary form is
+    learned after the て form), い for an い adjective, the word itself for a な
+    adjective or a noun (しずか → しずかで), ない for a negation. The sentences
+    are varied: in turn one with several blanks, one with で, another.
+    Judged by the code alone, one form being right, its rule said when it is
+    wrong; a tenten or a small っ is no detail there (のんて, まつて are wrong).
+    These points have no particles typed, and their て is never blanked as a
+    particle in the later lessons. The で of のまないで is not asked;
   - **the meaning given** (built): a sentence shown in Japanese, its meaning
     typed in French, in sentences whose French the series has not shown yet
     (chosen or translated: that would give it away); right by the code when it is the French expected (case,
@@ -219,9 +233,10 @@ can be repeated with fresh content until it is acquired.
   The page sends how each exercise went; the server counts them (a kanji
   written left out) and records the point's review.
 
-  Four sentences of particles or forms chosen at most (particles first),
+  Four sentences of particles, forms chosen or て forms at most,
   three times read (in the lesson on the time), three translations, two
-  meanings, two kanji. The code judges what it can:
+  meanings, two kanji. The sentences translated are others than those
+  just filled in, while there are enough. The code judges what it can:
   the particles expected, each in its blank (は, へ, を typed as they sound
   are wrong, the spelling explained); the form expected; the sentence expected, whatever its spaces, punctuation
   and script, and は, へ, を typed as they sound (right, the spelling
@@ -281,10 +296,11 @@ can be repeated with fresh content until it is acquired.
 - What the signatures do not tell apart yet, found writing the first points:
   いい is an い adjective the analyser calls dependent (非自立可能), and 元気 or
   便利 are nouns that can be adjectives (形状詞可能), so the adjective
-  signatures miss them and the examples avoid them; に is any に, not only
+  signatures miss them and the examples avoid them, but for 〜で (元気で, 緑で),
+  told by the で the analyser reads as a form of だ; に is any に, not only
   where one goes. では, which the analyser reads as the particles で and は,
   is told apart by its context: a pattern may say what must not follow it
   (the で of a place is not followed by は then ある).
 - Exercises still to come: free answers, listening; forms beyond the polite
-  endings (the plain forms, the adjectives'), which need a conjugation of
+  endings and the て form (the plain forms, the adjectives'), which need a conjugation of
   their own to offer choices.

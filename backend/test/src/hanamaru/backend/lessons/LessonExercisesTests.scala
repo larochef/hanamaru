@@ -95,6 +95,49 @@ object LessonExercisesTests extends TestSuite {
           )
       }
     }
+    test("ましょう and ませんか chosen, no particle asked in their lesson") {
+      lessons.foreach { made =>
+        val all = made.exercises("mashou").toOption.get
+        val endings =
+          all.filter(_.kind == ExerciseKind.Form).map(_.expected).toSet
+        assert(
+          !all.exists(_.kind == ExerciseKind.Particle),
+          endings == Set("ましょう", "ませんか")
+        )
+      }
+    }
+    test("a て form written in each lesson it teaches, never a particle") {
+      lessons.foreach { made =>
+        val teaching = Curriculum.points.filter(TeForms.teaches)
+        val all = teaching.map(point =>
+          point.id -> made.exercises(point.id).toOption.get
+        )
+        all.foreach { (point, exercises) =>
+          val asked = exercises.filter(_.kind == ExerciseKind.TeForm)
+          assert(
+            asked.size >= 3,
+            !exercises.exists(_.kind == ExerciseKind.Particle),
+            asked.forall(each =>
+              each.parts.count(_.marked) == each.madeFrom.size
+            ),
+            asked.forall(_.madeFrom.nonEmpty),
+            // adjectives of both sorts, and three in a sentence
+            point != "kute" || (asked.exists(_.madeFrom.size > 1) &&
+              asked.exists(_.expected.endsWith("で")))
+          )
+          println(
+            s"TE $point " + asked
+              .map(each =>
+                each.madeFrom.mkString("、") + " → " + each.expected + " " +
+                  each.parts
+                    .map(part => if (part.marked) "＿" else part.text)
+                    .mkString
+              )
+              .mkString(" | ")
+          )
+        }
+      }
+    }
     test("the exercises done counted, a kanji written left out") {
       lessons.foreach { made =>
         val tally = made
@@ -125,6 +168,31 @@ object LessonExercisesTests extends TestSuite {
         )
       }
     }
+    test("sentences translated other than those filled in, while there are") {
+      lessons.foreach { made =>
+        Curriculum.points.foreach { point =>
+          val all = made.exercises(point.id).toOption.get
+          val filledIn = all
+            .filter(exercise =>
+              Set(
+                ExerciseKind.Particle,
+                ExerciseKind.Form,
+                ExerciseKind.TeForm
+              )(
+                exercise.kind
+              )
+            )
+            .map(_.japanese)
+            .toSet
+          val translated =
+            all.filter(_.kind == ExerciseKind.Translation).map(_.japanese)
+          val others = point.examples.map(_.japanese).filterNot(filledIn)
+          assert(
+            translated.count(!filledIn(_)) == others.size.min(translated.size)
+          )
+        }
+      }
+    }
     test("meanings asked in sentences not shown in French before them") {
       lessons.foreach { made =>
         Curriculum.points.map(_.id).foreach { point =>
@@ -134,7 +202,8 @@ object LessonExercisesTests extends TestSuite {
               Set(
                 ExerciseKind.Translation,
                 ExerciseKind.Particle,
-                ExerciseKind.Form
+                ExerciseKind.Form,
+                ExerciseKind.TeForm
               )(exercise.kind)
             )
             .map(_.japanese)

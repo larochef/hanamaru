@@ -75,6 +75,23 @@ final class ExerciseJudge(
                 Some(judgement.explanation)
               )
           )
+      // one form is right for each blank: no tutor needed, the rules of those
+      // wrong said
+      case ExerciseKind.TeForm =>
+        val expected = exercise.expected.split(" ").toList
+        val typed = inBlanks(answer.answer).padTo(expected.size, "")
+        val wrong = exercise.madeFrom
+          .zip(expected)
+          .zip(typed)
+          .collect { case ((from, te), each) if each != te => (from, te) }
+        Alone(
+          typed == expected,
+          byTutor = false,
+          None,
+          Option.when(wrong.nonEmpty)(
+            wrong.map((from, te) => TeForms.rule(from, te)).mkString(" ")
+          )
+        )
       case ExerciseKind.Meaning if answer.answer.isBlank =>
         Alone(right = false, byTutor = false, None, None)
       case ExerciseKind.Meaning
@@ -501,9 +518,11 @@ object ExerciseJudge {
     val differences = comparison.toList.flatMap(AnswerReviews.faults)
     val details = differences.nonEmpty &&
       differences.forall(_.judgement == Judgement.Nearly)
-    // wrong for details alone: nearly, counted as right
+    // wrong for details alone: nearly, counted as right; not in a て form,
+    // where they are what is asked (のんで, not のんて; まって, not まつて)
     val right = judged.right || (details && !judged.byTutor &&
-      !judged.toSelfGrade && exercise.kind != ExerciseKind.Meaning)
+      !judged.toSelfGrade &&
+      !Set(ExerciseKind.Meaning, ExerciseKind.TeForm)(exercise.kind))
     val judgement =
       if (!right) Judgement.Wrong
       else if (differences.nonEmpty) Judgement.Nearly
@@ -527,7 +546,7 @@ object ExerciseJudge {
   }
 
   // what is compared of an answer: the sentence as filled against the
-  // sentence expected, for particles and forms; the reading, or the sentence
+  // sentence expected, for particles, forms and て forms; the reading, or the sentence
   // written (`read`, as written, with its kanji read back in kana), against
   // the expected one, or the tutor's correction of it; a meaning against the
   // sentence's, as they are; judged right by the tutor in another wording,
@@ -569,6 +588,15 @@ object ExerciseJudge {
         )
       case ExerciseKind.Form =>
         (asIs(filled(List(answer))), Some(filled(List(exercise.expected))))
+      case ExerciseKind.TeForm =>
+        (
+          asIs(
+            filled(
+              inBlanks(answer).map(each => if (each.isEmpty) "＿" else each)
+            )
+          ),
+          Some(filled(exercise.expected.split(" ").toList))
+        )
       case ExerciseKind.Meaning =>
         (
           Some(answer.trim)
@@ -684,6 +712,13 @@ object ExerciseJudge {
     * punctuation.
     */
   def normalised(text: String): String = Romaji.asHiragana(written(text))
+
+  // words typed in romaji or kana, one per blank, spaced, in hiragana
+  private def inBlanks(answer: String): List[String] =
+    answer
+      .split(" ", -1)
+      .toList
+      .map(each => normalised(Romaji.toKana(each, finished = true)))
 
   // a sentence as written, without spaces nor punctuation
   private def written(text: String): String =

@@ -437,7 +437,9 @@
     "requires": ["adjective-tenses"],
     "explanation": [
       "Pour enchaîner deux adjectifs, le premier prend une forme de liaison, comme un « et ». Pour les adjectifs en い, い devient くて : あかるい → あかるくて. この へやは あかるくて、ひろいです, « cette chambre est claire et grande ».",
-      "Les adjectifs en な, et les noms, prennent で : しずかで、きれいです, « c'est calme et joli ».",
+      "Les adjectifs en な, et les noms, prennent で : しずかで、きれいです, « c'est calme et joli ». Attention à きれい et きらい : malgré leur い final, ce sont des adjectifs en な, きれいで et jamais きれくて.",
+      "On peut mêler les deux sortes, et en relier plus de deux : chacun prend la liaison de sa sorte, sauf le dernier, qui finit la phrase. ひろくて、しずかで、きれいです, « c'est grand, calme et joli » ; しずかで、ひろくて、きれいです dit la même chose.",
+      "Les adjectifs reliés vont dans le même sens : des qualités ensemble, ou des défauts ensemble. Pour opposer, on fait deux phrases, avec でも : この へやは せまいです。でも、あかるいです, « cette chambre est petite. Mais elle est claire ».",
       "La forme de liaison ne dit ni le temps ni la politesse : c'est la fin de la phrase qui les porte. あかるくて、ひろかったです, « c'était clair et grand ».",
       "いい devient よくて, comme pour ses autres formes.",
       "Les couleurs. Six ont un adjectif en い, qui se place devant un nom ou finit la phrase comme les autres : あかい (rouge), あおい (bleu), しろい (blanc), くろい (noir), きいろい (jaune), ちゃいろい (marron). あかい くるま, くるまは あかいです. Chacune a aussi un nom, sans le い final, pour parler de la couleur elle-même : あかが すきです, « j'aime le rouge ». Les autres couleurs ne sont que des noms : みどり (vert), むらさき (violet), ピンク (rose), オレンジ (orange). Devant un autre nom, elles prennent の, comme tout nom : みどりの かさ, « un parapluie vert » ; en fin de phrase, です : かさは みどりです. On ne dit jamais みどりい ni みどりな."
@@ -447,13 +449,19 @@
       { "japanese": "赤くて大きい車です。", "french": "C'est une grande voiture rouge." },
       { "japanese": "ここは静かで、きれいです。", "french": "Ici, c'est calme et joli." },
       { "japanese": "この鞄は安くて、軽いです。", "french": "Ce sac est bon marché et léger." },
-      { "japanese": "緑の傘は軽くて、便利です。", "french": "Le parapluie vert est léger et pratique." }
+      { "japanese": "緑の傘は軽くて、便利です。", "french": "Le parapluie vert est léger et pratique." },
+      { "japanese": "田中さんは親切で、面白い人です。", "french": "Monsieur Tanaka est quelqu'un de gentil et d'intéressant." },
+      { "japanese": "姉は元気で、明るいです。", "french": "Ma grande sœur est pleine d'énergie et gaie." },
+      { "japanese": "この公園は広くて、静かで、きれいです。", "french": "Ce parc est grand, calme et joli." },
+      { "japanese": "学校の図書館は静かで、明るくて、広いです。", "french": "La bibliothèque de l'école est calme, claire et spacieuse." }
     ],
     "theme": "Les couleurs et les formes",
     "words": ["色", "赤い", "青い", "白い", "黒い", "黄色い", "茶色", "緑", "青|あお", "白|しろ", "黒|くろ", "黄色|きいろ", "明るい", "暗い", "長い", "短い", "広い", "狭い", "軽い", "重い", "赤", "丸い", "ピンク", "オレンジ", "紫"],
+    "practice": "Every sentence joins adjectives, and they vary from one sentence to the next: some with a な adjective first then an い adjective (静かで、広いです), some with an い adjective first then a な adjective (明るくて、きれいです), some with two な adjectives (親切で、元気です), and half of the sentences with three adjectives, い and な mixed in any order (この町は静かで、明るくて、きれいです). Take other adjectives each time. The adjectives joined all praise or all blame: never opposed ones (never 狭くて、明るいです), nor two that say the same.",
     "signature": [
       [{ "pos": "形容詞", "conjugation": "連用形" }, { "form": "て", "pos": "助詞,接続助詞" }],
-      [{ "pos": "形状詞,一般" }, { "form": "だ", "conjugation": "連用形-一般", "notFollowedBy": [{ "form": "は", "pos": "助詞,係助詞" }] }]
+      [{ "pos": "形状詞,一般" }, { "form": "だ", "conjugation": "連用形-一般", "notFollowedBy": [{ "form": "は", "pos": "助詞,係助詞" }] }],
+      [{ "pos": "名詞" }, { "form": "だ", "conjugation": "連用形-一般", "notFollowedBy": [{ "form": "は", "pos": "助詞,係助詞" }] }]
     ]
   },
   {

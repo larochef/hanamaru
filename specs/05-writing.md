@@ -165,7 +165,9 @@ is every kyōiku kanji.
   is not among the three the recogniser finds closest is another kana (て
   written for ん, its one stroke within ん's tolerance): the word written is
   another, wrong, and the correction says what the box looks like; it is no
-  review of the kana expected. A kana written
+  review of the kana expected. A small kana that looks like its large one is
+  itself, its strokes' places alone judging it (ィ, ェ, not in the chart, are
+  recognised only as イ, エ). A kana written
   wrong (or with strokes out of order) within a word is kept as a review of
   that kana's writing, so it comes back to be practised; one written right
   only when its writing was due, not to crowd its schedule.

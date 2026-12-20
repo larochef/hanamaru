@@ -43,6 +43,37 @@ object KanaRecognitionTests extends TestSuite {
   private def same(a: String, b: String) = a == b || twins(Set(a, b))
 
   val tests: Tests = Tests {
+    test(
+      "every small kana, written as its model in a word, looks like itself"
+    ) {
+      strokes.foreach { kana =>
+        val kanjiVg = KanjiVgArchive(KanjiVg.archiveIn(places.reference))
+        "ぁぃぅぇぉっゃゅょァィゥェォッャュョ".map(_.toString).foreach { small =>
+          val drawn = kanjiVg
+            .strokes(small)
+            .get
+            .strokes
+            .map(stroke => SvgPath.points(stroke.path))
+          val ranked = CharacterRecognizer
+            .ofKana(kana, Kana.scriptOf(small).get)
+            .ranked(drawn)
+            .map(_.character)
+          val other = CharacterRecognizer.looksLike(ranked, small)
+          assert(other.isEmpty)
+        }
+      }
+    }
+    test("another kana drawn is told, the large one of a small one is not") {
+      val candidates = List("イ", "ャ", "ナ", "ノ")
+      assert(
+        CharacterRecognizer.looksLike(candidates, "ィ").isEmpty,
+        CharacterRecognizer.looksLike(candidates, "ヴ").isEmpty,
+        CharacterRecognizer.looksLike(candidates, "ェ") ==
+          List("イ", "ャ", "ナ"),
+        CharacterRecognizer.looksLike(candidates, "ノ") ==
+          List("イ", "ャ", "ナ")
+      )
+    }
     test("each kana, written as its model, a little shaken, is recognised") {
       strokes match {
         case None =>

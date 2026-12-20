@@ -71,6 +71,23 @@ object CharacterRecognizer {
   /** The kana a learner writes: those taught, and ー. */
   val kana: String = (Kana.all.map(_.character) :+ "ー").mkString
 
+  /** How many of the closest kana the one expected must be among: the
+    * recogniser takes one kana for another close to it at times.
+    */
+  private val closest = 3
+
+  /** The kana a drawing looks like (of `candidates`, closest first), when not
+    * like the one expected; none when it does, be it as its large or small one,
+    * which the recogniser tells apart poorly (the strokes' places say it), or
+    * when the one expected is none it knows.
+    */
+  def looksLike(candidates: List[String], expected: String): List[String] = {
+    val either = Set(expected, Kana.smallOrLarge(expected))
+    val found = candidates.take(closest)
+    if (!either.exists(kana.contains(_)) || found.exists(either)) Nil
+    else found
+  }
+
   /** A recogniser of the kana of `script` (ー with katakana), among `strokes`.
     */
   def ofKana(

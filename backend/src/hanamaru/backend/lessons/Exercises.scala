@@ -15,8 +15,8 @@ import scala.util.Random
 
 /** The exercises of the curriculum's lessons, made in the sentences of a
   * point's examples and of a new reading text ([[Lessons]]): particles typed,
-  * forms chosen, translations both ways, kanji written; and, once done, how
-  * they went, recorded as one review of the point.
+  * forms chosen, て forms written ([[TeForms]]), translations both ways, kanji
+  * written; and, once done, how they went, recorded as one review of the point.
   */
 final class Exercises(
     lessons: Lessons,
@@ -122,17 +122,56 @@ final class Exercises(
           )
         }
       }
-      val translations = sentences.map { (japanese, french, tokens) =>
-        Exercises.translation(
-          point.id,
-          sight.shown(lessons.shown(point, tokens, french, glosses).parts),
-          japanese,
-          french,
-          kanjiWritten
-        )
+      val teForms =
+        if (!TeForms.teaches(point)) Nil
+        else
+          TeForms.varied(
+            sentences
+              .map { (japanese, french, tokens) =>
+                val found = TeForms.in(tokens, point.shownIn(tokens))
+                TeForms.exercise(
+                  point.id,
+                  Exercises.markedTogether(
+                    sight.shown(
+                      lessons
+                        .marking(
+                          found.flatMap(_.tokens).toSet,
+                          tokens,
+                          french,
+                          glosses
+                        )
+                        .parts
+                    )
+                  ),
+                  japanese,
+                  french,
+                  found.map(_.from)
+                )
+              }
+              // each blank with what it is made from
+              .filter(exercise =>
+                exercise.madeFrom.nonEmpty &&
+                  exercise.parts.count(_.marked) == exercise.madeFrom.size
+              )
+              // the same words asked once
+              .distinctBy(_.expected)
+          )
+      val choices = (particles ++ forms ++ teForms).take(exercisesOfAKind)
+      // translated: the sentences not just filled in first, whose Japanese
+      // would still be in mind; the others only when those are too few
+      val filledIn = choices.map(_.japanese).toSet
+      val (seen, fresh) =
+        sentences.partition((japanese, _, _) => filledIn(japanese))
+      val translated = (fresh ++ seen).take(translationsAtMost).map {
+        (japanese, french, tokens) =>
+          Exercises.translation(
+            point.id,
+            sight.shown(lessons.shown(point, tokens, french, glosses).parts),
+            japanese,
+            french,
+            kanjiWritten
+          )
       }
-      val choices = (particles ++ forms).take(exercisesOfAKind)
-      val translated = translations.take(translationsAtMost)
       // the meanings asked in sentences not shown with their French yet in
       // the series (chosen or translated), which would give them away
       val shownInFrench = (choices ++ translated).map(_.japanese).toSet
@@ -462,9 +501,13 @@ object Exercises {
     parts.map(_.text).mkString
   )
 
-  /** Whether a point is taught by a particle (の, を), as its signature says. */
+  /** Whether a point is taught by a particle (の, を), as its signature says. Not
+    * one teaching a verb's ending or its て form, even with a particle in it
+    * (the か of ませんか): its exercise is the form.
+    */
   def ofAParticle(point: CurriculumPoint): Boolean =
-    point.signature.flatten.exists(_.pos.exists(_.startsWith("助詞")))
+    !endings.exists(_._2 == point.id) && !TeForms.teaches(point) &&
+      point.signature.flatten.exists(_.pos.exists(_.startsWith("助詞")))
 
   /** The endings a verb's polite stem takes (たべ＋ます), with the point teaching
     * each: one blanked is chosen among the others, the French saying which
@@ -476,6 +519,7 @@ object Exercises {
     "ました" -> "masen-mashita",
     "ませんでした" -> "masen-mashita",
     "ましょう" -> "mashou",
+    "ませんか" -> "mashou",
     "たい" -> "tai"
   )
 
