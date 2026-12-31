@@ -191,7 +191,16 @@ final class Exercises(
       val times =
         if (point.id != ClockTimes.point) Nil
         else ClockTimes.drawn(timesRead).map(ClockTimes.exercise)
-      choices ++ times ++ translated ++ meanings ++ kanjiToWrite
+      // the lesson on the way: ways followed and told on maps
+      val routes =
+        if (point.id != RouteMaps.point) Nil
+        else {
+          def laidOut(japanese: String) = sight.shown(
+            lessons.shown(point, analysis.tokens(japanese), "", glosses).parts
+          )
+          RouteExercises(points.take(index + 1), laidOut, kanjiWritten).drawn()
+        }
+      choices ++ times ++ routes ++ translated ++ meanings ++ kanjiToWrite
     }
 
   /** What a free practice draws from ([[FreePractice.Pool]]), with the index of

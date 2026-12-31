@@ -62,7 +62,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
                   .mkString(", ")}.
               |The lesson's own words, to use as many as fit naturally: ${point.wordForms
                   .mkString(", ")}.
-              |Words the learner knows (and names of people, numbers): ${known
+              |Words the learner knows (and names of people and of cities, numbers): ${known
                   .take(wordsGiven)
                   .mkString(", ")}.$again""".stripMargin,
             schema = textSchema,
@@ -121,6 +121,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
     val before = lately.getOrDefault(point.id, Nil)
     val drawn =
       Random.shuffle(known.filterNot(point.wordForms.contains)).take(wordsDrawn)
+    val verbs = verbsToUse(point, analyser, known, before)
     def attempt(
         left: Int,
         refused: List[String]
@@ -147,8 +148,12 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
               |The lesson's own words, to use where they fit naturally: ${point.wordForms
                   .mkString(", ")}.
               |Words to use this time, those that fit naturally (leave out the others): ${drawn
-                  .mkString(", ")}.
-              |Other words the learner knows (and names of people, numbers): ${known
+                  .mkString(", ")}.${Option
+                  .when(verbs.nonEmpty)(
+                    s"\nVerbs to use this time, a different one in each sentence, in the form the grammar point asks: ${verbs.mkString(", ")}."
+                  )
+                  .getOrElse("")}
+              |Other words the learner knows (and names of people and of cities, numbers): ${known
                   .take(wordsGiven)
                   .mkString(", ")}.""".stripMargin + Option
                 .when(before.nonEmpty)(
@@ -212,6 +217,41 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
           }
       }
     attempt(attempts, Nil)
+  }
+
+  // the verbs a lesson's sentences are to use, when its point is a verb's
+  // form (its examples show it on a verb): every verb the learner knows has
+  // its turn, those not in the sentences written lately first (行く, else
+  // forgotten for します)
+  private def verbsToUse(
+      point: CurriculumPoint,
+      analyser: Analyser,
+      known: List[String],
+      before: List[String]
+  ): List[String] = {
+    def isVerb(token: Token) = token.partOfSpeech.headOption.contains("動詞")
+    val onVerbs = point.examples.exists { example =>
+      val tokens = analyser.tokens(example.japanese)
+      point
+        .shownIn(tokens)
+        .exists(at => (at - 1 to at).exists(tokens.lift(_).exists(isVerb)))
+    }
+    if (!onVerbs) Nil
+    else {
+      val verbs = known.filter(word =>
+        analyser.tokens(word) match {
+          case List(token) => isVerb(token) && token.dictionaryForm == word
+          case _           => false
+        }
+      )
+      val used = before
+        .flatMap(analyser.tokens)
+        .filter(isVerb)
+        .map(_.dictionaryForm)
+        .toSet
+      val (lately, not) = verbs.partition(used)
+      (Random.shuffle(not) ++ Random.shuffle(lately)).take(sentencesAsked)
+    }
   }
 
   // the sentences written lately for each lesson, by its point
@@ -299,7 +339,7 @@ final class TextWriter(client: LlamaClient, refusals: Refusals) {
               |$grammar
               |Particles and forms the learner does not know yet, never to be used: ${notYet
                        .mkString(", ")}.
-              |Other words the learner knows, to use as needed (and names of people, numbers): ${known
+              |Other words the learner knows, to use as needed (and names of people and of cities, numbers): ${known
                        .take(wordsGiven)
                        .mkString(", ")}.""".stripMargin + Option
               .when(before.nonEmpty)(

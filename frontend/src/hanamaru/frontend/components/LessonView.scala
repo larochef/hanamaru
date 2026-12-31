@@ -7,6 +7,7 @@ import hanamaru.shared.lessons.*
 import hanamaru.shared.text.PartWord
 
 import com.raquo.laminar.api.L.*
+import com.raquo.laminar.codecs.StringAsIsCodec
 
 /** A grammar point's lesson as shown: its explanation, in French, its examples
   * in kana, the grammar they show marked, a reading text, and its exercises,
@@ -187,7 +188,7 @@ class LessonView(
       ),
       div(
         cls := "lesson-explanation",
-        lesson.explanation.map(LessonView.paragraph)
+        LessonView.innerHtml := lesson.explanation
       ),
       Option.when(lesson.vocabulary.nonEmpty)(
         div(
@@ -240,21 +241,9 @@ object LessonView {
     case Offered, InSession
   }
 
-  // Japanese in the explanation, set apart from the French around it
-  private val japanese = "[぀-ヿ一-鿿〜・ー]+(?: [぀-ヿ一-鿿〜・ー]+)*".r
-
-  /** A paragraph of a lesson's explanation, its Japanese set apart. */
-  def paragraph(text: String): HtmlElement = {
-    val runs = japanese.findAllMatchIn(text).toList
-    val pieces = runs
-      .foldLeft((0, List.empty[Modifier[HtmlElement]])) {
-        case ((from, done), run) =>
-          (
-            run.end,
-            done :+ textToTextNode(text.substring(from, run.start)) :+
-              span(cls := "in-japanese", lang := "ja", run.matched)
-          )
-      }
-    p(pieces._2, text.substring(pieces._1))
-  }
+  /** HTML the server made, from the repository's own text: an explanation
+    * written in Markdown.
+    */
+  val innerHtml: HtmlProp[String, String] =
+    htmlProp("innerHTML", StringAsIsCodec)
 }

@@ -306,10 +306,70 @@ class LessonExercises(
             )
           )
         )
+      case ExerciseKind.RouteFollowed =>
+        StepOf(
+          div(
+            prompt(
+              Tr(
+                "Where does this way lead? Tap the place.",
+                "Où mène ce chemin ? Touche l'endroit."
+              )
+            ),
+            sentence(exercise.parts, blanked = false),
+            routeMap(
+              exercise,
+              Some(place => send(ExerciseAnswer(exercise, place))),
+              routeShown = false
+            )
+          ),
+          Val(
+            ExerciseFrame.Actions.Choosing(
+              List(
+                ExerciseFrame.Action(
+                  Tr("I don't know", "Je ne sais pas"),
+                  () => send(ExerciseAnswer(exercise, "")),
+                  ExerciseFrame.Emphasis.Plain
+                )
+              )
+            )
+          )
+        )
+      case ExerciseKind.RouteTold =>
+        inField(
+          exercise,
+          send,
+          kanaField(exercise),
+          "",
+          prompt(
+            Tr("Tell the way, in Japanese:", "Indique le chemin, en japonais :")
+          ),
+          div(cls := "series-meaning", exercise.french),
+          sentence(exercise.parts, blanked = false),
+          routeMap(exercise, None, routeShown = false)
+        )
       // written in the kanji exercise, never sent here
       case ExerciseKind.KanjiWriting =>
         StepOf(div(), Val(ExerciseFrame.Actions.None))
     }
+
+  // a way's map, the learner at its start facing the arrow
+  private def routeMap(
+      exercise: LessonExercise,
+      chosen: Option[String => Unit],
+      routeShown: Boolean
+  ): Option[HtmlElement] =
+    exercise.map.map(map =>
+      div(
+        RouteMapView(map, chosen, routeShown).node,
+        p(
+          cls := "route-key",
+          Tr(
+            "You stand at the arrow, facing the way it points.",
+            "Tu es à la flèche, tourné dans le sens où elle pointe."
+          )
+        )
+      )
+    )
 
   // a kanji written: the kanji's own review, not counted among the lesson's
   private def kanjiWritten(
@@ -399,7 +459,13 @@ class LessonExercises(
           p(cls := "example-french", exercise.french)
         )
       case ExerciseKind.Translation => span(exercise.french)
-      case _                        => sentence(exercise.parts, blanked = false)
+      // the way drawn: the one followed, or one that leads there
+      case ExerciseKind.RouteFollowed | ExerciseKind.RouteTold =>
+        div(
+          sentence(exercise.parts, blanked = false),
+          routeMap(exercise, None, routeShown = true)
+        )
+      case _ => sentence(exercise.parts, blanked = false)
     }
 
   private def judged(
@@ -422,7 +488,9 @@ class LessonExercises(
             div(
               p(
                 cls := "frame-label",
-                Tr("Your sentence, corrected", "Ta phrase corrigée")
+                if (exercise.kind == ExerciseKind.RouteTold)
+                  Tr("A way that leads there", "Un chemin qui y mène")
+                else Tr("Your sentence, corrected", "Ta phrase corrigée")
               ),
               sentence(corrected, blanked = false)
             )
@@ -592,6 +660,10 @@ object LessonExercises {
         s"Write the reading, in kana, of: ${exercise.japanese} (expected: ${exercise.expected})"
       case ExerciseKind.KanjiWriting =>
         s"Write the kanji ${exercise.expected} of the marked word, in: ${exercise.japanese}"
+      case ExerciseKind.RouteFollowed =>
+        s"Follow this way on a map of a town and say which place it leads to: ${exercise.japanese} (expected: ${exercise.expected})"
+      case ExerciseKind.RouteTold =>
+        s"Tell in Japanese the way on a map of a town ${exercise.japanese} (${exercise.french}); one way that leads there: ${exercise.expected}"
     }
   }
 

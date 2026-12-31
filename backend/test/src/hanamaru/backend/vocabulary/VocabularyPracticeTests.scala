@@ -1,5 +1,6 @@
 package hanamaru.backend.vocabulary
 
+import hanamaru.backend.answers.SameWords
 import hanamaru.backend.reference.Download
 import hanamaru.backend.kanji.KanjiHand
 
@@ -13,7 +14,7 @@ import hanamaru.shared.answers.{Judgement, Mark}
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.learner.Grade
 import hanamaru.shared.vocabulary.*
-import hanamaru.shared.writing.{WritingAttempt, WritingStep}
+import hanamaru.shared.writing.*
 
 import java.net.http.HttpClient
 import java.nio.file.Files
@@ -28,6 +29,11 @@ object VocabularyPracticeTests extends TestSuite {
     * tutor that is not set up.
     */
   private def withPractice[A](
+      test: (VocabularyPractice, LearnerStore) => A
+  ): A = withStrokes(_ => None)(test)
+
+  /** The same, the kana's strokes those of `strokesOf`. */
+  private def withStrokes[A](strokesOf: String => Option[CharacterStrokes])(
       test: (VocabularyPractice, LearnerStore) => A
   ): A = {
     val directory = Files.createTempDirectory("hanamaru-vocabulary")
@@ -57,7 +63,8 @@ object VocabularyPracticeTests extends TestSuite {
             Refusals(database, () => "none")
           ),
           Units(Nil, () => Some(dictionary), learner, () => Some(_ => None)),
-          KanjiHand.of(() => None, learner)
+          KanjiHand.of(() => None, learner),
+          strokesOf
         ),
         learner
       )
@@ -300,6 +307,99 @@ object VocabularyPracticeTests extends TestSuite {
         )
         val again = answered(Some("うつくしい"))
         assert(again.grade.contains(Grade.Hard))
+      }
+    }
+    test("いい for よい and back: right, nothing marked, said once") {
+      withPractice { (practice, _) =>
+        def answered(word: Long, typed: String) = practice
+          .answered(
+            VocabularyAnswer(word, Direction.Production, typed, 900, false),
+            start
+          )
+          .toOption
+          .get
+        val good = answered(2000005L, "yoi")
+        assert(
+          good.verdict == Verdict.Right,
+          good.grade.contains(Grade.Good),
+          good.review.summary.contains(SameWords.said),
+          good.review.comparison.exists(
+            _.expected.forall(_.mark == Mark.Same)
+          )
+        )
+        assert(
+          answered(2000006L, "ii").verdict == Verdict.Right,
+          answered(2000006L, "良い").review.summary.isEmpty,
+          // read よい too, but another word
+          answered(2000007L, "ii").verdict == Verdict.Wrong
+        )
+      }
+    }
+    test("よい written in the boxes of いい: its よ judged as よ, right") {
+      // よ's two strokes, as drawn and as its model
+      val lines = List(
+        List(Point(40, 20), Point(40, 80)),
+        List(Point(40, 45), Point(70, 45))
+      )
+      val model = CharacterStrokes(
+        "よ",
+        lines.map(line =>
+          Stroke(
+            line.map(point => s"${point.x},${point.y}").mkString("M", " L", ""),
+            line.head
+          )
+        )
+      )
+      val accepted = StrokeJudgement(StrokeVerdict.Accepted, 1)
+      def box(
+          character: String,
+          judgement: StrokeJudgement,
+          like: List[String]
+      ) =
+        WritingAttempt(
+          character,
+          WritingStep.FromMemory,
+          lines.zipWithIndex.map((line, index) =>
+            JudgedStroke(
+              line.map(point => DrawnPoint(point.x, point.y, 0.5, 0)),
+              index,
+              judgement
+            )
+          ),
+          completed = true,
+          expectedStrokes = 2,
+          looksLike = like
+        )
+      withStrokes(character => Option.when(character == "よ")(model)) {
+        (practice, _) =>
+          val verdict = practice
+            .answered(
+              VocabularyAnswer(
+                2000005L,
+                Direction.Production,
+                "いい",
+                1000,
+                false,
+                List(
+                  box(
+                    "い",
+                    StrokeJudgement(StrokeVerdict.Misdrawn, 30),
+                    List("ょ", "よ", "え")
+                  ),
+                  box("い", accepted, Nil)
+                )
+              ),
+              start
+            )
+            .toOption
+            .get
+          assert(
+            verdict.verdict == Verdict.Right,
+            verdict.review.summary.contains(SameWords.said),
+            verdict.review.comparison.map(_.sent.map(_.text)) ==
+              Some(List("よ", "い")),
+            verdict.review.faults.isEmpty
+          )
       }
     }
     test(

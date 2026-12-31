@@ -13,10 +13,11 @@ import com.raquo.laminar.api.L.*
   * rests a moment, among those of a script, taken as a character, out of
   * `written`, and the box cleared for the next one, a drawing far from any kana
   * left in the box, to be finished, erased or taken all the same (said by the
-  * frame, [[taking]]); a kanji, among a few, only once the learner says it is
-  * written, as the pen rests between its many strokes. Or, as the learner
-  * chooses ([[PadTaking]]), each only when they say so. `strokes` are the
-  * characters'. Its controls are its frame's ([[WritingBox]]).
+  * frame, [[taking]]); a kanji, among a few, once the pen rests and it looks
+  * written to its end ([[CharacterRecognizer.finished]]), else when the learner
+  * says it is written. Or, as the learner chooses ([[PadTaking]]), each only
+  * when they say so. `strokes` are the characters'. Its controls are its
+  * frame's ([[WritingBox]]).
   */
 class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
     extends ReactiveElement {
@@ -25,11 +26,6 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
   private val recognisers = Script.values.toList
     .map(each => each -> CharacterRecognizer.ofKana(strokes, each))
     .toMap
-
-  private val strokeCounts =
-    strokes
-      .map(character => character.character -> character.strokes.size)
-      .toMap
 
   private def recogniser: CharacterRecognizer = asked() match {
     case Asked.KanaOf(script) => recognisers(script)
@@ -124,24 +120,31 @@ class KanaPad(strokes: List[CharacterStrokes], asked: () => KanaPad.Asked)
   private def take(anyway: Boolean): Unit = {
     stopWaiting()
     val strokesDrawn = drawn.now()
-    val ranked = recogniser.ranked(strokesDrawn.map(_.map(_.point)))
-    // a kanji is taken once it has all its strokes, not while it is begun
-    def whole(best: Recognised) = asked() match {
-      case Asked.KanaOf(_) => true
-      case Asked.Kanji(_)  =>
-        strokeCounts.get(best.character).forall(_ <= strokesDrawn.size)
+    val points = strokesDrawn.map(_.map(_.point))
+    val ranked = recogniser.ranked(points)
+    def takeIt(): Unit = {
+      drawn.set(Nil)
+      unrecognised.set(false)
+      taken.writer.onNext(
+        Written(strokesDrawn, ranked.take(candidates).map(_.character))
+      )
     }
-    ranked.headOption match {
-      case Some(best)
-          if anyway || (best.distance <= CharacterRecognizer.recognisedWithin &&
-            whole(best)) =>
-        drawn.set(Nil)
-        unrecognised.set(false)
-        taken.writer.onNext(
-          Written(strokesDrawn, ranked.take(candidates).map(_.character))
-        )
-      case Some(best) if !whole(best) => ()
-      case _                          => unrecognised.set(strokesDrawn.nonEmpty)
+    asked() match {
+      // a kanji is taken once it looks written to its end, else left to be
+      // written on, as the pen rests to think of the next strokes
+      case Asked.Kanji(_) =>
+        if (anyway) takeIt()
+        else if (recogniser.finished(points).nonEmpty) takeIt()
+        // nothing it could still become: said, to be taken all the same
+        else if (strokesDrawn.size >= recogniser.mostStrokes)
+          unrecognised.set(true)
+      case Asked.KanaOf(_) =>
+        ranked.headOption match {
+          case Some(best)
+              if anyway || best.distance <= CharacterRecognizer.recognisedWithin =>
+            takeIt()
+          case _ => unrecognised.set(strokesDrawn.nonEmpty)
+        }
     }
   }
 

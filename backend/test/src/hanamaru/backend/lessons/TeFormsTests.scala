@@ -77,6 +77,8 @@ object TeFormsTests extends TestSuite {
       assert(
         said("たべます", "たべて") == "ます est simplement remplacé par て.",
         said("します", "して") == "ます est simplement remplacé par て.",
+        said("みます", "みて").contains("une exception à retenir"),
+        said("おきます", "おきて").contains("une exception à retenir"),
         said("かきます", "かいて") == "き devient いて.",
         said("はなします", "はなして") == "し devient して.",
         said("かいます", "かって") == "い devient って.",

@@ -26,7 +26,14 @@ is every kyōiku kanji.
   never touch (`pointerType == "touch"`), so the palm and fingers are ignored:
   a stroke follows the one pointer that began it, so a palm's events, the
   cancel a browser sends as the pen comes near among them, never end it; a
-  stroke the browser cancels is kept as drawn.
+  stroke the browser cancels is kept as drawn. A stroke the pen breaks goes
+  on (`StrokeBreaks`): a stroke ends only 90 ms after the pen leaves the
+  screen, and a pen back within them, within 3 units of where it left, or 15
+  ahead of it on its way (45° at most), draws on the same stroke. Broken in
+  two, a stroke made a character of one stroke too many, all wrong: 252 of
+  the pad's 10,214 kana had one, す's loop 90 times, read as さ 40 times.
+  The time the pen is off the screen is not kept: the 90 ms are to tune in
+  use.
   The box takes no browser gesture (`touch-action: none`), so the pen never
   scrolls the page. Each point is kept with its pressure and time, including
   the positions a fast pen passes between two events (coalesced events). The
@@ -71,7 +78,9 @@ is every kyōiku kanji.
   direction along the strokes (a corner, て, against a curve, つ), a long
   stroke counting more than a short one, each point matched to one a little
   further on or back on the model (dynamic time warping, within a tenth of
-  the line: a ん with a long descent and a small hump is not a し); where and how large the character
+  the line: a ん with a long descent and a small hump is not a し), and how
+  differently the strokes share the line's length (い's left stroke is its
+  longer, り's its right one: い was read り 26 times in 547, 14 now); where and how large the character
   is drawn tells ゃ from や, poorly. A kana with a dakuten or a handakuten is
   also compared as its base and its marks apart: the base against the base's
   model, the marks only as short strokes towards its upper right, wherever
@@ -80,7 +89,9 @@ is every kyōiku kanji.
   kept so far, 1136 in 1191 are recognised first (1121 with a stroke more or
   fewer costing half as much), 1186 among the first three; in the pad, 490 in
   506 (486, で taken for ご 9 times of 32, now once), measured in
-  `backend.calibration`. The kana of an answer written wholly in the pad are
+  `backend.calibration`; on 2026-12-25, from memory, 6337 in 6771 first, in
+  the pad 9096 in 9499 (9062 before the lengths), ん taken for し or く still
+  about once in 20. The kana of an answer written wholly in the pad are
   kept, each with the kana it is in the answer as the learner left it, in
   `~/.local/share/hanamaru/pad-characters.jsonl`: what the recogniser is tuned
   on next (a test measures it on them). The distance does not tell a right recognition from a wrong one, so
@@ -145,8 +156,8 @@ is every kyōiku kanji.
   in hiragana); its dakuten and small kana are
   drawn, being what is corrected; no correction in between, all are corrected together then
   against the characters expected. A kanji's place is a larger box; a kanji
-  is taken when the pen rests only once all its strokes are drawn: the pen
-  pauses between its many strokes.
+  is taken when the pen rests only once it looks written to its end (below):
+  the pen pauses between its many strokes.
 - **Writing a sentence** (a lesson's translation exercise,
   [`06`](06-curriculum-and-lessons.md)): each kana recognised goes where the
   caret is in the answer field, at its end unless the learner put it
@@ -155,7 +166,22 @@ is every kyōiku kanji.
   what it recognises among: あ hiragana, ア katakana, 漢 the kanji the
   learner writes (only when there are some). Kana and kanji are never recognised together: a kanji begun looks
   like a kana (本 begun is ナ). A kanji is taken when the pen rests once it
-  has as many strokes as the kanji it is closest to.
+  looks written to its end (`CharacterRecognizer.finished`): as many strokes
+  as the kanji it is closest to, within 0.22 of it, and centred within 20
+  units of where it stands. A kanji half written is often close to another
+  of fewer strokes, and a part of one (言, on the left of 語) is the kanji
+  it is, only off centre. Nor is a drawing taken that stands, by 15 units
+  more (its four edges together), where it is the first part of a longer
+  kanji among them rather than where it stands alone (夕 at the top of the
+  box, 名 begun). Strokes alike placed alike are not told (木 is 本 begun):
+  taken, they are erased and written on. On the kanji written right from
+  memory, each written again stroke by stroke among the 134 the learner
+  writes, as in a sentence, a half-written one was taken for another 186
+  times in 4181 strokes, 60 now; 755 whole ones of 789 are taken, the others
+  (十, 一, 日, as they begin 本, 三, 明) waiting for "Next character". The
+  pen rests 0.9 s for a kanji as for a kana. One that is none of them, with
+  as many strokes as the most of them, is said not recognised, to be taken
+  all the same.
   Small kana are not recognised there: told from their large ones by size
   alone, they were taken for each other; a button of the answer, 小, makes
   the kana selected, else the last one, small (しや to しゃ), or large again.

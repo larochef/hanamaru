@@ -71,7 +71,14 @@ object Main extends OxApp {
           book
             .kanji(literal)
             .flatMap(each =>
-              each.grade.map(KanjiFacts(_, each.strokes, drawn.parts(literal)))
+              each.grade.map(
+                KanjiFacts(
+                  _,
+                  each.strokes,
+                  drawn.parts(literal),
+                  each.frequency
+                )
+              )
             )
     )
     val vocabulary = VocabularyPractice(
@@ -82,7 +89,8 @@ object Main extends OxApp {
       writingReview,
       SentenceWriter(tutor, () => reference.analyser, refusals),
       units,
-      KanjiHand.of(() => reference.kanji, learner)
+      KanjiHand.of(() => reference.kanji, learner),
+      character => reference.kanjiVg.flatMap(_.strokes(character))
     )
     val kanji = KanjiPractice(
       () => reference.kanji,

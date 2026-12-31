@@ -1,6 +1,7 @@
 package hanamaru.backend.lessons
 
-import hanamaru.backend.reference.Download
+import hanamaru.backend.reference.{Analyser, Download, SentenceLayout}
+import hanamaru.backend.storage.Places
 import hanamaru.backend.kanji.{KanjiHand, KanjiHandTests}
 
 import hanamaru.backend.models.*
@@ -9,14 +10,20 @@ import hanamaru.shared.lessons.*
 import hanamaru.shared.text.{KanjiShown, PartWord, SentencePart}
 
 import java.net.http.HttpClient
-import java.nio.file.Files
+import java.nio.file.{Files, Path}
+import scala.jdk.CollectionConverters.*
 
 import utest.*
 
 object ExerciseJudgeTests extends TestSuite {
 
+  private val places = Places.fromEnvironment(
+    System.getenv().asScala.toMap,
+    Path.of(System.getProperty("user.home"))
+  )
+
   // a tutor never set up: what the code cannot judge stays unjudged
-  private val judge = {
+  private def judgeWith(analyser: () => Option[Analyser]) = {
     val directory = Files.createTempDirectory("hanamaru-exercises")
     val http = HttpClient.newHttpClient()
     val tutor = LlamaServer(
@@ -29,11 +36,22 @@ object ExerciseJudgeTests extends TestSuite {
     )
     ExerciseJudge(
       LlamaClient(tutor, http),
+      analyser,
       () => None,
-      () => None,
-      KanjiHand(KanjiHandTests.forms, () => Set("会"))
+      KanjiHand(KanjiHandTests.forms, () => Set("会", "今"))
     )
   }
+
+  private val judge = judgeWith(() => None)
+
+  // the same, with the analyser's data in the cache: none without
+  private lazy val analyser: Option[Analyser] =
+    Some(Analyser.dictionaryIn(places.reference))
+      .filter(Files.exists(_))
+      .map(file => Analyser(file))
+
+  private lazy val analysing: Option[ExerciseJudge] =
+    analyser.map(analysis => judgeWith(() => Some(analysis)))
 
   private def exercise(kind: ExerciseKind, expected: String) = LessonExercise(
     "wa",
@@ -330,49 +348,115 @@ object ExerciseJudgeTests extends TestSuite {
     test(
       "written with kanji, all or some: right; in kana, the kanji recalled"
     ) {
-      val company = translation.copy(
-        parts = List(
-          SentencePart("かいしゃ", false, false, written = Some("会社")),
-          SentencePart("です", false, false)
-        ),
-        expected = "かいしゃです"
-      )
-      val inKana = judge.judged(ExerciseAnswer(company, "かいしゃです"))
-      assert(
-        judge.judged(ExerciseAnswer(company, "会社です")).right,
-        judge.judged(ExerciseAnswer(company, "会しゃです")).right,
-        inKana.right,
-        inKana.explanation.exists(_.contains("会しゃ"))
-      )
+      analysing.foreach { judge =>
+        val company = translation.copy(
+          parts = List(
+            SentencePart("かいしゃ", false, false, written = Some("会社")),
+            SentencePart("です", false, false)
+          ),
+          expected = "かいしゃです"
+        )
+        val inKana = judge.judged(ExerciseAnswer(company, "かいしゃです"))
+        assert(
+          judge.judged(ExerciseAnswer(company, "会社です")).right,
+          judge.judged(ExerciseAnswer(company, "会しゃです")).right,
+          inKana.right,
+          inKana.explanation.exists(_.contains("会しゃ"))
+        )
+      }
     }
     test(
       "a word written with kanji the sentence shows in kana: read back, right"
     ) {
-      val going = translation.copy(
-        parts = List(
-          SentencePart(
-            "あした",
-            false,
-            false,
-            Some(PartWord("明日", "あした", "demain", "tomorrow"))
+      analysing.foreach { judge =>
+        val going = translation.copy(
+          parts = List(
+            SentencePart(
+              "あした",
+              false,
+              false,
+              Some(PartWord("明日", "あした", "demain", "tomorrow"))
+            ),
+            SentencePart("かいしゃ", false, false, written = Some("会社")),
+            SentencePart("へ", true, false),
+            SentencePart("いきます", false, false)
           ),
-          SentencePart("かいしゃ", false, false, written = Some("会社")),
-          SentencePart("へ", true, false),
-          SentencePart("いきます", false, false)
+          expected = "あしたかいしゃへいきます"
+        )
+        val verdict = judge.judged(ExerciseAnswer(going, "明日会社へいきます"))
+        val forgotten = judge.judged(ExerciseAnswer(going, "明日かいしゃへいきます"))
+        assert(
+          verdict.right,
+          verdict.explanation.isEmpty,
+          verdict.review.comparison.exists(
+            _.sent.take(2).map(_.text) == List("明日", "会社")
+          ),
+          forgotten.right,
+          forgotten.explanation.exists(_.contains("かいしゃ → 会しゃ"))
+        )
+      }
+    }
+    test("a word's kana within another word's are not it written in kana") {
+      val now = translation.copy(
+        parts = List(
+          SentencePart("いま", false, false, written = Some("今")),
+          SentencePart("、うちにいます", false, false)
         ),
-        expected = "あしたかいしゃへいきます"
+        expected = "いま、うちにいます"
       )
-      val verdict = judge.judged(ExerciseAnswer(going, "明日会社へいきます"))
-      val forgotten = judge.judged(ExerciseAnswer(going, "明日かいしゃへいきます"))
+      analysing.foreach { judge =>
+        val inKanji = judge.judged(ExerciseAnswer(now, "今、うちにいます"))
+        val inKana = judge.judged(ExerciseAnswer(now, "いま、うちにいます"))
+        assert(
+          inKanji.right,
+          inKanji.explanation.isEmpty,
+          inKana.right,
+          inKana.explanation.exists(_.contains("いま → 今"))
+        )
+      }
+      // without the analyser, no word is told written in kana
       assert(
-        verdict.right,
-        verdict.explanation.isEmpty,
-        verdict.review.comparison.exists(
-          _.sent.take(2).map(_.text) == List("明日", "会社")
-        ),
-        forgotten.right,
-        forgotten.explanation.exists(_.contains("かいしゃ → 会しゃ"))
+        judge.judged(ExerciseAnswer(now, "いま、うちにいます")).explanation.isEmpty
       )
+    }
+    test("a slip in a verb or an ending is wrong, the tutor not asked") {
+      for {
+        analysis <- analyser
+        judge <- analysing
+      } {
+        // 赤い服を着ています, its ている the point
+        val japanese = "赤い服を着ています。"
+        val tokens = analysis.tokens(japanese)
+        val wearing = Exercises.translation(
+          "teiru",
+          SentenceLayout
+            .laidOut(tokens, index => Set("て", "い")(tokens(index).surface)),
+          japanese,
+          "Je porte des vêtements rouges.",
+          Nil
+        )
+        def judged(answer: String) =
+          judge.judged(ExerciseAnswer(wearing, answer))
+        val cut = judged("あかいふくをきっています")
+        val said = judged("あかいふくをきてます")
+        assert(
+          judged("あかいふくをきています").right,
+          // きって, of 切る: another verb
+          !cut.right,
+          !cut.byTutor,
+          cut.explanation.exists(_.contains("きています")),
+          !judged("あかいふくをきいています").right,
+          !judged("あかいふくをきていまし").right,
+          // a letter added just after the verb counts
+          !judged("あかいふくをきていますう").right,
+          // ている said shortened: right, said so
+          said.right,
+          said.explanation.exists(_.contains("てます")),
+          // a slip in a noun: right for the point
+          judged("あかいふくおきています").right,
+          judged("あかいふうをきています").right
+        )
+      }
     }
     test("nothing typed is not right, and the tutor is not asked") {
       val verdict = judge.judged(ExerciseAnswer(translation, ""))

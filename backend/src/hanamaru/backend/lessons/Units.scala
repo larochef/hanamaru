@@ -295,10 +295,15 @@ final class Units(
   )
 }
 
-/** What a unit's kanji are chosen by: its school grade, its strokes, and the
-  * kanji it is drawn from (親: 立, 木, 見).
+/** What a unit's kanji are chosen by: its school grade, its strokes, the kanji
+  * it is drawn from (親: 立, 木, 見), and its frequency rank in newspapers.
   */
-final case class KanjiFacts(grade: Int, strokes: Int, parts: List[String])
+final case class KanjiFacts(
+    grade: Int,
+    strokes: Int,
+    parts: List[String],
+    frequency: Option[Int] = None
+)
 
 /** A unit's symbols: their kind, and the characters. */
 final case class Symbols(kind: SymbolKind, characters: List[String])
@@ -375,6 +380,25 @@ object Units {
   /** The school grades whose kanji the units teach. */
   val kanjiGrades = 2
 
+  /** A kanji of a later grade among this many most frequent is taught with
+    * those, however many strokes it has: a unit's few hard kanji at most, and
+    * its parts known first, keep it in its place.
+    */
+  val mostFrequent = 500
+
+  /** Kanji of a later grade, less frequent in newspapers, taught all the same:
+    * their words are everyday ones (駅, 飲む); 良 for 良い, else written よい where いい
+    * is asked, and taken for it.
+    */
+  val pulledForward: Set[String] =
+    ("良駅飲悪寝暑寒忙暗短冷静館屋旅習遊借服歯洗忘泳甘薬降座飛橋危覚押払遅困熱晩飯" +
+      "漢勉猫窓痛返笑夢").map(_.toString).toSet
+
+  /** Whether the units teach a kanji, by what is known of it. */
+  def teaches(literal: String, facts: KanjiFacts): Boolean =
+    facts.grade <= kanjiGrades || pulledForward(literal) ||
+      facts.frequency.exists(_ <= mostFrequent)
+
   /** The most kanji a unit teaches, the numerals aside. */
   val kanjiPerUnit = 6
 
@@ -402,16 +426,16 @@ object Units {
   val hardPerUnit = 3
 
   /** Each unit's kanji, from its words as they are written (`written`, unit by
-    * unit: [[carriers]]): those of the first school grades. None in the first
-    * units, while the kana settle. The units left (before `underWay`) have the
-    * kanji kept for them (`kept`); one not kept yet, the kanji the learner met
-    * in it (`met`, by unit, in the order met), however many, filled up with
-    * kanji never met, to catch up. The unit under way keeps those met in it,
-    * and is filled up too. A unit filled up takes, among the kanji of the words
-    * so far, the numerals all together, then the most worth it ([[worth]]): a
-    * kanji comes some units after its words, which are first learned in kana.
-    * At most a few per unit, a few hard ones among them; any still waiting
-    * after the last unit go with it.
+    * unit: [[carriers]]): those of the first school grades ([[teaches]]). None
+    * in the first units, while the kana settle. The units left (before
+    * `underWay`) have the kanji kept for them (`kept`); one not kept yet, the
+    * kanji the learner met in it (`met`, by unit, in the order met), however
+    * many, filled up with kanji never met, to catch up. The unit under way
+    * keeps those met in it, and is filled up too. A unit filled up takes, among
+    * the kanji of the words so far, the numerals all together, then the most
+    * worth it ([[worth]]): a kanji comes some units after its words, which are
+    * first learned in kana. At most a few per unit, a few hard ones among them;
+    * any still waiting after the last unit go with it.
     */
   def kanjiByUnit(
       written: List[(String, List[String])],
@@ -422,7 +446,7 @@ object Units {
   ): List[(String, List[String])] = {
     def kanjiIn(forms: List[String]) = forms
       .flatMap(_.map(_.toString))
-      .filter(literal => facts(literal).exists(_.grade <= kanjiGrades))
+      .filter(literal => facts(literal).exists(teaches(literal, _)))
       .distinct
     val taught = kanjiIn(written.flatMap(_._2)).toSet
     // how many words of the units each is written in
@@ -434,28 +458,69 @@ object Units {
     val partOf = taught.toList
       .flatMap(literal => partsOf(literal).map(_ -> literal))
       .groupMapReduce(_._1)(_ => 1)(_ + _)
-    def worthOf(literal: String, known: Set[String]) = worth(
-      inWords.getOrElse(literal, 0),
-      partOf.getOrElse(literal, 0),
-      facts(literal).fold(1)(_.strokes),
-      partsOf(literal).forall(known)
-    )
-    def hard(literal: String) = facts(literal).exists(_.strokes >= hardStrokes)
+    // the first unit whose words have it alone, as kanji (雨, 赤い): from
+    // then on it means something by itself, not only within another word
+    // (東 in 東京, until ひがし comes)
+    def isAlone(literal: String, word: String) =
+      word.contains(literal) && word.forall(character =>
+        character.toString == literal || facts(character.toString).isEmpty
+      )
+    def firstUnit(found: (String, String) => Boolean) = taught.flatMap {
+      literal =>
+        written.indexWhere(_._2.exists(found(literal, _))) match {
+          case -1    => None
+          case index => Some(literal -> index)
+        }
+    }.toMap
+    val aloneFrom = firstUnit(isAlone)
+    val wordFrom = firstUnit((literal, word) => word.contains(literal))
+    // a part whose word has not come yet is not waited for (可 in 歌)
+    def partsKnown(literal: String, known: Set[String], index: Int) =
+      partsOf(literal)
+        .filter(wordFrom.get(_).exists(_ <= index))
+        .forall(known)
+    def worthOf(literal: String, known: Set[String], index: Int) =
+      worth(
+        inWords.getOrElse(literal, 0),
+        partOf.getOrElse(literal, 0),
+        facts(literal).fold(1)(_.strokes),
+        partsKnown(literal, known, index),
+        aloneFrom.get(literal).exists(_ <= index)
+      ) * waited(index - wordFrom.getOrElse(literal, index))
+    // the strokes still to learn: its own, but for those of its parts known
+    // (読, 言 and 売 known: none); a kanji is hard by them
+    def hard(literal: String, known: Set[String]) =
+      facts(literal).exists(each =>
+        each.strokes - partsOf(literal)
+          .filter(known)
+          .flatMap(facts(_).map(_.strokes))
+          .sum >= hardStrokes
+      )
     def metIn(unit: String) = met.getOrElse(unit, Nil).filter(taught)
     // a unit left fills up with kanji neither met nor kept elsewhere
     val reserved = met.values.flatten.toSet ++ kept.values.flatten
     // those already in, then the numerals, then the most worth it
     def filled(index: Int, already: List[String], placed: Set[String]) = {
+      // a kanji a later unit writes alone waits for it: learned by itself,
+      // not through a word it only helps write (東, in 東京, until ひがし)
       val pool = kanjiIn(written.take(index + 1).flatMap(_._2))
-        .filterNot(literal => placed(literal) || already.contains(literal))
+        .filterNot(literal =>
+          placed(literal) || already.contains(literal) ||
+            aloneFrom.get(literal).exists(_ > index)
+        )
       val ranked = pool.sortBy(literal =>
-        (!numerals(literal), -worthOf(literal, placed), pool.indexOf(literal))
+        (
+          !numerals(literal),
+          -worthOf(literal, placed, index),
+          pool.indexOf(literal)
+        )
       )
       ranked.foldLeft(already) { (taken, literal) =>
+        def isHard(each: String) = hard(each, placed ++ taken)
         if (numerals(literal)) taken :+ literal
         else if (
           taken.size >= kanjiPerUnit ||
-          (hard(literal) && taken.count(hard) >= hardPerUnit)
+          (isHard(literal) && taken.count(isHard) >= hardPerUnit)
         ) taken
         else taken :+ literal
       }
@@ -484,19 +549,29 @@ object Units {
       .toList
   }
 
+  /** How much more a kanji is worth once its first word has waited `units`
+    * units: twice as much after [[waitedUnits]], and so on, so that one in few
+    * words (私, in 私 alone) still comes.
+    */
+  def waited(units: Int): Double = 1 + units.max(0) / waitedUnits
+
+  /** The units a kanji's word waits for its worth to double ([[waited]]). */
+  val waitedUnits = 3.0
+
   /** What learning a kanji is worth: the words of the units written with it,
     * and the kanji it is a part of (女 in 姉 and 妹: learned first, they come
     * easier), against its strokes; half as much while one of its parts is not
-    * known yet.
+    * known yet, and half as much when no word has it alone (東, only in 東京).
     */
   def worth(
       inWords: Int,
       partOf: Int,
       strokes: Int,
-      partsKnown: Boolean
+      partsKnown: Boolean,
+      alone: Boolean = true
   ): Double =
     (inWords + 0.5 * partOf) / math.pow(strokes.max(1), 0.75) *
-      (if (partsKnown) 1 else 0.5)
+      (if (partsKnown) 1 else 0.5) * (if (alone) 1 else 0.5)
 
   /** The dictionary's word a unit means by a form (and a reading): one with
     * that reading if given; else one written so first, or read so first when

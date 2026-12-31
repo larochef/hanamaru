@@ -49,7 +49,12 @@ varied practice, and whole sessions can be devoted to it ([`09`](09-sessions.md)
   *hard*) when only a long vowel, a small っ, ー, ず/づ or じ/ぢ tell it
   apart, or kana details alone (tenten or maru, a small or large kana);
   *another word* when it is a word sharing a meaning with the one asked
-  (よる for ばん, both « nuit, soir »), otherwise missed. Another word is not
+  (よる for ばん, both « nuit, soir »), otherwise missed. いい and よい (or
+  良い) are one word said two ways, two entries in JMdict (`SameWords`, the
+  same list as the lessons' exercises): each right where the other is asked,
+  nothing marked, said once. With the stylus the boxes are those of the word
+  asked: those where the other way differs, recognised as its kana, are
+  judged again against them, strokes and all. Another word is not
   graded the first time: it is said to mean it too, and the tutor writes a
   sentence where only the word asked fits, with words the learner knows and
   a French translation telling them apart (`SentenceWriter`, given the other
@@ -234,7 +239,8 @@ main review, pitch drills.
 - Near misses in typed answers (a wrong long vowel, a missing small つ, ず for
   づ): graded *hard* or as misses; the right form shown either way.
 - Words with several right answers (synonyms, homophones in kana): any JMdict
-  word accepted, the intended one named.
+  word accepted, the intended one named (one word said two ways, いい and
+  よい, is decided above).
 - French glosses: present for 98% of the JLPT N5 to N2 words, but their senses
   are sometimes not in the English order (足: "allure (de la marche)" before
   "pied"), with repeats, and some entries overlap (いい and 良い). Which gloss a

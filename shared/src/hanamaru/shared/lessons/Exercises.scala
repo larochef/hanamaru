@@ -41,6 +41,16 @@ enum ExerciseKind {
     * with the stylus: a review of the kanji's writing, not of the point.
     */
   case KanjiWriting
+
+  /** A way told in Japanese, followed on a map ([[RouteMap]]): the place it
+    * leads to chosen.
+    */
+  case RouteFollowed
+
+  /** A way from a place to another on a map, told in Japanese: right when it
+    * leads there, whichever way it goes.
+    */
+  case RouteTold
 }
 
 /** An exercise on a lesson's point: the sentence laid out in kana (its marked
@@ -49,7 +59,10 @@ enum ExerciseKind {
   * per blank, spaced, the form, or the sentence in kana; for a translation, the
   * kanji the learner writes, which the stylus also recognises; for a reading,
   * the other readings also right (`alsoRight`: じっぷん for じゅっぷん); for て forms,
-  * what each is made from, in kana (`madeFrom`), those expected spaced.
+  * what each is made from, in kana (`madeFrom`), those expected spaced; for a
+  * way, its map (`map`): to follow, the way in `parts`, the places in `choices`
+  * and the one it leads to expected; to tell, the places from and to in
+  * `parts`, a way that leads there expected.
   */
 final case class LessonExercise(
     point: String,
@@ -63,7 +76,8 @@ final case class LessonExercise(
     wordsInKatakana: Int = 0,
     kanjiWritten: List[String] = Nil,
     alsoRight: List[String] = Nil,
-    madeFrom: List[String] = Nil
+    madeFrom: List[String] = Nil,
+    map: Option[RouteMap] = None
 )
 
 /** An exercise answered: the particles typed, one per blank, spaced (in kana or

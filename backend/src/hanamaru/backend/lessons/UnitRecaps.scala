@@ -20,7 +20,7 @@ final class UnitRecaps(units: Units, book: () => Option[KanjiBook]) {
         val progress = units.progressOf(unit, now)
         UnitRecap(
           unit.summary,
-          unit.explanation.headOption.getOrElse(""),
+          Explanations.introduction(unit.explanation),
           unit.theme,
           progress.words.map(word =>
             RecapWord(

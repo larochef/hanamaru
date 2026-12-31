@@ -73,8 +73,10 @@ object SentenceGrammar {
         token.isGrammar || known(token) ||
           SentenceCheck.structureWords(token.dictionaryForm) ||
           token.partOfSpeech.take(2) == List("名詞", "数詞") ||
-          // names, shown in kana, are not vocabulary
-          token.partOfSpeech.take(3) == List("名詞", "固有名詞", "人名")
+          // names of people and of cities are not vocabulary; those of
+          // countries are (日本, フランス: 地名, 国)
+          token.partOfSpeech.take(3) == List("名詞", "固有名詞", "人名") ||
+          token.partOfSpeech.take(4) == List("名詞", "固有名詞", "地名", "一般")
       )
       .map(_.dictionaryForm)
       .distinct

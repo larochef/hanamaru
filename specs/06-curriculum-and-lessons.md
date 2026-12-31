@@ -1,6 +1,6 @@
 # 06 — Curriculum and lessons
 
-**Status:** built: units (a point, a theme, its words, its symbols), 80 points covering N5, N4 and the start of N3, lessons with vocabulary, reading texts, exercises, placement and sessions
+**Status:** built: units (a point, a theme, its words, its symbols), 81 points covering N5, N4 and the start of N3, lessons with vocabulary, reading texts, exercises, placement and sessions
 
 ## Intent
 
@@ -17,7 +17,10 @@ can be repeated with fresh content until it is acquired.
 - **The curriculum file** is `backend/resources/curriculum/grammar.json`: the
   points in the order they are learned, each with an id, its JLPT level, a
   title and a pattern (in kana only: the learner reads no kanji yet), the
-  points it relies on, its explanation (French paragraphs), its examples
+  points it relies on, its explanation (in French, in Markdown in its own file,
+  `curriculum/explanations/<id>.md`: paragraphs, `###` sections, lists and
+  tables, shown as HTML the backend makes with commonmark, `Explanations`;
+  a unit's recap shows its first paragraph), its examples
   (written as a Japanese would, with their French translation), the words it
   introduces besides those of its examples (はい, いいえ…), whether it has
   reading texts, and
@@ -59,7 +62,9 @@ can be repeated with fresh content until it is acquired.
   units left are kept (`unit_left`); the unit under way is the first not
   left. The next unit's words open only then. The units' words, as
   written, hold every kanji of the first two school grades (240) but 汽, so
-  that each can be learned through a word already known (a test checks it).
+  that each can be learned through a word already known (a test checks it);
+  every kanji the units teach has its story (`kanji/stories.json`, a test
+  checks it too).
 - **A unit's symbols** (built): what it teaches to read and write. The first
   unit's are the hiragana, the second's the katakana: a beginner learns them
   there, a few each session, and the first unit's words wait until its
@@ -68,16 +73,32 @@ can be repeated with fresh content until it is acquired.
   assigned only through a word usually written with it (分かる, usually in
   kana, carries no 分): the same words it is then practised in, so that every
   unit's kanji can be met (a test checks it). From the third unit on,
-  its kanji: those of the first two grades, among the kanji of the units'
-  words so far, the most worth learning first: written in more of the units'
-  words, a part of more kanji (女 before 姉 and 妹, 口 early), with fewer
-  strokes, and only half as worth it while one of its parts (KanjiVG's) is
-  not known yet. Six per unit at most, three of ten strokes or more at most
-  (four at first: the kanji fell up to 30 units behind their words, 食 and 読
-  met in words at the 8th unit and taught at the 32nd and 62nd; with six, half
-  come within a unit of their words, and those of the second grade are all
-  placed by about the 37th unit, the later units left free for the third
-  grade's); any left go with the last unit. The numerals (一 to 十, 百, 千, 万)
+  its kanji: those of the first two grades, and of the later ones those
+  among the 500 most frequent in newspapers (`Units.mostFrequent`: 私, 事,
+  物, 安), however many strokes, and some less frequent whose words are
+  everyday ones (`Units.pulledForward`: 駅, 飲, 寝, 暑, 寒, 良 for 良い,
+  else written よい…), 210 of later grades in all, among the kanji of the
+  units' words so far, the most worth learning first: written in more of
+  the units' words, a part of more kanji (女 before 姉 and 妹, 口 early),
+  with fewer strokes; only half as worth it while one of its parts
+  (KanjiVG's) is not known yet, a part whose word has not come yet aside
+  (可, taught late, does not hold 歌 back); half as worth it while no word
+  of the units so far has it alone (雨, 赤い): a kanji that means something
+  by itself first; a kanji a later unit writes alone waits for that unit,
+  learned by itself rather than through a word it only helps write (東 in
+  東京 comes with ひがし, 強 in 勉強 with 強い, 屋 in 部屋 with パン屋: 16
+  kanji later, by 1 to 48 units); and worth more the
+  longer its first word has waited (twice as much after three units,
+  `Units.waited`), or a kanji of a single word (私) would wait for ever.
+  Six per unit at most, three hard ones at most, hard by the strokes still
+  to learn once its known parts are taken off (読, 言 and 売 known, is easy;
+  議 stays hard). Four per unit at first left the kanji up to 30 units
+  behind their words (食 and 読 met in words at the 8th unit, taught at the
+  32nd and 62nd). Six, the learner's choice, are enough a lesson: with the
+  later grades, half the first two grades' kanji come within five units of
+  their words (eight would bring them within one, as before the later
+  grades), half the later grades' within thirteen. Any left go with the last
+  unit (four: 可, 示, 指, 護, whose words come there). The numerals (一 to 十, 百, 千, 万)
   come together, beyond that, in the first unit whose words have them (that of
   the numbers): simple, learned as a set. The first two units bring none,
   while the kana are still being settled. So a kanji comes some units after
@@ -145,7 +166,26 @@ can be repeated with fresh content until it is acquired.
   い adjective and their noun (赤い, 赤), the others nouns alone, before a
   noun with の (緑の傘), explained in 〜くて, the generator told so.
   を and へ/に come right after ます: without them, verbs make no text.
-- **The lesson page** (built): the explanation, the Japanese in it set apart,
+- **Ways on a map** (built, the lesson on the way, `wo-path`: `RouteMaps`,
+  `RouteExercises`, `RouteMapView`): a town drawn at random for each
+  exercise, a 4 by 3 grid of corners, a few streets left out, sometimes a
+  river with one or two bridges, lights at a few corners, seven places of the
+  units learned so far at corners, each drawn in a block of its own with a
+  line to its corner; the learner at the station, an arrow saying the way
+  they face. Two exercises: a way told in Japanese (two steps and where to
+  stop: つぎの かどまで, しんごうまで), the place it leads to tapped
+  (`RouteFollowed`); and a way from the station to a place, told
+  (`RouteTold`), read back in kana (kanji read by the analyser) against a
+  closed vocabulary of steps, walked on the map, right when it ends at the
+  place or faces it straight ahead, whichever way it goes; a step that cannot
+  be taken said, a text not understood named and the answer left to the
+  learner, a way that leads elsewhere said, with a way that leads there.
+  What each step means is written in `RouteMaps`. Once answered, the way is
+  drawn on the map.
+- **The lesson page** (built): the explanation, the Japanese in it set apart
+  (by the backend, as it makes the HTML); where a rule has several cases
+  (the hours, the minutes, the verb groups of the て form), a table or a
+  list shows each apart,
   then the examples laid out in kana by the analyser, words spaced, the
   grammar of the point marked in red, each with its translation; the points it
   relies on, and the previous and next points, as links; a **reading text**
@@ -185,7 +225,11 @@ can be repeated with fresh content until it is acquired.
     it in kana: 明日 for あした); any other as the analyser splits and reads
     it, of the dictionary's readings the one the sentence expected has
     (明日 is あす to the analyser). The comparison shows the answer as
-    written, each word with kanji facing the kana it reads. The tutor is
+    written, each word with kanji facing the kana it reads. A slip or two
+    in a verb, an adjective in い or an ending (a letter added just beside
+    them included) is wrong, by the code, the form named: the tutor took
+    きって for きて, and a false right teaches a wrong form, worse than a
+    false wrong. ている shortened (きてます) is right, said so. The tutor is
     given the answer as written, split word by word, and its reading (given
     the kanji read back amid kana, it misread おおきないえ as おおきない え);
     a correction that changes nothing of it is the answer right. The
@@ -193,7 +237,10 @@ can be repeated with fresh content until it is acquired.
     the learner is never corrected towards the French. Right or
     not, the words of the sentence the learner wrote in kana though they
     write some of their kanji are recalled, as they would write them (a
-    word of one kana aside: て would be found anywhere).
+    word of one kana aside: て would be found anywhere). The answer is split
+    into words by the analyser, and a word is found only whole, one word or
+    several in a row: いま is not in い / ます. Without the analyser, nothing
+    is recalled.
 
   - **the form chosen** (built): for the points of a verb's polite
     endings (ます, ません, ました, ませんでした, ましょう, ませんか, たい), the
@@ -254,8 +301,9 @@ can be repeated with fresh content until it is acquired.
   point ([`03`](03-learner-model.md)). Judged in 1.5 to 2 s; the exercises
   take as long as a text to prepare, about 6 s.
 - **Kanji follow the school grades** (80 in grade 1, then the next grades),
-  spread across the units by their words (above). The grades after the
-  second come with the units still to write, towards N3.
+  spread across the units by their words (above), the frequent and everyday
+  ones of later grades pulled forward. The rest of the later grades come
+  with the units still to write, towards N3.
 - **A lesson** is:
   - **Grammar**: the point explained in French, with examples.
   - **Vocabulary**: 5 to 15 new words, added to the learner model.

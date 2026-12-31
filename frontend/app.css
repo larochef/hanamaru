@@ -2943,3 +2943,139 @@ body:has(.exercise-popin) {
 .placement-result li.is-wrong .summary-sign {
   color: var(--wrong);
 }
+
+/* a lesson's explanation, written in Markdown: its sections, lists, tables */
+.lesson-explanation h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.lesson-explanation ul {
+  padding-left: 1.4rem;
+}
+
+.lesson-explanation li {
+  margin-bottom: 0.3rem;
+}
+
+.lesson-explanation table {
+  border-collapse: collapse;
+  margin: 0.6rem 0 1rem;
+}
+
+.lesson-explanation th,
+.lesson-explanation td {
+  padding: 0.3rem 0.8rem;
+  border-bottom: 1px solid var(--faint);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.lesson-explanation th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* a town's map, for a way to follow or to tell */
+.route-map svg {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0.8rem 0 0.4rem;
+}
+
+.route-river {
+  fill: #a9cbe3;
+}
+
+.route-street {
+  stroke: var(--tool);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+.route-bridge {
+  stroke: var(--katakana);
+  stroke-width: 18;
+  stroke-linecap: butt;
+}
+
+.route-way {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-dasharray: 10 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route-lights rect {
+  fill: var(--ink);
+}
+
+.route-lights-red {
+  fill: #e25b4a;
+}
+
+.route-lights-green {
+  fill: #4fb36b;
+}
+
+.route-place rect {
+  fill: var(--paper);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.route-place text {
+  fill: var(--ink);
+}
+
+.route-start rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.route-destination rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.route-destination text {
+  fill: var(--paper);
+}
+
+.route-choice {
+  cursor: pointer;
+}
+
+.route-choice:hover rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.route-walker {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.route-key {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.route-pin-line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.route-pin {
+  fill: var(--muted);
+}
+
+.route-start .route-pin,
+.route-destination .route-pin {
+  fill: var(--accent);
+}

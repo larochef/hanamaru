@@ -137,9 +137,15 @@ object KanjiReadings {
   }
 
   /** Whether `typed` has the part `span` of `expected` right: no letter of it
-    * missed, changed, or added inside it, the mistakes elsewhere aside.
+    * missed, changed, or added inside it (or, `beside`, just before or after
+    * it), the mistakes elsewhere aside.
     */
-  def partRight(expected: String, typed: String, span: (Int, Int)): Boolean = {
+  def partRight(
+      expected: String,
+      typed: String,
+      span: (Int, Int),
+      beside: Boolean = false
+  ): Boolean = {
     val (want, got) = (Romaji.asHiragana(expected), Romaji.asHiragana(typed))
     val distance = Array.tabulate(want.length + 1, got.length + 1)((i, j) =>
       if (i == 0) j else if (j == 0) i else 0
@@ -166,7 +172,9 @@ object KanjiReadings {
         (i - 1 >= from && i - 1 < until) || touched(i - 1, j - 1)
       else if (i > 0 && distance(i)(j) == distance(i - 1)(j) + 1)
         (i - 1 >= from && i - 1 < until) || touched(i - 1, j)
-      else (i > from && i < until) || touched(i, j - 1)
+      else
+        (if (beside) i >= from && i <= until else i > from && i < until) ||
+        touched(i, j - 1)
     got.nonEmpty && !touched(want.length, got.length)
   }
 }

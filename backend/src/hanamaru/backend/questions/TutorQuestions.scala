@@ -126,19 +126,21 @@ final class TutorQuestions(
     val lesson = context.point.flatMap(id => Curriculum.points.find(_.id == id))
     val unitWords = lesson.toList.flatMap(units.wordsOf)
     val unitKanji = lesson.toList.flatMap(units.kanjiOf).flatten
+    // the explanation set in apart from the margin stripped: its tables' lines
+    // begin with a |
     val point = lesson.map(point =>
-      s"""The lesson: ${point.title} (${point.pattern})
-         |${point.explanation.mkString("\n")}
-         |Its examples:
+      s"The lesson: ${point.title} (${point.pattern})\n" +
+        point.explanation.trim + "\n" +
+        s"""Its examples:
          |${point.examples
-          .map(example => s"- ${example.japanese}: ${example.french}")
-          .mkString("\n")}
+            .map(example => s"- ${example.japanese}: ${example.french}")
+            .mkString("\n")}
          |Its unit's theme: ${point.theme}. Its unit's words:
          |${unitWords
-          .map(word =>
-            s"- ${word.writings.headOption.getOrElse(word.readings.head)} (${word.readings.mkString("/")}): ${word.firstMeaning}"
-          )
-          .mkString("\n")}""".stripMargin
+            .map(word =>
+              s"- ${word.writings.headOption.getOrElse(word.readings.head)} (${word.readings.mkString("/")}): ${word.firstMeaning}"
+            )
+            .mkString("\n")}""".stripMargin
     )
     val kanjiShown = (unitKanji ++ (context.sentence.toList ++
       context.word.toList ++ lesson.toList.flatMap(_.examples.map(_.japanese)))

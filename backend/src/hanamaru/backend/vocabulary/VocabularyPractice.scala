@@ -1,6 +1,6 @@
 package hanamaru.backend.vocabulary
 
-import hanamaru.backend.answers.AnswerReviews
+import hanamaru.backend.answers.{AnswerReviews, SameWords}
 import hanamaru.backend.kanji.{KanjiHand, KanjiSight}
 import hanamaru.backend.learner.*
 import hanamaru.backend.lessons.{Standing, Units}
@@ -32,7 +32,8 @@ final class VocabularyPractice(
     writing: WritingReview,
     sentences: SentenceWriter,
     units: Units,
-    kanji: KanjiHand
+    kanji: KanjiHand,
+    strokesOf: String => Option[CharacterStrokes]
 ) {
   private val largestSeries = 10
   private val mostNew = 5
@@ -306,16 +307,37 @@ final class VocabularyPractice(
     }
 
   def answered(
-      answer: VocabularyAnswer,
+      received: VocabularyAnswer,
       at: Instant
   ): Either[String, VocabularyVerdict] =
     for {
       words <- dictionary
       word <- words
-        .words(List(answer.word))
+        .words(List(received.word))
         .headOption
-        .toRight(s"No word ${answer.word}")
+        .toRight(s"No word ${received.word}")
     } yield {
+      // the same word said another way, written in the boxes of the one
+      // asked: its boxes judged as what they are
+      val answer = Option
+        .when(received.direction == Direction.Production)(
+          AnswerGrading.writtenAsSameWord(
+            received.written,
+            character =>
+              strokesOf(character).map(
+                _.strokes.map(stroke => SvgPath.points(stroke.path))
+              )
+          )
+        )
+        .flatten
+        .filter(written =>
+          AnswerGrading.sameWord(
+            written.map(_.character).mkString,
+            word,
+            words.withForm
+          )
+        )
+        .fold(received)(written => received.copy(written = written))
       val ways = kanji.ways(word)
       // in kanji, those the units teach required, any other may be too
       lazy val accepted = {
@@ -329,15 +351,19 @@ final class VocabularyPractice(
             writing.writtenInWord(attempt, at)
           }
           val drawn = answer.written.map(_.character).mkString
+          val same = AnswerGrading.sameWord(drawn, word, words.withForm)
           // another word with its meaning, whatever its strokes
           val other = Option
-            .unless(ways(drawn))(
+            .unless(ways(drawn) || same)(
               AnswerGrading.otherWord(drawn, word, words.withForm)
             )
             .flatten
-          other.fold(AnswerGrading.handwritten(answer.written, ways))(
-            Verdict.OtherWord(_)
-          ) -> None
+          other.fold(
+            AnswerGrading.handwritten(
+              answer.written,
+              if (same) ways + drawn else ways
+            )
+          )(Verdict.OtherWord(_)) -> None
         case Direction.Production =>
           AnswerGrading.production(
             answer.typed,
@@ -419,6 +445,12 @@ final class VocabularyPractice(
         case Direction.Production =>
           (word.readings ++ ways.toList.sorted).distinct
       }
+      val sameWord = answer.direction == Direction.Production &&
+        verdict == Verdict.Right && AnswerGrading.sameWord(
+          Romaji.toKana(answeredWith.trim, finished = true),
+          word,
+          words.withForm
+        )
       VocabularyVerdict(
         verdict,
         grade,
@@ -428,7 +460,8 @@ final class VocabularyPractice(
           verdict,
           tutorMatched,
           expected,
-          kanji.pieces(word, units.allKanji)
+          kanji.pieces(word, units.allKanji),
+          sameWord
         ),
         VocabularyPractice.comesBack(
           verdict match {
@@ -491,14 +524,16 @@ object VocabularyPractice {
     * meaning: the tutor's, else the closest gloss), character by character (a
     * meaning, word by word), and its differences; for a word drawn, each place
     * against the character it asks for, as its strokes were judged (a wrong one
-    * shown as what it looks like), and each fault of strokes.
+    * shown as what it looks like), and each fault of strokes. The same word
+    * said another way (`sameWord`, よい for いい) is told so, nothing marked.
     */
   def review(
       answer: VocabularyAnswer,
       verdict: Verdict,
       tutorMatched: Option[String],
       expected: List[String],
-      pieces: List[WordPiece] = Nil
+      pieces: List[WordPiece] = Nil,
+      sameWord: Boolean = false
   ): AnswerReview = {
     val meaning = answer.direction == Direction.Meaning
     val sent =
@@ -539,9 +574,9 @@ object VocabularyPractice {
     }
     val comparison = drawn.orElse(
       closest.map(form =>
-        // a meaning right in other words (the tutor's): each side whole,
-        // nothing marked
-        if (meaning && judgement == Judgement.Right)
+        // a meaning right in other words (the tutor's), or the same word said
+        // another way: each side whole, nothing marked
+        if ((meaning || sameWord) && judgement == Judgement.Right)
           Comparison(
             List(Compared(sent, Mark.Same)),
             List(Compared(form, Mark.Same))
@@ -568,6 +603,7 @@ object VocabularyPractice {
     }
     val strokes = kanjiInKana ++ DrawnReviews.faults(answer.written)
     val summary = verdict match {
+      case Verdict.Right if sameWord  => Some(SameWords.said)
       case Verdict.KanjiInKana(kanji) =>
         val again = answer.attempt < mostReturns
         Some(

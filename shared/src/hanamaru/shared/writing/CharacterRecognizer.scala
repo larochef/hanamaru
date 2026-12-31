@@ -27,6 +27,11 @@ final class CharacterRecognizer(
     .map((character, strokes) => character -> Shape(strokes))
   private val shapes = prepared.toMap
 
+  /** The most strokes of a model: a drawing with as many is none being written
+    * on any more.
+    */
+  val mostStrokes: Int = prepared.map(_._2.count).maxOption.getOrElse(0)
+
   // A character with marks (が, a dakuten's strokes last) is also compared as
   // its base and marks apart: the base against the base's model, the marks
   // only as marks, short and towards the base's upper right, wherever exactly
@@ -63,6 +68,42 @@ final class CharacterRecognizer(
         }
         .sortBy(_.distance)
     }
+  }
+
+  /** Whether a drawing is the first part of a kanji of more strokes, drawn
+    * where that part stands in it rather than where it stands alone, by
+    * [[partApart]] at least: 言 written on the left of the box is 語 begun, 夕 at
+    * its top 名 begun. Strokes alike placed alike (木 is also 本 begun) are not
+    * told: taken, they are erased and written on.
+    */
+  private def partOfLonger(drawn: Shape, alone: Shape): Boolean =
+    shapes.valuesIterator.exists { longer =>
+      longer.count > drawn.count && {
+        val part = Shape(longer.strokes.take(drawn.count))
+        distance(drawn, part, weights) <= finishedWithin &&
+        drawn.awayFrom(part) + partApart < drawn.awayFrom(alone)
+      }
+    }
+
+  /** The kanji a drawing is, once it looks written to its end: the closest
+    * model, with as many strokes, very close to it ([[finishedWithin]]), and
+    * centred where it is ([[offCentre]]). A kanji half written is often close
+    * to another one, of fewer strokes; and a part drawn (言, on the left of 語)
+    * is the kanji it is, only not where it would stand alone: neither is taken
+    * while the learner writes on.
+    */
+  def finished(drawn: List[List[Point]]): Option[Recognised] = {
+    val strokes = drawn.filter(_.nonEmpty)
+    ranked(strokes).headOption.filter(best =>
+      shapes.get(best.character).exists { model =>
+        val shape = Shape(strokes)
+        model.count == strokes.size && best.distance <= finishedWithin &&
+        math.hypot(
+          shape.centre.x - model.centre.x,
+          shape.centre.y - model.centre.y
+        ) <= offCentre && !partOfLonger(shape, model)
+      }
+    )
   }
 }
 
@@ -117,6 +158,30 @@ object CharacterRecognizer {
     */
   val recognisedWithin: Double = 0.3
 
+  /** How close a kanji must be to its model to be taken as written to its end
+    * ([[CharacterRecognizer.finished]]): of the kanji the learner wrote right
+    * from memory, 99 in 100 are within it of theirs; written half, one in 800
+    * is within it of another of five, as in a sentence (one in 70 when 0.3 and
+    * fewer strokes were enough).
+    */
+  val finishedWithin: Double = 0.22
+
+  /** How far, in the box's units, a kanji's centre may be from its model's to
+    * be taken as written to its end: within 13 for 99 in 100 written right from
+    * memory, while a left part as the learner writes it (言 in 語 and 話, 日 in 明
+    * and 時, 女 in 姉) is 19 to 33 away.
+    */
+  val offCentre: Double = 20
+
+  /** How much nearer, in the box's units (the four edges together), a drawing
+    * must stand to where it is the part of a longer kanji than to where it
+    * stands alone to be left to be written on: among the 134 kanji the learner
+    * writes, a half-written kanji was taken for another 186 times in 4181
+    * strokes, 60 now, while 24 more of 789 whole ones wait to be taken (most 十,
+    * 一, 日: as they begin 本, 三, 明); with 0, 24 and 87.
+    */
+  val partApart: Double = 15
+
   private val strokeSamples = 16
   private val lineSamples = 48
 
@@ -126,7 +191,9 @@ object CharacterRecognizer {
     * character drawn larger or smaller, or elsewhere; and how far along a line
     * a point may be matched to one of the model's (`warp`, a share of the
     * line): a part drawn longer than the model's, ん's descent and a small hump,
-    * is not another kana (し). Tuned on characters written from memory.
+    * is not another kana (し); and how differently the strokes share the line's
+    * length (`shares`): い's left stroke is its longer, り's its right one. Tuned
+    * on characters written from memory, and in the pad.
     */
   final case class Weights(
       byStroke: Double = 0.85,
@@ -135,17 +202,23 @@ object CharacterRecognizer {
       place: Double = 0.15,
       direction: Double = 0.2,
       byLength: Double = 0.5,
-      warp: Double = 0.1
+      warp: Double = 0.1,
+      shares: Double = 0.2
   )
 
   // A character's strokes brought to a size of 1 around its centre: each
   // resampled, and all as one line; with its size and centre in the box.
-  final private class Shape(strokes: List[List[Point]]) {
+  final private class Shape(val strokes: List[List[Point]]) {
     private val points = strokes.flatten
-    private val (left, right) = (points.map(_.x).min, points.map(_.x).max)
-    private val (top, bottom) = (points.map(_.y).min, points.map(_.y).max)
+    val (left, right) = (points.map(_.x).min, points.map(_.x).max)
+    val (top, bottom) = (points.map(_.y).min, points.map(_.y).max)
     val size: Double = (right - left).max(bottom - top).max(1)
     val centre: Point = Point((left + right) / 2, (top + bottom) / 2)
+
+    // how far its edges are from another's, in the box's units
+    def awayFrom(other: Shape): Double =
+      (left - other.left).abs + (right - other.right).abs +
+        (top - other.top).abs + (bottom - other.bottom).abs
 
     private def scaled(stroke: List[Point]) = stroke.map(point =>
       Point((point.x - centre.x) / size, (point.y - centre.y) / size)
@@ -160,6 +233,7 @@ object CharacterRecognizer {
       StrokeMatcher.resampled(scaled(strokes.flatten), lineSamples)
     val lengths: List[Double] =
       strokes.map(stroke => StrokeMatcher.length(scaled(stroke)))
+    val shares: List[Double] = lengths.map(_ / lengths.sum.max(0.01))
   }
 
   private def distance(drawn: Shape, model: Shape, weights: Weights): Double = {
@@ -185,8 +259,14 @@ object CharacterRecognizer {
       drawn.centre.x - model.centre.x,
       drawn.centre.y - model.centre.y
     ) / CharacterStrokes.boxSize
+    // how the strokes share the length: い's left one longer, り's right one
+    val shares =
+      if (drawn.count == model.count)
+        drawn.shares.zip(model.shares).map((a, b) => (a - b).abs).sum
+      else 0
     weights.byStroke * byStroke + (1 - weights.byStroke) * asOneLine +
-      weights.size * size + weights.place * place
+      weights.size * size + weights.place * place +
+      weights.shares * shares
   }
 
   // how far the lines' directions differ along them, from 0 (alike) to 1

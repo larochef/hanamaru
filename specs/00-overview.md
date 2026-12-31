@@ -122,11 +122,13 @@ hiragana and katakana.
    texts. Started, ahead of the learner (who starts once the kana are
    back): KANJIDIC2 imported, the kanji pages built (each school year's kanji,
    the most frequent first; a kanji's meanings, readings, strokes shown and
-   written, words written with it); the first two grades' kanji in the
-   learner model, spread across the units and practised in My lesson; those
+   written, words written with it); the first two grades' kanji, and the
+   most common of the next ones, in the learner model, spread across the
+   units and practised in My lesson; those
    met listed by unit, to go over by unit or as chosen
    ([`08`](08-vocabulary-practice.md)). Still
-   to come: the next grades, and kanji in texts as they are learned.
+   to come: the rest of the next grades, and kanji in texts as they are
+   learned.
 6. **Speech**: synthesis for texts and words, then recognition for reading
    aloud.
 7. **Conversation**: spoken dialogue with the tutor on what has been learned.

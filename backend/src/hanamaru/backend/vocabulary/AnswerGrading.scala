@@ -1,6 +1,6 @@
 package hanamaru.backend.vocabulary
 
-import hanamaru.backend.answers.AnswerReviews
+import hanamaru.backend.answers.{AnswerReviews, SameWords}
 import hanamaru.shared.dictionary.DictionaryWord
 import hanamaru.shared.kana.*
 import hanamaru.shared.vocabulary.Verdict
@@ -16,8 +16,9 @@ object AnswerGrading {
   /** A word typed for its meaning: right when it is one of the word's forms (in
     * either kana script, or one of the `ways` it is written by hand, kanji and
     * kana mixed), nearly right when only a long vowel, a small つ, a voiced つ/ち
-    * or details of kana (a tenten, a maru, a kana's size) tell it apart,
-    * another word when it is one sharing a meaning with it.
+    * or details of kana (a tenten, a maru, a kana's size) tell it apart, right
+    * too when it is the same word said another way ([[sameWord]]), another word
+    * when it is one sharing a meaning with it.
     */
   def production(
       typed: String,
@@ -33,7 +34,7 @@ object AnswerGrading {
       Verdict.Wrong
     } else if (
       readings.contains(answer) || word.writings.contains(answer) ||
-      ways(answer)
+      ways(answer) || sameWord(answer, word, withForm)
     ) {
       Verdict.Right
     } else if (
@@ -48,6 +49,71 @@ object AnswerGrading {
         Verdict.OtherWord(_)
       )
     }
+  }
+
+  /** Whether `answer` is not one of `word`'s forms but the same word said
+    * another way ([[SameWords]]): よい, or 良い, for いい; a word sharing a meaning
+    * with it (酔い, read よい, is no いい).
+    */
+  def sameWord(
+      answer: String,
+      word: DictionaryWord,
+      withForm: String => List[DictionaryWord]
+  ): Boolean = {
+    val readings = word.readings.map(Romaji.asHiragana)
+    val others = readings.flatMap(SameWords.of).filterNot(readings.contains)
+    val meanings = glosses(word).toSet
+    // in kana, one of the ways said; with kanji, as the other is written
+    val inKanji = answer.exists(character =>
+      Character.UnicodeScript.of(character) == Character.UnicodeScript.HAN
+    )
+    (inKanji || others.contains(Romaji.asHiragana(answer))) &&
+    withForm(answer).exists(other =>
+      other.id != word.id &&
+        other.readings.map(Romaji.asHiragana).exists(others.contains) &&
+        glosses(other).exists(meanings)
+    )
+  }
+
+  /** A word written with the stylus box by box, each box judged against the
+    * kana of the word asked: when the boxes where it differs from the same word
+    * said another way ([[SameWords]]) were recognised as that word's kana (a
+    * size aside), the boxes judged again against them by `model`; none else.
+    */
+  def writtenAsSameWord(
+      written: List[WritingAttempt],
+      model: String => Option[List[List[Point]]]
+  ): Option[List[WritingAttempt]] = {
+    val asked = written.map(_.character)
+    def like(attempt: WritingAttempt, kana: String) =
+      attempt.looksLike.exists(candidate =>
+        candidate == kana || Kana.smallOrLarge(candidate) == kana
+      )
+    SameWords
+      .of(asked.mkString)
+      .map(characters)
+      .filter(_.size == written.size)
+      .find(other =>
+        written.zip(other).forall { (attempt, kana) =>
+          attempt.character == kana || (!attempt.forgotten && like(
+            attempt,
+            kana
+          ))
+        }
+      )
+      .flatMap(other =>
+        written.zip(other).foldRight(Option(List.empty[WritingAttempt])) {
+          case ((attempt, kana), rest) if attempt.character == kana =>
+            rest.map(attempt :: _)
+          case ((attempt, kana), rest) =>
+            for {
+              strokes <- model(kana)
+              others <- rest
+            } yield WritingCorrection
+              .attempt(kana, attempt.strokes.map(_.points), strokes)
+              .copy(step = attempt.step) :: others
+        }
+      )
   }
 
   /** `answer` when it is another word sharing a meaning with `word` (よる for ばん,

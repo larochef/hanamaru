@@ -26,14 +26,14 @@ final case class GrammarPoint(
 final case class LessonExample(parts: List[SentencePart], french: String)
 
 /** A grammar point's lesson: the point, the points it relies on, its
-  * explanation (in French, paragraph by paragraph), its examples, the points
-  * before and after it in the curriculum, whether reading texts are written for
-  * it, and its unit's theme and words.
+  * explanation (in French, as HTML made from its Markdown), its examples, the
+  * points before and after it in the curriculum, whether reading texts are
+  * written for it, and its unit's theme and words.
   */
 final case class GrammarLesson(
     point: GrammarPoint,
     requires: List[GrammarPoint],
-    explanation: List[String],
+    explanation: String,
     examples: List[LessonExample],
     previous: Option[GrammarPoint],
     next: Option[GrammarPoint],

@@ -31,7 +31,8 @@ learned, without anyone writing them by hand.
   sentences with their translation. The code checks each sentence
   (`SentenceGrammar`): a point after the lesson's, named by what is written
   (へ, not the point's id); a particle or auxiliary no point learned covers;
-  a word neither known nor grammar (names of people and numbers allowed; a
+  a word neither known nor grammar (names of people and of cities, and
+  numbers, allowed, those of countries being words to learn: 東京, not ドイツ; a
   word a learned point names, as the potential verbs; a piece of a word the
   analyser splits, known whole with its neighbour: 茶 of お茶, ずつ of
   少しずつ); and the lesson's point must be in two sentences. The tutor is told
@@ -47,7 +48,10 @@ learned, without anyone writing them by hand.
   given the same grammar and words as a reading text, with six of the
   learner's words drawn at random to use this time, and the sentences written
   for the lesson lately (twenty-seven, kept while the application runs), not to
-  be written again. A point may say what its sentences are to vary
+  be written again. When the point is a verb's form (its examples show it on
+  a verb), the tutor is also given the verbs to use, one per sentence: every
+  verb the learner knows has its turn, those not in the sentences written
+  lately first, so that 行く is not left for します. A point may say what its sentences are to vary
   (`practice` in `grammar.json`: for 〜くて, い and な adjectives mixed, two or
   three in a sentence). Each sentence is checked alone: one the code refuses
   (`SentenceGrammar`, the point not in it, written lately) is left out, the

@@ -1,6 +1,6 @@
 package hanamaru.backend.lessons
 
-import hanamaru.backend.answers.AnswerReviews
+import hanamaru.backend.answers.{AnswerReviews, SameWords}
 import hanamaru.backend.answers.AnswerReviews.Read
 import hanamaru.backend.kanji.{KanjiHand, KanjiReadings}
 import hanamaru.backend.models.LlamaClient
@@ -146,6 +146,16 @@ final class ExerciseJudge(
       // a kanji written is kept as the kanji's review, not judged here
       case ExerciseKind.KanjiWriting =>
         Alone(right = true, byTutor = false, None, None)
+      case ExerciseKind.RouteFollowed =>
+        Alone(
+          answer.answer == exercise.expected,
+          byTutor = false,
+          None,
+          Option.when(answer.answer != exercise.expected)(
+            s"Ce chemin mène ${RouteMaps.toWord(exercise.expected)}."
+          )
+        )
+      case ExerciseKind.RouteTold   => routeTold(exercise, answer.answer)
       case ExerciseKind.Translation =>
         val inKana = read.map(_.kana).mkString
         val typed = normalised(inKana)
@@ -180,6 +190,17 @@ final class ExerciseJudge(
               "Juste : じゃありません est la forme parlée de ではありません, qu'on écrit plutôt."
             )
           )
+        } else if (
+          typed.nonEmpty && typed != expected && typed == shortened(expected)
+        ) {
+          Alone(
+            right = true,
+            byTutor = false,
+            None,
+            Some(
+              "Juste : 〜てます est la forme parlée de 〜ています, qu'on écrit plutôt."
+            )
+          )
         } else if (typed.nonEmpty && asSpoken(typed) == asSpoken(expected)) {
           Alone(
             right = true,
@@ -199,6 +220,16 @@ final class ExerciseJudge(
             None,
             Some(swapped.distinct.map(otherwiseSaid).mkString(" ")),
             asSaid = Some(said)
+          )
+        } else if (formsSlipped(typed, exercise).nonEmpty) {
+          val forms = formsSlipped(typed, exercise)
+          Alone(
+            right = false,
+            byTutor = false,
+            None,
+            Some(
+              s"Faux : une petite faute dans ${forms.mkString(", ")}. Une forme doit être exacte : compare avec la phrase ci-dessous."
+            )
           )
         } else if (pointRight(typed, nounsOf(exercise))) {
           val point = exercise.parts.filter(_.marked).map(_.text).distinct
@@ -269,6 +300,53 @@ final class ExerciseJudge(
         )
       )(each => isNoun(each(index).partOfSpeech))
     )
+  }
+
+  /** The verbs, adjectives and endings of the expected sentence a slip or two
+    * in `typed` touches, each as said there, with the word it is a form of
+    * (きています (きる)): `typed` then says a wrong form, never another wording, and
+    * the tutor is not asked (it takes きって for きて). Their runs are kept whole
+    * (き, て, い, ます), and a letter added just beside them counts. None without
+    * the analyser.
+    */
+  private def formsSlipped(
+      typed: String,
+      exercise: LessonExercise
+  ): List[String] = {
+    val expected = normalised(exercise.expected)
+    val tokens = analyser()
+      .map(_.tokens(exercise.japanese))
+      .filter(_.size == exercise.parts.size)
+      .getOrElse(Nil)
+    val distance = editDistance(expected, typed)
+    if (tokens.isEmpty || distance == 0 || distance > slipsAtMost) Nil
+    else {
+      // each run of forms: where it lies in `expected`, its parts
+      val (runs, _) = exercise.parts
+        .zip(tokens)
+        .foldLeft((List.empty[(Int, Int, List[SentencePart])], 0)) {
+          case ((runs, at), (part, token)) =>
+            val until = at + normalised(part.text).length
+            val follows = runs.headOption.exists(_._2 == at)
+            if (!isForm(token.partOfSpeech) || at == until) (runs, until)
+            else if (follows)
+              ((runs.head._1, until, runs.head._3 :+ part) :: runs.tail, until)
+            else ((at, until, List(part)) :: runs, until)
+        }
+      runs.reverse
+        .filterNot((from, until, _) =>
+          KanjiReadings.partRight(expected, typed, (from, until), beside = true)
+        )
+        .map { (_, _, parts) =>
+          val said = parts.map(part => normalised(part.text)).mkString
+          val of = parts
+            .flatMap(_.word)
+            .map(word => Romaji.asHiragana(word.reading))
+            .filter(_ != said)
+            .distinct
+          if (of.isEmpty) said else s"$said (${of.mkString(", ")})"
+        }
+    }
   }
 
   /** Particles typed, one per blank: right when each is the one expected; else,
@@ -421,6 +499,54 @@ final class ExerciseJudge(
         .find(expected.contains)
         .getOrElse(token.reading)
 
+  // a way told walked on the exercise's map: right when it leads to the
+  // place to go to, whichever way; a step not understood said, the learner
+  // left to compare with a way that leads there
+  private def routeTold(exercise: LessonExercise, answer: String): Alone = {
+    val kana = Romaji.toKana(answer.trim, finished = true)
+    val read = analyser().fold(kana)(_.tokens(kana).map(_.reading).mkString)
+    val outcome = for {
+      map <- exercise.map
+      destination <- map.destination
+    } yield {
+      val places =
+        map.places.flatMap(place => RouteMaps.places.find(_.word == place.word))
+      val (steps, unread) = RouteMaps.read(read, places)
+      val walked = RouteMaps.walked(map, steps)
+      val there = RouteMaps.leadsTo(map, walked, destination)
+      val notRead = Option.when(unread.nonEmpty)(
+        s"Je n'ai pas compris : ${unread.map(each => s"« $each »").mkString(", ")}."
+      )
+      val model = laidOut(exercise.expected, exercise.expected)
+      if (answer.isBlank) Alone(right = false, byTutor = false, model, None)
+      else if (there) Alone(right = true, byTutor = false, None, notRead)
+      else if (notRead.nonEmpty)
+        Alone(
+          right = false,
+          byTutor = false,
+          model,
+          notRead.map(_ + " Compare avec le chemin proposé."),
+          toSelfGrade = true
+        )
+      else
+        Alone(
+          right = false,
+          byTutor = false,
+          model,
+          Some(
+            walked.stopped.getOrElse(
+              walked.end
+                .flatMap(end => map.places.find(_.corner == end.corner))
+                .fold("Ce chemin ne mène pas à un endroit de la carte.")(
+                  place => s"Ce chemin mène ${RouteMaps.toWord(place.word)}."
+                )
+            )
+          )
+        )
+    }
+    outcome.getOrElse(Alone(right = false, byTutor = false, None, None))
+  }
+
   // the tutor's correction in parts, its kanji read as the answer's are
   // ([[readingOf]]), so that the same word does not read otherwise in each
   private def laidOut(
@@ -447,31 +573,37 @@ final class ExerciseJudge(
 
   /** The words of the exercise's sentence the learner wrote in kana though they
     * write some of their kanji: each said with them, as they would write it.
+    * The answer is split into words by the analyser, a word found only whole in
+    * it, one word or several in a row (いま is not in い / ます); none said without
+    * the analyser.
     */
   private def kanjiForgotten(
       read: List[Read],
       parts: List[SentencePart]
-  ): Option[String] = {
+  ): Option[String] = analyser().flatMap { analysis =>
     val written = kanji.writes()
-    // the answer's runs of kana, written as they read
-    val inKana = read
-      .foldLeft(List("")) { (runs, piece) =>
-        if (piece.written == piece.kana) (runs.head + piece.kana) :: runs.tail
-        else "" :: runs
+    // the answer's runs of words in kana, each word in hiragana
+    val inKana = analysis
+      .tokens(read.map(_.written).mkString)
+      .foldLeft(List(List.empty[String])) { (runs, token) =>
+        if (token.surface.exists(SentenceLayout.isKanji)) Nil :: runs
+        else (runs.head :+ normalised(token.surface)) :: runs.tail
       }
-      .map(normalised)
-    val words = writings(parts).flatMap((writing, kana) =>
+    // whether `kana` is one word of a run, or several in a row
+    def found(kana: String) = inKana.exists(run =>
+      run.indices.exists(from =>
+        run.drop(from).scanLeft("")(_ + _).contains(kana)
+      )
+    )
+    val forgotten = writings(parts).distinct.flatMap((writing, kana) =>
       kanji
         .asWritten(writing, kana, written)
         // a word of one kana (て, き) would be found in any other
-        .filter(_ =>
-          normalised(kana).length > 1 &&
-            inKana.exists(_.contains(normalised(kana)))
-        )
+        .filter(_ => normalised(kana).length > 1 && found(normalised(kana)))
         .map(form => s"${normalised(kana)} → $form")
     )
-    Option.when(words.nonEmpty)(
-      s"Avec les kanji que tu sais écrire : ${words.distinct.mkString("、")}."
+    Option.when(forgotten.nonEmpty)(
+      s"Avec les kanji que tu sais écrire : ${forgotten.mkString("、")}."
     )
   }
 }
@@ -618,6 +750,10 @@ object ExerciseJudge {
             )
           )
         )
+      case ExerciseKind.RouteFollowed =>
+        (asIs(answer), Some(exercise.expected))
+      // another way may lead there: only the place reached is said
+      case ExerciseKind.RouteTold   => (None, None)
       case ExerciseKind.Translation =>
         (
           // spaces and punctuation left out, as `written` leaves them
@@ -686,6 +822,15 @@ object ExerciseJudge {
     spans.forall(KanjiReadings.partRight(expected, typed, _))
   }
 
+  /** A word whose form a slip changes: a verb, an adjective in い, an ending
+    * (ます, た, です), a particle joining forms (て, ば).
+    */
+  def isForm(partOfSpeech: List[String]): Boolean = partOfSpeech match {
+    case ("動詞" | "形容詞" | "助動詞") :: _ => true
+    case "助詞" :: "接続助詞" :: _         => true
+    case _                           => false
+  }
+
   /** A noun as the analyser says (UniDic): a common or proper one, a pronoun, a
     * suffix making one (さん).
     */
@@ -737,8 +882,12 @@ object ExerciseJudge {
   // じゃ, spoken, as the では it stands for
   private def uncontracted(text: String): String = text.replace("じゃあり", "ではあり")
 
-  // words said otherwise as rightly, each with those it may be said as: いい
-  // and よい, one word; a demonstrative of any distance, the French « ce »
+  // ている and its forms as said: きています as きてます, よんでいた as よんでた
+  private def shortened(text: String): String =
+    text.replaceAll("([てで])い(?=[まるたなて])", "$1")
+
+  // words said otherwise as rightly, each with those it may be said as: one
+  // word said two ways ([[SameWords]]); a demonstrative of any distance, the French « ce »
   // saying none (places left out: « ici » and « là-bas » say it)
   private val otherwise: Map[String, List[String]] = {
     val distances = List(
@@ -746,17 +895,15 @@ object ExerciseJudge {
       List("これ", "それ", "あれ"),
       List("こんな", "そんな", "あんな")
     )
-    (List(List("いい", "よい")) ++ distances)
+    (SameWords.all ++ distances)
       .flatMap(words => words.map(_ -> words))
       .toMap
   }
 
-  private def otherwiseSaid(expected: String): String = expected match {
-    case "いい" | "よい" =>
-      "いい et よい sont le même mot : いい se dit, よい s'écrit plutôt."
-    case _ =>
+  private def otherwiseSaid(expected: String): String =
+    if (SameWords.of(expected).nonEmpty) SameWords.said.french
+    else
       s"La phrase prévue dit $expected, mais le français « ce » ne dit pas la distance : こ (près de soi), そ (près de l'autre, ou ce dont on vient de parler) et あ (loin des deux) sont justes ici."
-  }
 
   /** `typed` (in hiragana) as the sentence's parts said, some words said
     * otherwise as rightly: the sentence as the learner said it, written as

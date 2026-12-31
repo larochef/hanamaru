@@ -51,7 +51,7 @@ final class Lessons(
           point.requires
             .flatMap(required => points.find(_.id == required))
             .map(_.summary),
-          point.explanation,
+          Explanations.html(point.explanation),
           point.examples.map(example =>
             shown(
               point,

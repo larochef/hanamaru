@@ -59,10 +59,10 @@ final class KanjiPractice(
     units.soFar.flatMap(units.wordsOf).distinctBy(_.id).filterNot(_.usuallyKana)
 
   // The word a kanji is asked in: one of the stable words written with it, at
-  // random among those whose other kanji are the fewest not taught so far
-  // (`taught`), then not met yet: 学 asked in 大学 or 大学生 shows a 大 of a
-  // unit to come; in 学生, a 生 of the unit under way. Else a word of the
-  // units written with it, chosen alike.
+  // random among those it has its own reading in ([[readIn]]), then whose
+  // other kanji are the fewest not taught so far (`taught`), then not met yet:
+  // 学 asked in 大学 or 大学生 shows a 大 of a unit to come; in 学生, a 生 of the
+  // unit under way. Else a word of the units written with it, chosen alike.
   private def wordFor(
       literal: String,
       words: List[DictionaryWord],
@@ -76,7 +76,11 @@ final class KanjiPractice(
         .flatMap(_.filter(SentenceLayout.isKanji).map(_.toString))
         .distinct
         .filter(kanji => kanji != literal && kanji != "々")
-      (others.count(!taught(_)), others.count(!now.symbolMet(_)))
+      (
+        !readIn(word, literal),
+        others.count(!taught(_)),
+        others.count(!now.symbolMet(_))
+      )
     }
     def best(among: List[DictionaryWord]) =
       Random.shuffle(among).sortBy(strangers).headOption
@@ -86,6 +90,15 @@ final class KanjiPractice(
   // as the units assign kanji ([[Units.carriers]])
   private def writtenWith(word: DictionaryWord, literal: String): Boolean =
     Units.carriers(List(word)).exists(_.contains(literal))
+
+  // whether a part of the word's reading is the kanji's own: none for 田 in
+  // 田舎, read いなか as a whole, where the other kanji cannot have theirs given
+  private def readIn(word: DictionaryWord, literal: String): Boolean =
+    (for {
+      writing <- word.writings.headOption
+      reading <- word.readings.headOption
+      span <- KanjiReadings.spanOf(writing, reading, literal, formsOf)
+    } yield span).nonEmpty
 
   /** The new kanji of a session, each to be learned in a focus, a few at most,
     * and none while four kanji are still in their first steps: those of the
@@ -120,8 +133,9 @@ final class KanjiPractice(
 
   /** The cards of a focus on a kanji ([[CharacterFocus]]): read in a word and
     * written, in turn, four times, the first of each new; read in up to three
-    * of the words written with it whose other kanji are the fewest not taught
-    * so far (学 in 学生, not in 大学), those met first.
+    * of the words written with it, those it has its own reading in first, then
+    * whose other kanji are the fewest not taught so far (学 in 学生, not in 大学),
+    * those met first.
     */
   def focusCards(literal: String): Either[String, List[KanjiExercise]] =
     for {
@@ -157,14 +171,20 @@ final class KanjiPractice(
   private def focusWords(literal: String): List[DictionaryWord] = {
     val now = units.standing()
     val taught = units.soFar.flatMap(units.kanjiOf(_).getOrElse(Nil)).toSet
-    def strangers(word: DictionaryWord) = Units
-      .carriers(List(word))
-      .flatMap(_.filter(SentenceLayout.isKanji).map(_.toString))
-      .distinct
-      .count(kanji => kanji != literal && kanji != "々" && !taught(kanji))
+    // its own reading in the word first ([[readIn]]), then the fewest other
+    // kanji not taught so far
+    def strangers(word: DictionaryWord) = (
+      !readIn(word, literal),
+      Units
+        .carriers(List(word))
+        .flatMap(_.filter(SentenceLayout.isKanji).map(_.toString))
+        .distinct
+        .count(kanji => kanji != literal && kanji != "々" && !taught(kanji))
+    )
     val withIt = wordsSoFar.filter(writtenWith(_, literal))
-    // none with a kanji not taught so far, when there are words without
-    val fewest = withIt.map(strangers).minOption.getOrElse(0)
+    // none read as a whole, or with a kanji not taught so far, when there are
+    // words without
+    val fewest = withIt.map(strangers).minOption.getOrElse((false, 0))
     withIt
       .filter(strangers(_) == fewest)
       .sortBy(word => (!now.wordMet(word.id), word.id))

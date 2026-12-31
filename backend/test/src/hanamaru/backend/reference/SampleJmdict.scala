@@ -49,6 +49,23 @@ object SampleJmdict {
       |<r_ele><reb>うつくしい</reb></r_ele>
       |<sense><pos>&adj-i;</pos><gloss>beautiful</gloss><gloss>pretty</gloss></sense>
       |</entry>
+      |<entry>
+      |<ent_seq>2000005</ent_seq>
+      |<r_ele><reb>いい</reb></r_ele>
+      |<sense><pos>&adj-i;</pos><gloss>good</gloss></sense>
+      |</entry>
+      |<entry>
+      |<ent_seq>2000006</ent_seq>
+      |<k_ele><keb>良い</keb></k_ele>
+      |<r_ele><reb>よい</reb></r_ele>
+      |<sense><pos>&adj-i;</pos><gloss>good</gloss></sense>
+      |</entry>
+      |<entry>
+      |<ent_seq>2000007</ent_seq>
+      |<k_ele><keb>酔い</keb></k_ele>
+      |<r_ele><reb>よい</reb></r_ele>
+      |<sense><pos>&n;</pos><gloss>drunkenness</gloss></sense>
+      |</entry>
       |</JMdict>
       |""".stripMargin
 

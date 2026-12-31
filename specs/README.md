@@ -25,7 +25,7 @@ principles and the shared vocabulary that every other file relies on.
 | [03](03-learner-model.md) | Learner model and spaced repetition | built for kana, words, grammar points and the units' kanji |
 | [04](04-placement.md) | Placement tests | built for kana and grammar |
 | [05](05-writing.md) | Writing with the stylus, stroke order | built for kana, and for kanji in My lesson; tolerances to tune |
-| [06](06-curriculum-and-lessons.md) | Curriculum and lessons | 80 units (point, theme, words, symbols), N5, N4 and the start of N3, built |
+| [06](06-curriculum-and-lessons.md) | Curriculum and lessons | 81 units (point, theme, words, symbols), N5, N4 and the start of N3, built |
 | [07](07-text-generation.md) | Generated texts and progressive kanji | sentences and lesson texts built, kanji shown as they are learned |
 | [08](08-vocabulary-practice.md) | Vocabulary practice | rapid series built |
 | [09](09-sessions.md) | Sessions: time budget, context, formats | Today, My lesson (grammar, words, kana, kanji), Express for kana, built |

@@ -135,6 +135,10 @@ object TeForms {
       .map(_._1)
   }
 
+  // the kana in « i » a polite stem may end with (み of みます, り of かります)
+  private val iSounds =
+    "いきぎしじちぢにひびぴみり".map(_.toString).toList
+
   // しずか → しずかで, きれい → きれいで
   private def addsDe(from: String, te: String): Boolean = te == from + "で"
 
@@ -152,7 +156,10 @@ object TeForms {
         val stem = from.stripSuffix("ます")
         // します → して too, but はなします → はなして as its group does
         if (te == stem + "て" && (stem == "し" || !stem.endsWith("し")))
-          "ます est simplement remplacé par て"
+          // a sound in « i » before ます, yet of the group of たべます
+          if (iSounds.exists(stem.endsWith) && stem != "し" && stem != "き")
+            "ます est simplement remplacé par て : malgré son son en « i », il est du groupe de たべます, une exception à retenir"
+          else "ます est simplement remplacé par て"
         else if (stem.endsWith("き") && te.endsWith("って"))
           "c'est l'exception des verbes en きます"
         else {

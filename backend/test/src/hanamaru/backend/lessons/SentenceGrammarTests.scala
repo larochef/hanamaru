@@ -36,6 +36,16 @@ object SentenceGrammarTests extends TestSuite {
       assert(demands.later == List("ni-he"), demands.laterGrammar == List("へ"))
       assert(demands.problems == List("grammar not learned yet: へ"))
     }
+    test("a city's name let through, a country's not") {
+      // 東京とドイツ
+      val tokens = List(
+        token("東京", "東京", "名詞", "固有名詞", "地名", "一般"),
+        token("と", "と", "助詞", "格助詞"),
+        token("ドイツ", "ドイツ", "名詞", "固有名詞", "地名", "国")
+      )
+      val demands = SentenceGrammar.demands(tokens, upTo("de"), Set.empty)
+      assert(demands.unknownWords == List("ドイツ"))
+    }
     test("a particle no point covers, and a word not known") {
       // 学校ぞ、大きい
       val tokens = List(

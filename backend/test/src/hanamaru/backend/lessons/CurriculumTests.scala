@@ -34,7 +34,7 @@ object CurriculumTests extends TestSuite {
         assert(point.requires.forall(before))
         assert(
           point.examples.nonEmpty,
-          point.explanation.nonEmpty,
+          point.explanation.trim.nonEmpty,
           point.signature.nonEmpty
         )
       }

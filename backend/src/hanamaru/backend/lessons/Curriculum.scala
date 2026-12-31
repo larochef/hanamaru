@@ -52,14 +52,15 @@ final case class TokenPattern(
 final case class Example(japanese: String, french: String)
 
 /** A point of the curriculum as written in `curriculum/grammar.json`: what the
-  * learner reads (title, pattern, explanation, examples), the points it relies
-  * on, its unit's theme and the words the unit teaches (as they are written,
-  * `form|reading` when the form alone is ambiguous: `上|うえ`, `form#entry` when
-  * not even its reading is: `いる#1577980`), its signature, and whether it has
-  * reading texts (not when what is learned up to it cannot make a text: ます
-  * without を or へ); `practice`, what the sentences the tutor writes for its
-  * exercises are to vary, told to it. The signature is the sequences of tokens
-  * that show it in a sentence, any one of them enough.
+  * learner reads (title, pattern, examples, and its explanation, in Markdown in
+  * its own file: [[Explanations]]), the points it relies on, its unit's theme
+  * and the words the unit teaches (as they are written, `form|reading` when the
+  * form alone is ambiguous: `上|うえ`, `form#entry` when not even its reading is:
+  * `いる#1577980`), its signature, and whether it has reading texts (not when
+  * what is learned up to it cannot make a text: ます without を or へ); `practice`,
+  * what the sentences the tutor writes for its exercises are to vary, told to
+  * it. The signature is the sequences of tokens that show it in a sentence, any
+  * one of them enough.
   */
 final case class CurriculumPoint(
     id: String,
@@ -67,13 +68,13 @@ final case class CurriculumPoint(
     title: String,
     pattern: String,
     requires: List[String],
-    explanation: List[String],
     examples: List[Example],
     theme: String,
     words: List[String],
     signature: List[List[TokenPattern]],
     text: Boolean = true,
-    practice: Option[String] = None
+    practice: Option[String] = None,
+    explanation: String = ""
 ) {
   def summary: GrammarPoint = GrammarPoint(id, level, title, pattern)
 
@@ -126,7 +127,9 @@ object Curriculum {
     JsonCodecMaker.make(CodecMakerConfig.withAllowRecursiveTypes(true))
 
   lazy val points: List[CurriculumPoint] =
-    Using.resource(getClass.getResourceAsStream("/curriculum/grammar.json"))(
-      readFromStream[List[CurriculumPoint]](_)
-    )
+    Using
+      .resource(getClass.getResourceAsStream("/curriculum/grammar.json"))(
+        readFromStream[List[CurriculumPoint]](_)
+      )
+      .map(point => point.copy(explanation = Explanations.of(point.id)))
 }

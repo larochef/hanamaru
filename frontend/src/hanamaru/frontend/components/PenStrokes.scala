@@ -1,8 +1,9 @@
 package hanamaru.frontend.components
 
-import hanamaru.shared.writing.{CharacterStrokes, DrawnPoint}
+import hanamaru.shared.writing.*
 
 import scala.scalajs.js
+import scala.scalajs.js.timers.*
 
 import com.raquo.laminar.api.L.*
 import org.scalajs.dom
@@ -13,7 +14,9 @@ import org.scalajs.dom
   * mouse, draws, and only while `draws`: the palm and fingers rest on the
   * screen, and what they do is none of the stroke's (a browser cancels a palm
   * touching as the pen comes near). A stroke the browser cancels is ended as
-  * drawn, not lost.
+  * drawn, not lost. A pen that leaves the screen for an instant and comes back
+  * where it left, going on the same way, has not ended its stroke: the stroke
+  * goes on ([[StrokeBreaks]]).
   */
 object PenStrokes {
   private val size = CharacterStrokes.boxSize
@@ -27,11 +30,26 @@ object PenStrokes {
     var strokeStart = 0.0
     // the pointer drawing the stroke under way
     var drawer = Option.empty[Double]
+    // a stroke the pen has just left, ended only if it does not come back
+    var lifted = Option.empty[(List[DrawnPoint], Double, SetTimeoutHandle)]
     def isDrawer(event: dom.PointerEvent) = drawer.contains(event.pointerId)
-    def end(): Unit = {
-      drawer = None
-      drawing.now().foreach(ended)
+    def endLifted(): Unit = lifted.foreach { (points, _, waiting) =>
+      clearTimeout(waiting)
+      lifted = None
+      ended(points)
       drawing.set(None)
+    }
+    def end(event: dom.PointerEvent): Unit = {
+      drawer = None
+      drawing.now().foreach { points =>
+        lifted = Some(
+          (
+            points,
+            event.timeStamp,
+            setTimeout(StrokeBreaks.within)(endLifted())
+          )
+        )
+      }
     }
     def byPen(event: dom.PointerEvent) =
       event.pointerType != "touch" && draws()
@@ -49,9 +67,22 @@ object PenStrokes {
         onPointerDown.filter(byPen) --> { event =>
           drawer = Some(event.pointerId)
           element.ref.setPointerCapture(event.pointerId)
-          strokeStart = event.timeStamp
-          started()
-          drawing.set(Some(List(drawnPoint(element.ref, event))))
+          lifted match {
+            case Some((points, liftedAt, waiting))
+                if StrokeBreaks.goesOn(
+                  points.map(_.point),
+                  drawnPoint(element.ref, event).point,
+                  event.timeStamp - liftedAt
+                ) =>
+              clearTimeout(waiting)
+              lifted = None
+              drawing.set(Some(points :+ drawnPoint(element.ref, event)))
+            case _ =>
+              endLifted()
+              strokeStart = event.timeStamp
+              started()
+              drawing.set(Some(List(drawnPoint(element.ref, event))))
+          }
         },
         onPointerMove.filter(isDrawer) --> { event =>
           drawing.update(
@@ -60,8 +91,9 @@ object PenStrokes {
             )
           )
         },
-        onPointerUp.filter(isDrawer) --> (_ => end()),
-        onPointerCancel.filter(isDrawer) --> (_ => end())
+        onPointerUp.filter(isDrawer) --> (end(_)),
+        onPointerCancel.filter(isDrawer) --> (end(_)),
+        onUnmountCallback(_ => endLifted())
       )
     }
   }

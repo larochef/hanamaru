@@ -98,7 +98,7 @@ class UnitSections(bus: AppBus, recap: UnitRecap, closed: () => Unit)
     cls := "unit-card",
     h2(Tr("Grammar", "Grammaire")),
     p(cls := "unit-point-title", recap.point.title),
-    LessonView.paragraph(recap.introduction),
+    div(LessonView.innerHtml := recap.introduction),
     div(
       cls := "unit-actions",
       opener(Tr("Read the lesson", "Relire la leçon"), Practice.Lesson)

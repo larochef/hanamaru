@@ -16,8 +16,8 @@ object JmdictTests extends TestSuite {
     ) {
       val entries = scala.collection.mutable.ListBuffer.empty[Jmdict.Entry]
       Jmdict.entries(ByteArrayInputStream(SampleJmdict.gzipped))(entries += _)
-      // 美しい, last, shares a meaning with きれい
-      val List(cat, pretty, rare, _) = entries.toList: @unchecked
+      // 美しい shares a meaning with きれい; いい, 良い and 酔い come last
+      val List(cat, pretty, rare, _, _, _, _) = entries.toList: @unchecked
       assert(cat.id == 2000002, cat.rank.contains(20), cat.common)
       assert(cat.senses.map(_.language) == List("eng", "fre"))
       assert(cat.senses.head.partsOfSpeech == List("n"))
@@ -94,7 +94,7 @@ object JmdictTests extends TestSuite {
           core,
           database,
           Map("created" -> "2026-01-02")
-        ) == 4
+        ) == 7
       )
       val dictionary = Dictionary(Database.connect(database))
       assert(dictionary.version.get("created").contains("2026-01-02"))
