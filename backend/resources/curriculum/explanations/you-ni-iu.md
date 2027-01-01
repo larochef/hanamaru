@@ -1,5 +1,17 @@
-Pour rapporter une consigne, ce qu'on a dit à quelqu'un de faire, on met ように après la forme du dictionnaire (ou en ない), puis いう, たのむ (demander) ou つたえる (transmettre) : しずかに する ように いいました, « il a dit de se taire ».
+Pour rapporter une consigne, ce qu'on a dit à quelqu'un de faire, on met ように devant le verbe « dire » : しずかに する ように いいました, « il a dit de se taire ».
 
-Celui à qui on le dit prend に : せんせいは がくせいに … ように いいました.
+### Former la consigne
 
-Au passif, on dit ce qu'on nous a dit de faire : いしゃに くすりを のむ ように いわれました, « le médecin m'a dit de prendre le médicament ».
+| La consigne | | Le verbe |
+|---|---|---|
+| forme du dictionnaire : しずかに **する** | ように | いう, dire |
+| forme en ない, pour ne pas faire : はなさ**ない** | ように | たのむ, demander |
+| | ように | つたえる, transmettre |
+
+### À qui on le dit : に
+
+せんせいは がくせい**に** しずかに する ように いいました, « le professeur a dit aux étudiants de se taire ».
+
+### Au passif : ce qu'on nous a dit de faire
+
+いしゃ**に** くすりを のむ ように い**われました**, « le médecin m'a dit de prendre le médicament ».

@@ -1,72 +1,113 @@
 Les nombres se construisent comme en chinois, à partir de ceux de un à dix. Pour l'heure, il faut savoir les dire, puis y ajouter じ pour l'heure, ふん pour les minutes, et に pour le moment où l'on fait quelque chose.
 
-### Les nombres
+### Les nombres de 1 à 10
+
+| Nombre | Se dit | Se dit aussi |
+|---|---|---|
+| 1 | いち | |
+| 2 | に | |
+| 3 | さん | |
+| 4 | よん | し |
+| 5 | ご | |
+| 6 | ろく | |
+| 7 | なな | しち |
+| 8 | はち | |
+| 9 | きゅう | く |
+| 10 | じゅう | |
+
+### Les nombres après 10
+
+Ils s'assemblent à partir de ceux-ci :
+
+| Nombre | Se dit | Mot à mot |
+|---|---|---|
+| 11 | じゅういち | dix-un |
+| 20 | にじゅう | deux-dix |
+| 23 | にじゅうさん | deux-dix-trois |
+| 30 | さんじゅう | trois-dix |
+
+Et les grands nombres :
 
 | Nombre | Se dit |
 |---|---|
-| 1 | いち |
-| 2 | に |
-| 3 | さん |
-| 4 | よん (ou し) |
-| 5 | ご |
-| 6 | ろく |
-| 7 | なな (ou しち) |
-| 8 | はち |
-| 9 | きゅう (ou く) |
-| 10 | じゅう |
-
-Les autres s'assemblent à partir de ceux-ci :
-
-- **après dix**, on ajoute l'unité : じゅういち, « dix-un », 11 ;
-- **les dizaines** se disent « deux-dix », « trois-dix » : にじゅう, 20 ; さんじゅう, 30 ;
-- **les deux à la fois** : にじゅうさん, « deux-dix-trois », 23 ;
-- **cent** se dit ひゃく, **mille** せん, **dix mille** いちまん.
+| 100 | ひゃく |
+| 1 000 | せん |
+| 10 000 | いちまん |
 
 ### L'heure : 〜じ
 
-L'heure se dit avec じ, après le nombre. Trois heures ne prennent pas la lecture qu'on attend :
+L'heure se dit avec じ, après le nombre.
 
-| Heure | Se dit | À retenir |
+#### Les heures qui changent
+
+Trois heures ne prennent pas la lecture qu'on attend :
+
+| Heure | Se dit | Et non |
 |---|---|---|
-| 1 h | いちじ | |
-| 2 h | にじ | |
-| 3 h | さんじ | |
-| 4 h | よじ | pas よんじ |
-| 5 h | ごじ | |
-| 6 h | ろくじ | |
-| 7 h | しちじ | pas ななじ |
-| 8 h | はちじ | |
-| 9 h | くじ | pas きゅうじ |
-| 10 h | じゅうじ | |
-| 11 h | じゅういちじ | |
-| 12 h | じゅうにじ | |
+| 4 h | **よじ** | よんじ |
+| 7 h | **しちじ** | ななじ |
+| 9 h | **くじ** | きゅうじ |
 
-Autour de l'heure :
+#### Les heures qui ne changent pas
 
-- **la demie**, はん, vient après : さんじはん, « trois heures et demie » ;
-- **le matin et l'après-midi**, ごぜん et ごご, viennent devant : ごご さんじ, « trois heures de l'après-midi ».
+Le nombre garde sa forme normale :
+
+| Heure | Se dit |
+|---|---|
+| 1 h | いちじ |
+| 2 h | にじ |
+| 3 h | さんじ |
+| 5 h | ごじ |
+| 6 h | ろくじ |
+| 8 h | はちじ |
+| 10 h | じゅうじ |
+| 11 h | じゅういちじ |
+| 12 h | じゅうにじ |
+
+#### La demie, le matin, l'après-midi
+
+| Mot | Place | Exemple | Sens |
+|---|---|---|---|
+| はん, la demie | après l'heure | さんじはん | trois heures et demie |
+| ごぜん, le matin | devant l'heure | ごぜん くじ | neuf heures du matin |
+| ごご, l'après-midi | devant l'heure | ごご さんじ | trois heures de l'après-midi |
 
 ### Les minutes : 〜ふん, 〜ぷん
 
-Les minutes se disent avec ふん. Après 1, 3, 4, 6, 8 et 10, ふん devient ぷん. Et après 1, 6, 8 et 10, le nombre se raccourcit aussi, avec un petit っ :
+Les minutes se disent avec ふん, qui devient ぷん après certains nombres.
 
-| Minutes | Se dit | À retenir |
+#### Les minutes qui changent
+
+Après 1, 3, 4, 6, 8 et 10, ふん devient ぷん. Et après 1, 6, 8 et 10, le nombre se raccourcit aussi, avec un petit っ :
+
+| Minutes | Se dit | Le nombre |
 |---|---|---|
-| 1 | いっぷん | ぷん, et いち devient いっ |
-| 2 | にふん | |
-| 3 | さんぷん | ぷん |
-| 4 | よんぷん | ぷん |
-| 5 | ごふん | |
-| 6 | ろっぷん | ぷん, et ろく devient ろっ |
-| 7 | ななふん | |
-| 8 | はっぷん | ぷん, et はち devient はっ |
-| 9 | きゅうふん | |
-| 10 | じゅっぷん | ぷん, et じゅう devient じゅっ |
+| 1 | **いっぷん** | いち devient いっ |
+| 3 | **さんぷん** | ne change pas |
+| 4 | **よんぷん** | ne change pas |
+| 6 | **ろっぷん** | ろく devient ろっ |
+| 8 | **はっぷん** | はち devient はっ |
+| 10 | **じゅっぷん** | じゅう devient じゅっ |
 
-Au-delà de dix :
+#### Les minutes qui ne changent pas
 
-- **c'est le dernier chiffre qui décide** : じゅうごふん, 15, comme ごふん ; にじゅっぷん, 20, comme じゅっぷん ;
-- **les minutes viennent après l'heure** : しちじ じゅうごふん, « sept heures quinze ».
+| Minutes | Se dit |
+|---|---|
+| 2 | にふん |
+| 5 | ごふん |
+| 7 | ななふん |
+| 9 | きゅうふん |
+
+#### Au-delà de dix
+
+C'est le dernier chiffre qui décide :
+
+| Minutes | Se dit | Comme |
+|---|---|---|
+| 15 | じゅうごふん | ごふん |
+| 20 | にじゅっぷん | じゅっぷん |
+
+Les minutes viennent après l'heure : しちじ じゅうごふん, « sept heures quinze ».
 
 ### À quelle heure : 〜じに
 

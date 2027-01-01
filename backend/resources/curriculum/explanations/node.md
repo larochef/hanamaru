@@ -1,7 +1,21 @@
-ので donne une raison, comme から, mais plus doucement : on présente la raison comme un fait, sans insister. あめが ふっているので、タクシーで いきます.
+ので donne une raison, comme から, mais plus doucement : あめが ふっているので、タクシーで いきます, « comme il pleut, j'y vais en taxi ».
 
-C'est la tournure polie pour s'excuser ou demander : ようじが あるので、おさきに しつれいします, « comme j'ai une course à faire, je vous laisse ».
+### ので ou から ?
 
-Devant ので, la forme simple ; mais un nom ou un adjectif en な prend な : しずかなので, びょうきなので.
+| Mot | La raison est |
+|---|---|
+| **から** | affirmée, mise en avant |
+| **ので** | présentée comme un fait, sans insister |
 
-Dans ce cas, préférer ので à から évite de paraître se justifier.
+C'est la tournure polie pour s'excuser ou demander : ようじが ある**ので**、おさきに しつれいします, « comme j'ai une course à faire, je vous laisse ». ので évite alors de paraître se justifier.
+
+### Ce qu'on met devant ので
+
+La forme simple ; mais un nom ou un adjectif en な prend **な** :
+
+| Devant | Exemple |
+|---|---|
+| un verbe | ふっているので, あるので |
+| un adjectif en い | さむいので |
+| un adjectif en な, avec な | しずか**な**ので |
+| un nom, avec な | びょうき**な**ので |

@@ -1,9 +1,43 @@
 La forme en ば pose une condition : やすければ、かいます, « si c'est bon marché, je l'achète ». La suite ne se réalise que si la condition est remplie.
 
-Pour les verbes, la syllabe en « ou » devient celle en « é », plus ば : いく → いけば, ある → あれば, たべる → たべれば. する → すれば, くる → くれば.
+### Former 〜ば
 
-Pour les adjectifs en い, い devient ければ : やすい → やすければ, いい → よければ. Pour les noms et les adjectifs en な : 〜なら (ひまなら).
+#### Les verbes : le son « ou » devient « é »
 
-ば insiste sur la condition elle-même ; たら, plus souple, se dit aussi pour « une fois que ». Les deux sont souvent possibles.
+On ajoute ensuite ば. La règle vaut pour **tous les groupes** :
 
-Les examens ont leurs particules : しけんを うける, « passer un examen » ; しけんに ごうかくする, « réussir » ; しけんに おちる, « échouer ».
+| Dictionnaire | Syllabe | Avec ば |
+|---|---|---|
+| いく | く → け | いけば |
+| ある | る → れ | あれば |
+| たべる | る → れ | たべれば |
+| する | る → れ | すれば |
+| くる | る → れ | くれば |
+
+#### Les adjectifs en い : い devient ければ
+
+| Adjectif | Avec ば |
+|---|---|
+| やすい | やすければ |
+| いい | **よければ** |
+
+#### Les noms et les adjectifs en な : 〜なら
+
+ひま → ひま**なら**, « si vous avez du temps ».
+
+### ば ou たら ?
+
+Les deux sont souvent possibles.
+
+| Forme | Insiste sur |
+|---|---|
+| **ば** | la condition elle-même |
+| **たら** | plus souple, se dit aussi pour « une fois que » |
+
+### Les examens
+
+| Pour dire | On dit | Particule |
+|---|---|---|
+| passer un examen | しけん**を** うける | を |
+| le réussir | しけん**に** ごうかくする | に |
+| y échouer | しけん**に** おちる | に |

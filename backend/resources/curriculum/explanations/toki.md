@@ -1,13 +1,47 @@
 とき (le moment) relie une circonstance à la suite : こどもの とき, « quand j'étais enfant » ; ひまな とき, « quand j'ai du temps ».
 
-Devant とき, on met ce qui se met devant un nom : un nom avec の (こどもの とき), un adjectif en な avec な (ひまな とき), un adjectif en い tel quel (さむい とき), un verbe à la forme simple (いく とき, いった とき).
+### Ce qu'on met devant とき
 
-Le temps se dit à la fin de la phrase : こどもの とき、よく およぎました.
+C'est ce qui se met devant un nom :
 
-とき s'écrit souvent en kana : on le reconnaît mieux ainsi.
+| Devant とき | Forme | Exemple | Sens |
+|---|---|---|---|
+| **un nom** | avec の | こども**の** とき | quand j'étais enfant |
+| **un adjectif en な** | avec な | ひま**な** とき | quand j'ai du temps |
+| **un adjectif en い** | tel quel | さむい とき | quand il fait froid |
+| **un verbe** | à la forme simple | いく とき, いった とき | quand je pars, quand j'y suis allé |
 
-Le temps du verbe devant とき dit l'ordre des choses : にほんへ いく とき, « en partant pour le Japon, avant d'y être » ; にほんへ いった とき, « une fois au Japon ». いく とき、カメラを かいました : je l'ai acheté avant de partir.
+### Le temps de la phrase se dit à la fin
 
-« Je me souviens » se dit おぼえています ; « je ne me souviens pas », おぼえていません.
+こどもの とき、よく およぎ**ました**, « quand j'étais enfant, je nageais souvent ».
 
-ころ se lit ころ après の (こどもの ころ, « quand j'étais enfant »), mais ごろ après une heure ou une date (さんじごろ, « vers trois heures »).
+### いく とき ou いった とき ?
+
+Le temps du verbe devant とき dit l'ordre des choses :
+
+| On dit | C'est | Sens |
+|---|---|---|
+| にほんへ **いく** とき | avant d'y être | en partant pour le Japon |
+| にほんへ **いった** とき | une fois là-bas | une fois au Japon |
+
+にほんへ いく とき、カメラを かいました : l'appareil a été acheté **avant** de partir.
+
+### Se souvenir : おぼえている
+
+| On dit | Sens |
+|---|---|
+| おぼえています | je me souviens |
+| おぼえていません | je ne me souviens pas |
+
+### ころ ou ごろ ?
+
+Le même mot se lit de deux façons :
+
+| Lecture | Après | Exemple | Sens |
+|---|---|---|---|
+| ころ | の | こどもの **ころ** | quand j'étais enfant |
+| ごろ | une heure, une date | さんじ**ごろ** | vers trois heures |
+
+### L'écriture
+
+とき s'écrit souvent en kana dans cet emploi : on le reconnaît mieux ainsi.

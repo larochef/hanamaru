@@ -555,6 +555,29 @@ object UnitsTests extends TestSuite {
           Set("私", "駅")
       )
     }
+    test("a kanji set in a unit by hand waits for it, and comes first there") {
+      // 両, worth the most from the start, set in te-oku
+      val units = List(
+        "a" -> Nil,
+        "b" -> Nil,
+        "c" -> List("両", "両人", "両山"),
+        "te-oku" -> List("川")
+      )
+      val known = Map(
+        "両" -> facts(6),
+        "人" -> facts(2),
+        "山" -> facts(3),
+        "川" -> facts(3)
+      )
+      val byUnit = Units.kanjiByUnit(units, known.get).toMap
+      assert(
+        byUnit("c").toSet == Set("人", "山"),
+        byUnit("te-oku") == List("両", "川"),
+        Units.setIn.values.forall(unit =>
+          Curriculum.points.exists(_.id == unit)
+        )
+      )
+    }
     test("a kanji alone in a word, or waited for, is worth more") {
       // 東 in 東京 only, then alone in 東; 川 alone from the start
       val units = List(

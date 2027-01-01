@@ -1,9 +1,41 @@
 Le verbe se place à la fin de la phrase. À la forme polie, il finit par ます : いきます (aller), たべます (manger), のみます (boire).
 
-La forme en ます vaut pour le présent comme pour le futur : いきます, « je vais » ou « j'irai ». Le japonais n'a pas de futur à part ; un mot comme あした (demain) le précise.
+### Le présent et le futur : une seule forme
 
-Comme avec です, le sujet se tait quand on le comprend, et le う final se prononce à peine.
+Le japonais n'a pas de futur à part. いきます veut dire « je vais » ou « j'irai » ; un mot comme あした (demain) le précise.
 
-Le dictionnaire donne les verbes sous une autre forme, la forme du dictionnaire : いく, たべる, のむ. On verra plus loin comment passer de l'une à l'autre ; pour l'instant, on retient la forme en ます.
+| On dit | Sens |
+|---|---|
+| いきます | je vais, j'irai |
+| あした いきます | j'irai demain |
 
-そして et それから relient deux phrases : « et », « et ensuite ». よく, devant le verbe, dit « souvent » : よく としょかんへ いきます. Avec un verbe comme わかる, il veut dire « bien ».
+### Comme avec です
+
+- Le sujet se tait quand on le comprend.
+- Le う final se prononce à peine.
+
+### La forme du dictionnaire
+
+Le dictionnaire donne les verbes sous une autre forme :
+
+| Dans le dictionnaire | Forme polie | Sens |
+|---|---|---|
+| いく | いきます | aller |
+| たべる | たべます | manger |
+| のむ | のみます | boire |
+
+On verra plus loin comment passer de l'une à l'autre. Pour l'instant, on retient la forme en ます.
+
+### Relier deux phrases : そして, それから
+
+| Mot | Sens |
+|---|---|
+| そして | et |
+| それから | et ensuite |
+
+### よく : souvent, ou bien
+
+Devant le verbe, よく a deux sens :
+
+- **« souvent »** : よく としょかんへ いきます, « je vais souvent à la bibliothèque » ;
+- **« bien »**, avec un verbe comme わかる : よく わかります, « je comprends bien ».

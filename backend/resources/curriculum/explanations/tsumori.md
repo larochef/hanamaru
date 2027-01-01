@@ -1,11 +1,31 @@
-つもり dit une intention décidée : après un verbe à la forme du dictionnaire, にほんへ りゅうがくする つもりです, « j'ai l'intention d'aller étudier au Japon ».
+つもり dit une intention décidée : にほんへ りゅうがくする つもりです, « j'ai l'intention d'aller étudier au Japon ».
 
-Après la forme en ない, une intention de ne pas faire : なにも たべない つもりです, « je compte ne rien manger ».
+### Faire, ne pas faire, demander
 
-つもり est plus ferme que l'envie de たい : c'est un projet, pas un souhait.
+| Pour | Devant つもり | Exemple | Sens |
+|---|---|---|---|
+| **faire** | forme du dictionnaire | りゅうがく**する** つもりです | j'ai l'intention d'étudier à l'étranger |
+| **ne pas faire** | forme en ない | なにも たべ**ない** つもりです | je compte ne rien manger |
+| **demander** | forme du dictionnaire | なにを **する** つもりですか | qu'est-ce que vous comptez faire ? |
 
-Pour demander ses projets à quelqu'un : なにを する つもりですか, « qu'est-ce que vous comptez faire ? ».
+### つもり ou たい ?
 
-なにも, だれも, どこも vont avec un négatif : なにも たべません, « je ne mange rien » ; だれも いません, « il n'y a personne » ; どこも いきません, « je ne vais nulle part ».
+- **たい** dit une envie, un souhait.
+- **つもり** est plus ferme : c'est un projet.
 
-そつぎょう, « finir ses études », prend を pour l'école quittée : だいがくを そつぎょうします. しゅうしょく, « trouver un emploi », prend に : かいしゃに しゅうしょくします.
+### Rien, personne, nulle part
+
+Ces mots vont avec un verbe au négatif :
+
+| Mot | Exemple | Sens |
+|---|---|---|
+| なにも | なにも たべません | je ne mange rien |
+| だれも | だれも いません | il n'y a personne |
+| どこも | どこも いきません | je ne vais nulle part |
+
+### Finir ses études, trouver un emploi
+
+| Verbe | Particule | Exemple |
+|---|---|---|
+| そつぎょうする, finir ses études | を : l'école quittée | だいがく**を** そつぎょうします |
+| しゅうしょくする, trouver un emploi | に : l'entreprise | かいしゃ**に** しゅうしょくします |

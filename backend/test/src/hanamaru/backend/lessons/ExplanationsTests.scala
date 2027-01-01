@@ -32,6 +32,18 @@ object ExplanationsTests extends TestSuite {
         ) == "<p>Un, deux.</p>\n"
       )
     }
+    test("each explanation opens with a paragraph, then has its sections") {
+      Curriculum.points.foreach { point =>
+        val html = Explanations.html(point.explanation)
+        assert(
+          Explanations.introduction(point.explanation).nonEmpty,
+          html.contains("<h3>"),
+          // a mark left as written was not read as Markdown
+          !html.contains("**"),
+          !html.contains("<p>|")
+        )
+      }
+    }
     test("each point has its explanation, and each explanation its point") {
       val written = Files
         .list(Path.of(getClass.getResource("/curriculum/explanations").toURI))

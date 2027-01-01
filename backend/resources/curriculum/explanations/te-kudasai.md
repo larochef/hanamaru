@@ -6,11 +6,16 @@ Le son juste avant ます dit le plus souvent le groupe :
 
 | Groupe | Avant ます | Exemples |
 |---|---|---|
-| le groupe de たべます | un son en « é » ; ou en « i », pour quelques verbes à retenir | たべます, ねます, あけます ; みます, おきます |
-| le groupe de かきます | un son en « i » | かきます, のみます, かえります |
-| les irréguliers | deux verbes à part | します, きます |
+| **le groupe de たべます** | un son en « é » ; ou en « i », pour quelques verbes à retenir | たべます, ねます, あけます ; みます, おきます |
+| **le groupe de かきます** | un son en « i » | かきます, のみます, かえります |
+| **les irréguliers** | deux verbes à part | します, きます |
 
-Un son en « é » avant ます donne toujours le groupe de たべます. Un son en « i » donne le plus souvent celui de かきます : seuls quelques verbes, très courants, font exception, et sont à retenir. Voici ceux que tu as déjà vus :
+- Un son en « é » avant ます donne **toujours** le groupe de たべます.
+- Un son en « i » donne **le plus souvent** celui de かきます : seuls quelques verbes, très courants, font exception.
+
+#### Les exceptions à retenir
+
+Ces verbes ont un son en « i », mais sont du groupe de たべます. Voici ceux que tu as déjà vus :
 
 | Forme en ます | Sens | Forme en て | À ne pas confondre avec |
 |---|---|---|---|
@@ -42,7 +47,7 @@ La fin change selon la syllabe juste avant ます :
 | み, び, に | んで | のみます → のんで, よびます → よんで |
 | し | して | はなします → はなして |
 
-Une exception : いきます donne いって, et non いいて.
+**Une exception** : いきます donne いって, et non いいて.
 
 ### Les irréguliers
 
@@ -53,9 +58,13 @@ Une exception : いきます donne いって, et non いいて.
 
 ### 〜てください : demander
 
-Suivie de ください, la forme en て demande poliment : ここに なまえを かいてください, « écrivez votre nom ici, s'il vous plaît ». C'est l'« impératif » poli : le vrai impératif japonais est brusque, et rare.
+Suivie de ください, la forme en て demande poliment : ここに なまえを かいてください, « écrivez votre nom ici, s'il vous plaît ».
+
+C'est l'« impératif » poli : le vrai impératif japonais est brusque, et rare.
 
 ### Des verbes et leur particule
 
-- **すわる** prend に, le siège où l'on s'assoit : いすに すわってください ;
-- **おしえる** prend に pour la personne à qui l'on enseigne : ともだちに えいごを おしえます.
+| Verbe | に marque | Exemple | Sens |
+|---|---|---|---|
+| すわる, s'asseoir | le siège | いす**に** すわってください | asseyez-vous sur la chaise |
+| おしえる, enseigner | la personne à qui l'on enseigne | ともだち**に** えいごを おしえます | j'enseigne l'anglais à un ami |

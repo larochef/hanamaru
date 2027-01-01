@@ -1,11 +1,29 @@
-La forme en て suivie de います dit d'abord une action en cours : いま、あめが ふっています, « il pleut en ce moment » ; ほんを よんでいます, « je suis en train de lire ».
+La forme en て suivie de います dit d'abord une action en cours : いま、あめが ふっています, « il pleut en ce moment ». Elle dit aussi un état qui dure, ou une habitude.
 
-Elle dit aussi un état qui dure, résultat d'une action passée : けっこんしています, « je suis marié » ; とうきょうに すんでいます, « j'habite à Tokyo ».
+### Trois emplois
 
-Elle dit enfin une habitude, un métier : ぎんこうで はたらいています, « je travaille dans une banque ».
+| Emploi | Exemple | Sens |
+|---|---|---|
+| **une action en cours** | ほんを よんでいます | je suis en train de lire |
+| **un état qui dure**, résultat d'une action passée | けっこんしています | je suis marié |
+| **une habitude, un métier** | ぎんこうで はたらいています | je travaille dans une banque |
 
-しる (connaître) s'emploie à cette forme : しっていますか, « vous connaissez ? ». La réponse négative, elle, est しりません.
+### Trois verbes presque toujours en 〜ている
 
-すむ, « habiter », prend に et non で, et se dit presque toujours à la forme en ている : とうきょうに すんでいます, « j'habite à Tokyo ».
+#### すむ : habiter
 
-もっています veut dire « avoir, posséder », pas seulement « tenir en main » : くるまを もっています, « j'ai une voiture ».
+Il prend に, **et non で** : とうきょう**に** すんでいます, « j'habite à Tokyo ».
+
+#### もつ : avoir, posséder
+
+もっています ne veut pas seulement dire « tenir en main » : くるまを もっています, « j'ai une voiture ».
+
+#### しる : connaître, savoir
+
+La question et la réponse négative n'ont pas la même forme :
+
+| On dit | Sens |
+|---|---|
+| しっていますか | vous connaissez ? |
+| はい、しっています | oui, je connais |
+| いいえ、**しりません** | non, je ne connais pas |

@@ -1,9 +1,40 @@
 Le verbe en ます change de fin pour dire la négation et le passé : いきます (je vais), いきません (je ne vais pas), いきました (je suis allé), いきませんでした (je ne suis pas allé).
 
-ません est la négation, au présent ou au futur : あした いきません, « je n'irai pas demain ».
+### Les quatre formes
 
-ました est le passé, quel qu'il soit : « je suis allé », « j'allais », « j'étais allé ».
+| | Affirmatif | Négatif |
+|---|---|---|
+| **présent, futur** | いき**ます** | いき**ません** |
+| **passé** | いき**ました** | いき**ませんでした** |
 
-ませんでした est la négation au passé : ません suivi de でした, le passé de です.
+Le début du verbe, いき, ne change jamais.
 
-Les mots qui situent le temps par rapport à aujourd'hui (きょう, あした, きのう, せんしゅう, らいねん, まいにち, まいしゅう…) ne prennent pas に : あした いきます, jamais あしたに. Les jours de la semaine, eux, le prennent : にちようびに いきます.
+### ません : la négation
+
+Elle vaut au présent comme au futur : あした いきません, « je n'irai pas demain ».
+
+### ました : le passé
+
+Il n'y a qu'un passé, pour tous ceux du français : いきました, « je suis allé », « j'allais », « j'étais allé ».
+
+### ませんでした : la négation au passé
+
+C'est ません suivi de でした, le passé de です.
+
+### Dire quand : avec ou sans に
+
+**Sans に**, les mots qui situent par rapport à aujourd'hui :
+
+| Mot | Sens |
+|---|---|
+| きのう | hier |
+| きょう | aujourd'hui |
+| あした | demain |
+| せんしゅう | la semaine dernière |
+| らいねん | l'an prochain |
+| まいにち | tous les jours |
+| まいしゅう | toutes les semaines |
+
+On dit あした いきます, jamais あしたに.
+
+**Avec に**, les jours de la semaine : にちようびに いきます, « j'y vais dimanche ».

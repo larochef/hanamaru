@@ -1,9 +1,49 @@
-La forme volitive est la forme simple de ましょう : いこう (allons-y), たべよう (mangeons). Entre amis, elle propose : いっしょに いこう.
+La forme volitive est la forme simple de ましょう : いこう (allons-y), たべよう (mangeons). Suivie de と おもいます, elle dit ce qu'on pense faire.
 
-Dans le groupe de たべる, る devient よう : たべよう, ねよう. Dans l'autre, la syllabe en « ou » devient la syllabe en « o » allongée : いく → いこう, のむ → のもう, かえる → かえろう. する → しよう, くる → こよう.
+### Former la forme volitive
 
-Suivie de と おもいます, elle dit une intention qu'on a en tête : らいねん、にほんへ いこうと おもいます, « je pense aller au Japon l'an prochain ».
+#### Le groupe de たべる : る devient よう
 
-〜ようと おもっています dit une intention qui dure depuis un moment, plus mûrie.
+| Dictionnaire | Volitif |
+|---|---|
+| たべる | たべよう |
+| ねる | ねよう |
 
-やめる (止める, arrêter une habitude) s'écrit comme とめる (arrêter une chose, une voiture) : la lecture se déduit du sens.
+#### Le groupe de かく : le son « ou » devient « o », allongé
+
+La dernière syllabe passe de « ou » à « o », sur la même ligne, puis on ajoute う :
+
+| Dictionnaire | Syllabe | Volitif |
+|---|---|---|
+| いく | く → こ | いこう |
+| のむ | む → も | のもう |
+| かえる | る → ろ | かえろう |
+
+#### Les irréguliers
+
+| Dictionnaire | Volitif |
+|---|---|
+| する | しよう |
+| くる | こよう |
+
+### Seule : proposer, entre amis
+
+いっしょに いこう, « allons-y ensemble ».
+
+### Avec と おもう : une intention
+
+| Forme | C'est | Exemple |
+|---|---|---|
+| 〜ようと おもい**ます** | une intention qu'on a en tête | らいねん、にほんへ いこうと おもいます |
+| 〜ようと おもっ**ています** | une intention qui dure, plus mûrie | もっと べんきょうしようと おもっています |
+
+Le premier exemple veut dire « je pense aller au Japon l'an prochain » ; le second, « je pense étudier davantage, j'y songe depuis un moment ».
+
+### 止める : deux lectures
+
+La lecture se déduit du sens :
+
+| Lecture | Sens |
+|---|---|
+| やめる | arrêter une habitude |
+| とめる | arrêter une chose, une voiture |

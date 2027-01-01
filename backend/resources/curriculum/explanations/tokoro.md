@@ -1,5 +1,16 @@
-ところ, « l'endroit », dit aussi le moment où l'on en est d'une action. La forme du verbe devant dit lequel.
+ところ, « l'endroit », dit aussi le moment où l'on en est d'une action. La forme du verbe devant dit lequel : でかける ところです, « je m'apprête à sortir ».
 
-Forme du dictionnaire : on est sur le point de faire (でかける ところです, « je m'apprête à sortir »). Forme en ている : on est en plein dedans (つくって いる ところです, « je suis en train de le préparer »). Forme en た : on vient tout juste de finir (かえった ところです, « je viens à l'instant de rentrer »).
+### Trois moments
 
-たところ est plus immédiat que たばかり : il parle de l'instant même, quand たばかり peut s'étendre sur des jours.
+| Forme du verbe | Moment | Exemple | Sens |
+|---|---|---|---|
+| **dictionnaire** | juste avant | でかけ**る** ところです | je m'apprête à sortir |
+| **en ている** | en plein dedans | つくっ**ている** ところです | je suis en train de le préparer |
+| **en た** | juste après | かえっ**た** ところです | je viens à l'instant de rentrer |
+
+### たところ ou たばかり ?
+
+| Forme | Elle parle |
+|---|---|
+| 〜た **ところ** | de l'instant même |
+| 〜た **ばかり** | d'un passé récent, qui peut s'étendre sur des jours |

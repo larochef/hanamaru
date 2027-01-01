@@ -1,13 +1,63 @@
-Pour enchaîner deux adjectifs, le premier prend une forme de liaison, comme un « et ». Pour les adjectifs en い, い devient くて : あかるい → あかるくて. この へやは あかるくて、ひろいです, « cette chambre est claire et grande ».
+Pour enchaîner deux adjectifs, le premier prend une forme de liaison, comme un « et » : この へやは あかるくて、ひろいです, « cette chambre est claire et grande ».
 
-Les adjectifs en な, et les noms, prennent で : しずかで、きれいです, « c'est calme et joli ». Attention à きれい et きらい : malgré leur い final, ce sont des adjectifs en な, きれいで et jamais きれくて.
+### La forme de liaison
 
-On peut mêler les deux sortes, et en relier plus de deux : chacun prend la liaison de sa sorte, sauf le dernier, qui finit la phrase. ひろくて、しずかで、きれいです, « c'est grand, calme et joli » ; しずかで、ひろくて、きれいです dit la même chose.
+| Sorte | Liaison | Exemple |
+|---|---|---|
+| **adjectif en い** | い devient くて | あかるい → あかる**くて** |
+| **adjectif en な** | on ajoute で | しずか → しずか**で** |
+| **nom** | on ajoute で | がくせい → がくせい**で** |
+| **いい** | irrégulier | いい → **よくて** |
 
-Les adjectifs reliés vont dans le même sens : des qualités ensemble, ou des défauts ensemble. Pour opposer, on fait deux phrases, avec でも : この へやは せまいです。でも、あかるいです, « cette chambre est petite. Mais elle est claire ».
+Attention à きれい et きらい : malgré leur い final, ce sont des adjectifs en な. On dit きれいで, jamais きれくて.
 
-La forme de liaison ne dit ni le temps ni la politesse : c'est la fin de la phrase qui les porte. あかるくて、ひろかったです, « c'était clair et grand ».
+### Relier plusieurs adjectifs
 
-いい devient よくて, comme pour ses autres formes.
+On peut mêler les deux sortes, et en relier plus de deux. Chacun prend la liaison de sa sorte, **sauf le dernier**, qui finit la phrase :
 
-Les couleurs. Six ont un adjectif en い, qui se place devant un nom ou finit la phrase comme les autres : あかい (rouge), あおい (bleu), しろい (blanc), くろい (noir), きいろい (jaune), ちゃいろい (marron). あかい くるま, くるまは あかいです. Chacune a aussi un nom, sans le い final, pour parler de la couleur elle-même : あかが すきです, « j'aime le rouge ». Les autres couleurs ne sont que des noms : みどり (vert), むらさき (violet), ピンク (rose), オレンジ (orange). Devant un autre nom, elles prennent の, comme tout nom : みどりの かさ, « un parapluie vert » ; en fin de phrase, です : かさは みどりです. On ne dit jamais みどりい ni みどりな.
+| On dit | Sens |
+|---|---|
+| しずかで、きれいです | c'est calme et joli |
+| ひろくて、しずかで、きれいです | c'est grand, calme et joli |
+| しずかで、ひろくて、きれいです | la même chose, dans un autre ordre |
+
+### Dans le même sens seulement
+
+Les adjectifs reliés vont ensemble : des qualités, ou des défauts. Pour opposer, on fait deux phrases, avec でも :
+
+この へやは せまいです。でも、あかるいです, « cette chambre est petite. Mais elle est claire ».
+
+### Le temps se dit à la fin
+
+La forme de liaison ne dit ni le temps ni la politesse : c'est la fin de la phrase qui les porte. あかるくて、ひろ**かったです**, « c'était clair et grand ».
+
+### Les couleurs
+
+#### Six couleurs ont un adjectif en い
+
+Chacune a aussi un nom, sans le い final, pour parler de la couleur elle-même.
+
+| Couleur | Adjectif | Nom |
+|---|---|---|
+| rouge | あかい | あか |
+| bleu | あおい | あお |
+| blanc | しろい | しろ |
+| noir | くろい | くろ |
+| jaune | きいろい | きいろ |
+| marron | ちゃいろい | ちゃいろ |
+
+- **L'adjectif** s'emploie comme les autres : あかい くるま, « une voiture rouge » ; くるまは あかいです, « la voiture est rouge ».
+- **Le nom** parle de la couleur : あかが すきです, « j'aime le rouge ».
+
+#### Les autres ne sont que des noms
+
+| Couleur | Nom |
+|---|---|
+| vert | みどり |
+| violet | むらさき |
+| rose | ピンク |
+| orange | オレンジ |
+
+- **Devant un autre nom**, elles prennent の, comme tout nom : みどりの かさ, « un parapluie vert ».
+- **En fin de phrase**, です : かさは みどりです.
+- On ne dit jamais みどりい ni みどりな.

@@ -1,13 +1,40 @@
-La forme en て relie des actions qui se suivent : あさ おきて、かおを あらって、がっこうへ いきます, « le matin je me lève, je me lave le visage et je vais à l'école ». L'ordre des verbes est celui des actions.
+La forme en て relie des actions qui se suivent : あさ おきて、かおを あらって、がっこうへ いきます, « le matin je me lève, je me lave le visage et je vais à l'école ».
 
-て ne dit ni le temps ni la politesse : c'est le dernier verbe qui les porte pour tous. うちに かえって、ねました, « je suis rentré et j'ai dormi ».
+### 〜て : faire, puis faire
 
-Attention : と ne relie que des noms. Entre deux verbes, c'est て.
+- **L'ordre des verbes** est celui des actions.
+- **Le temps et la politesse** se disent au dernier verbe, pour tous les autres : うちに かえって、ね**ました**, « je suis rentré et j'ai dormi ».
+- **Attention** : と ne relie que des noms. Entre deux verbes, c'est て.
 
-てから insiste sur l'ordre, « après avoir fait » : てを あらってから、たべます, « je mange après m'être lavé les mains ». On ne commence la seconde action qu'une fois la première finie.
+### 〜てから : après avoir fait
 
-から a donc trois emplois : après un nom, le point de départ (くじから, « à partir de neuf heures ») ; après une phrase, la raison (つかれましたから, « parce que je suis fatigué ») ; après la forme en て, « après avoir ». たべてから n'est pas たべましたから.
+てから insiste sur l'ordre : on ne commence la seconde action qu'une fois la première finie.
 
-La forme en て dit aussi la manière : あるいて いきます, « j'y vais à pied » ; はしを つかって たべます, « je mange avec des baguettes ».
+てを あらっ**てから**、たべます, « je mange après m'être lavé les mains ».
 
-Pour demander la suite : それから, « et ensuite ? » ; すぐに, « tout de suite » ; つぎに, « ensuite ».
+### Les trois から
+
+| から suit | Il dit | Exemple | Sens |
+|---|---|---|---|
+| un nom | le point de départ | くじから | à partir de neuf heures |
+| une phrase | la raison | つかれましたから | parce que je suis fatigué |
+| la forme en て | « après avoir » | たべてから | après avoir mangé |
+
+たべ**てから** (après avoir mangé) n'est donc pas たべ**ましたから** (parce que j'ai mangé).
+
+### 〜て : la manière
+
+La forme en て dit aussi comment on fait quelque chose :
+
+| On dit | Sens |
+|---|---|
+| あるい**て** いきます | j'y vais à pied |
+| はしを つかっ**て** たべます | je mange avec des baguettes |
+
+### Des mots pour la suite
+
+| Mot | Sens |
+|---|---|
+| それから | et ensuite |
+| すぐに | tout de suite |
+| つぎに | ensuite |

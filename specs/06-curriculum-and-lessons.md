@@ -18,9 +18,9 @@ can be repeated with fresh content until it is acquired.
   points in the order they are learned, each with an id, its JLPT level, a
   title and a pattern (in kana only: the learner reads no kanji yet), the
   points it relies on, its explanation (in French, in Markdown in its own file,
-  `curriculum/explanations/<id>.md`: paragraphs, `###` sections, lists and
-  tables, shown as HTML the backend makes with commonmark, `Explanations`;
-  a unit's recap shows its first paragraph), its examples
+  `curriculum/explanations/<id>.md`: paragraphs, `###` sections and `####`
+  parts, lists and tables, shown as HTML the backend makes with commonmark,
+  `Explanations`; a unit's recap shows its first paragraph), its examples
   (written as a Japanese would, with their French translation), the words it
   introduces besides those of its examples (はい, いいえ…), whether it has
   reading texts, and
@@ -90,6 +90,8 @@ can be repeated with fresh content until it is acquired.
   kanji later, by 1 to 48 units); and worth more the
   longer its first word has waited (twice as much after three units,
   `Units.waited`), or a kanji of a single word (私) would wait for ever.
+  A few are set in a unit by hand (`Units.setIn`), where they come first: 私,
+  園 and 忘 earlier than their worth, 両 later, with 両替.
   Six per unit at most, three hard ones at most, hard by the strokes still
   to learn once its known parts are taken off (読, 言 and 売 known, is easy;
   議 stays hard). Four per unit at first left the kanji up to 30 units
@@ -185,7 +187,9 @@ can be repeated with fresh content until it is acquired.
 - **The lesson page** (built): the explanation, the Japanese in it set apart
   (by the backend, as it makes the HTML); where a rule has several cases
   (the hours, the minutes, the verb groups of the て form), a table or a
-  list shows each apart,
+  list shows each apart; each matter of the lesson has its own section, and
+  whatever counts (the times, the floors, the prices, the days) shows the
+  numbers that change apart from those that keep their usual form,
   then the examples laid out in kana by the analyser, words spaced, the
   grammar of the point marked in red, each with its translation; the points it
   relies on, and the previous and next points, as links; a **reading text**

@@ -1,11 +1,31 @@
-すき, じょうず ou たのしい parlent d'une chose : すしが すきです. Pour parler d'une action, on fait du verbe un nom : la forme du dictionnaire suivie de の. たべる, « manger » ; たべるの, « le fait de manger ».
+すき, じょうず ou たのしい parlent d'une chose : すしが すきです. Pour parler d'une action, on fait du verbe un nom : la forme du dictionnaire suivie de の. およぐのが すきです, « j'aime nager ».
 
-On aime ou on sait bien faire, avec が : およぐのが すきです, « j'aime nager » ; うたうのが じょうずです, « il chante bien ». De même avec だいすき (adorer), きらい et へた.
+### Faire d'un verbe un nom : 〜の
 
-Pour porter un jugement sur l'action, は : りょうりを つくるのは たのしいです, « cuisiner, c'est amusant » ; かんじを かくのは むずかしいです, « écrire les kanji est difficile ».
+| Verbe | Avec の | Sens |
+|---|---|---|
+| たべる | たべる**の** | le fait de manger |
+| およぐ | およぐ**の** | le fait de nager |
 
 Le verbe garde ce qui le complète : あさ コーヒーを のむのが すきです, « j'aime boire un café le matin ».
 
-の et こと font tous deux d'un verbe un nom. Dans ことが できます et 〜たことが あります, c'est toujours こと ; avec すき, じょうず et les jugements, の est le plus naturel.
+### Quelle particule après の ?
 
-Avec を : かうのを わすれました, « j'ai oublié d'acheter (quelque chose) ».
+| Particule | Pour | Exemple | Sens |
+|---|---|---|---|
+| **のが** | ce qu'on aime, ce qu'on sait bien faire | およぐ**のが** すきです | j'aime nager |
+| **のは** | porter un jugement | りょうりを つくる**のは** たのしいです | cuisiner, c'est amusant |
+| **のを** | l'action qu'on a oubliée | かう**のを** わすれました | j'ai oublié d'acheter |
+
+のが va avec すき, だいすき (adorer), きらい, じょうず et へた : うたうのが じょうずです, « il chante bien ».
+
+のは va avec tous les jugements : かんじを かくのは むずかしいです, « écrire les kanji est difficile ».
+
+### の ou こと ?
+
+Les deux font d'un verbe un nom.
+
+| Mot | Avec |
+|---|---|
+| こと, toujours | ことが できます, 〜たことが あります |
+| の, le plus naturel | すき, じょうず, les jugements |

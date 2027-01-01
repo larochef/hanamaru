@@ -1,7 +1,21 @@
 を marque ce sur quoi porte l'action : ce qu'on mange, ce qu'on lit, ce qu'on achète. ほんを よみます, « je lis un livre ».
 
-Il se place après le nom, et le verbe reste à la fin : わたしは ほんを よみます. L'ordre de base est donc : le thème, le complément, le verbe.
+### L'ordre de la phrase
 
-を se prononce « o », comme お ; on ne l'écrit que pour cette particule.
+を se place après le nom, et le verbe reste à la fin.
 
-Avec も, を disparaît : ほんも よみます, « je lis aussi des livres ».
+| Thème | Complément | Verbe | Sens |
+|---|---|---|---|
+| わたしは | ほんを | よみます | je lis un livre |
+| わたしは | パンを | たべます | je mange du pain |
+
+### を se prononce « o »
+
+Il se dit comme お. On ne l'écrit que pour cette particule.
+
+### Avec も, を disparaît
+
+| On dit | Sens |
+|---|---|
+| ほん**を** よみます | je lis un livre |
+| ほん**も** よみます | je lis aussi des livres |

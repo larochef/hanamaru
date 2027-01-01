@@ -1,11 +1,23 @@
-La forme en て suivie de もいいです demande ou donne une permission : しゃしんを とっても いいですか, « puis-je prendre une photo ? » ; ええ、とっても いいですよ, « oui, vous pouvez ».
+La forme en て suivie de もいいです demande ou donne une permission ; suivie de は いけません, elle interdit. しゃしんを とっても いいですか, « puis-je prendre une photo ? ».
 
-La forme en て suivie de は いけません interdit : ここで たばこを すっては いけません, « il est interdit de fumer ici ». C'est ferme : on l'entend dans les règlements.
+### Permis, interdit
 
-Pour refuser une permission avec douceur, on dit plutôt すみません、ちょっと… : « désolé, c'est que… ».
+| Pour | Forme | Exemple | Sens |
+|---|---|---|---|
+| **demander** | 〜ても いいですか | しゃしんを とっ**ても いいですか** | puis-je prendre une photo ? |
+| **permettre** | 〜ても いいです | ええ、とっ**ても いいです**よ | oui, vous pouvez |
+| **interdire** | 〜ては いけません | ここで たばこを すっ**ては いけません** | il est interdit de fumer ici |
 
-Le は de ては se lit « wa ».
+- 〜ては いけません est ferme : on l'entend dans les règlements.
+- Le は de ては se lit « wa ».
 
-さわる, « toucher », prend に : えに さわっては いけません.
+### Refuser avec douceur
 
-とめる (止める) veut dire ici « arrêter, garer » : ここに くるまを とめては いけません.
+On dit plutôt すみません、ちょっと… : « désolé, c'est que… ».
+
+### Deux verbes de la leçon
+
+| Verbe | Sens | Exemple | À retenir |
+|---|---|---|---|
+| さわる | toucher | え**に** さわっては いけません | avec に |
+| とめる, 止める | ici, arrêter, garer | ここに くるま**を** とめては いけません | avec を |

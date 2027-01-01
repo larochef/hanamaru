@@ -1,9 +1,26 @@
 Les adjectifs japonais sont de deux sortes. Ceux de la première finissent par い : おおきい (grand), たかい (cher, haut), おもしろい (intéressant).
 
-Ils se placent devant le nom, tels quels : おおきい くるま, « une grande voiture ».
+### Deux places dans la phrase
 
-Ils peuvent aussi finir la phrase, suivis de です : この くるまは おおきいです, « cette voiture est grande ». です ne veut alors pas dire « être » : il rend seulement la phrase polie.
+| Place | On dit | Sens |
+|---|---|---|
+| **devant le nom**, tel quel | おおきい くるま | une grande voiture |
+| **en fin de phrase**, avec です | この くるまは おおきいです | cette voiture est grande |
 
-Leur négation et leur passé se font en changeant le い final ; ce sera pour plus loin. Attention : きれい (joli, propre) finit par い sans en être un.
+En fin de phrase, です ne veut pas dire « être » : il rend seulement la phrase polie.
 
-とても, devant l'adjectif, dit « très » : とても おもしろいです. すこし dit « un peu » : すこし たかいです. とても va avec une phrase affirmative ; pour « pas très », on emploie un autre mot, vu avec la négation des adjectifs.
+### Très, un peu : とても, すこし
+
+Ils se placent devant l'adjectif :
+
+| On dit | Sens |
+|---|---|
+| とても おもしろいです | c'est très intéressant |
+| すこし たかいです | c'est un peu cher |
+
+とても va avec une phrase affirmative. Pour « pas très », on emploie un autre mot, vu avec la négation des adjectifs.
+
+### À savoir pour plus loin
+
+- **La négation et le passé** de ces adjectifs se font en changeant le い final ; ce sera pour plus loin.
+- **Un piège** : きれい (joli, propre) finit par い sans en être un.

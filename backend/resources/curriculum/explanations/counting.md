@@ -1,13 +1,113 @@
 En japonais, un nombre ne se colle pas tel quel à un nom : on lui ajoute un petit mot, le compteur, qui dépend de ce qu'on compte. Le français le fait parfois (« trois feuilles de papier », « deux tranches de pain ») ; le japonais, toujours.
 
-Pour les choses en général, une série suffit, de un à dix : ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお. Au-delà, on dit le nombre seul : じゅういち, じゅうに. C'est aussi la série de secours, quand on ne connaît pas le bon compteur.
+### Quel compteur ?
 
-Le nombre se place après le nom et sa particule, juste avant le verbe, sans particule à lui : りんごを みっつ かいます, « j'achète trois pommes ». Pour commander : コーヒーを ふたつ ください, « deux cafés, s'il vous plaît ».
+| Ce qu'on compte | Compteur | Des formes changent ? |
+|---|---|---|
+| les choses en général | 〜つ | toutes : une série à part |
+| les personnes | 〜にん | 1, 2 et 4 |
+| ce qui est plat | 〜まい | aucune |
+| les petits objets | 〜こ | 1, 6, 8 et 10 |
+| l'âge | 〜さい | 1, 8 et 10 ; et 20 ans |
 
-Les personnes : ひとり (une), ふたり (deux), puis le nombre suivi de にん : さんにん, よにん, ごにん, ろくにん, しちにん, はちにん, きゅうにん, じゅうにん. Quatre se dit よにん, jamais よんにん.
+### La place du nombre
 
-まい compte ce qui est plat (papier, timbres, assiettes, chemises), et ne change jamais : いちまい, にまい, さんまい, よんまい… こ compte les petits objets (œufs, gommes), avec quatre formes à retenir : いっこ (1), ろっこ (6), はっこ (8), じゅっこ (10).
+Il se place après le nom et sa particule, **juste avant le verbe**, sans particule à lui :
 
-さい dit l'âge : いっさい (1 an), はっさい (8), じゅっさい (10), les autres sans changement : にさい, さんさい… Vingt ans a son propre mot : はたち.
+| On dit | Sens |
+|---|---|
+| りんごを **みっつ** かいます | j'achète trois pommes |
+| コーヒーを **ふたつ** ください | deux cafés, s'il vous plaît |
 
-Pour demander combien : いくつ pour les choses, なんにん pour les gens, なんまい, なんこ ; pour l'âge, なんさいですか ou, plus poli, おいくつですか.
+### Les choses : ひとつ, ふたつ…
+
+Une série à part, de un à dix, qui n'utilise pas いち, に, さん. Elle est à retenir en entier :
+
+| Nombre | Se dit |
+|---|---|
+| 1 | ひとつ |
+| 2 | ふたつ |
+| 3 | みっつ |
+| 4 | よっつ |
+| 5 | いつつ |
+| 6 | むっつ |
+| 7 | ななつ |
+| 8 | やっつ |
+| 9 | ここのつ |
+| 10 | とお |
+
+- **Au-delà de dix**, on dit le nombre seul : じゅういち, じゅうに.
+- **C'est la série de secours**, quand on ne connaît pas le bon compteur.
+
+### Les personnes : 〜にん
+
+#### Ce qui change
+
+| Personnes | Se dit | À retenir |
+|---|---|---|
+| 1 | **ひとり** | un mot à part |
+| 2 | **ふたり** | un mot à part |
+| 4 | **よにん** | jamais よんにん |
+
+#### Ce qui ne change pas
+
+Le nombre garde sa forme normale, suivi de にん :
+
+| Personnes | Se dit |
+|---|---|
+| 3 | さんにん |
+| 5 | ごにん |
+| 6 | ろくにん |
+| 7 | しちにん |
+| 8 | はちにん |
+| 9 | きゅうにん |
+| 10 | じゅうにん |
+
+### Ce qui est plat : 〜まい
+
+Papier, timbres, assiettes, chemises. **Rien ne change jamais** : いちまい, にまい, さんまい, よんまい, ごまい, ろくまい, ななまい, はちまい, きゅうまい, じゅうまい.
+
+### Les petits objets : 〜こ
+
+Œufs, gommes…
+
+#### Ce qui change
+
+Le nombre finit par un petit っ :
+
+| Nombre | Se dit |
+|---|---|
+| 1 | **いっこ** |
+| 6 | **ろっこ** |
+| 8 | **はっこ** |
+| 10 | **じゅっこ** |
+
+#### Ce qui ne change pas
+
+にこ (2), さんこ (3), よんこ (4), ごこ (5), ななこ (7), きゅうこ (9).
+
+### L'âge : 〜さい
+
+#### Ce qui change
+
+| Âge | Se dit | À retenir |
+|---|---|---|
+| 1 an | **いっさい** | petit っ |
+| 8 ans | **はっさい** | petit っ |
+| 10 ans | **じゅっさい** | petit っ |
+| 20 ans | **はたち** | un mot à part |
+
+#### Ce qui ne change pas
+
+にさい (2), さんさい (3), よんさい (4), ごさい (5), ろくさい (6), ななさい (7), きゅうさい (9).
+
+### Demander combien
+
+| Question | Pour |
+|---|---|
+| いくつ | les choses |
+| なんにん | les personnes |
+| なんまい | ce qui est plat |
+| なんこ | les petits objets |
+| なんさいですか | l'âge |
+| おいくつですか | l'âge, plus poli |

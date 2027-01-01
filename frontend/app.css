@@ -2950,6 +2950,11 @@ body:has(.exercise-popin) {
   font-size: 1.15rem;
 }
 
+.lesson-explanation h4 {
+  margin: 1.1rem 0 0.3rem;
+  font-size: 1rem;
+}
+
 .lesson-explanation ul {
   padding-left: 1.4rem;
 }

@@ -1,5 +1,14 @@
-Après la forme du dictionnaire (ou en ない), こと に する dit qu'on décide soi-même de faire : たばこを やめる ことに しました, « j'ai décidé d'arrêter de fumer ».
+ことに する dit qu'on décide soi-même ; ことに なる, que c'est décidé : たばこを やめる ことに しました, « j'ai décidé d'arrêter de fumer ».
 
-こと に なる dit que c'est décidé, sans dire par qui, souvent par d'autres ou par les circonstances : てんきんする ことに なりました, « il a été décidé que je serais muté ».
+### Qui décide ?
 
-Au présent continu, ことに して いる dit une règle qu'on s'est donnée : まいあさ はやく おきる ことに して います, « je me fais une règle de me lever tôt ».
+Devant, la forme du dictionnaire, ou la forme en ない pour ne pas faire.
+
+| Forme | Qui décide | Exemple | Sens |
+|---|---|---|---|
+| ことに **する** | soi-même | たばこを やめる **ことに しました** | j'ai décidé d'arrêter de fumer |
+| ことに **なる** | on ne dit pas qui : souvent d'autres, ou les circonstances | てんきんする **ことに なりました** | il a été décidé que je serais muté |
+
+### ことに している : une règle qu'on s'est donnée
+
+まいあさ はやく おきる **ことに しています**, « je me fais une règle de me lever tôt ».

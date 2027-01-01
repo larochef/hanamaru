@@ -394,6 +394,12 @@ object Units {
     ("良駅飲悪寝暑寒忙暗短冷静館屋旅習遊借服歯洗忘泳甘薬降座飛橋危覚押払遅困熱晩飯" +
       "漢勉猫窓痛返笑夢").map(_.toString).toSet
 
+  /** Kanji taught in a unit chosen by hand, whatever their worth: 私, 園 and 忘
+    * earlier, their words written often; 両, of few words, with 両替.
+    */
+  val setIn: Map[String, String] =
+    Map("私" -> "ta", "園" -> "plain", "忘" -> "no-ga-suki", "両" -> "te-oku")
+
   /** Whether the units teach a kanji, by what is known of it. */
   def teaches(literal: String, facts: KanjiFacts): Boolean =
     facts.grade <= kanjiGrades || pulledForward(literal) ||
@@ -434,8 +440,9 @@ object Units {
     * keeps those met in it, and is filled up too. A unit filled up takes, among
     * the kanji of the words so far, the numerals all together, then the most
     * worth it ([[worth]]): a kanji comes some units after its words, which are
-    * first learned in kana. At most a few per unit, a few hard ones among them;
-    * any still waiting after the last unit go with it.
+    * first learned in kana. A kanji set in a unit by hand ([[setIn]]) waits for
+    * it, and comes first there. At most a few per unit, a few hard ones among
+    * them; any still waiting after the last unit go with it.
     */
   def kanjiByUnit(
       written: List[(String, List[String])],
@@ -499,18 +506,24 @@ object Units {
     def metIn(unit: String) = met.getOrElse(unit, Nil).filter(taught)
     // a unit left fills up with kanji neither met nor kept elsewhere
     val reserved = met.values.flatten.toSet ++ kept.values.flatten
-    // those already in, then the numerals, then the most worth it
+    // the unit a kanji is set in by hand, when it is among these
+    val setAt = setIn.flatMap((literal, unit) =>
+      Some(written.indexWhere(_._1 == unit)).filter(_ >= 0).map(literal -> _)
+    )
+    // those already in, then the numerals, those set by hand, the most worth it
     def filled(index: Int, already: List[String], placed: Set[String]) = {
       // a kanji a later unit writes alone waits for it: learned by itself,
       // not through a word it only helps write (東, in 東京, until ひがし)
       val pool = kanjiIn(written.take(index + 1).flatMap(_._2))
         .filterNot(literal =>
           placed(literal) || already.contains(literal) ||
-            aloneFrom.get(literal).exists(_ > index)
+            aloneFrom.get(literal).exists(_ > index) ||
+            setAt.get(literal).exists(_ > index)
         )
       val ranked = pool.sortBy(literal =>
         (
           !numerals(literal),
+          !setAt.contains(literal),
           -worthOf(literal, placed, index),
           pool.indexOf(literal)
         )

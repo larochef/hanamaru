@@ -1,13 +1,40 @@
 Pour dire son avis, on met la pensée à la forme simple, puis と おもいます : あしたは あめが ふると おもいます, « je pense qu'il pleuvra demain ».
 
-と marque ce qui est pensé, comme des guillemets. Devant, tout est à la forme simple : ふる, ふらない, ふった ; おもしろい ; しずかだ, がくせいだ (avec だ pour les noms et les adjectifs en な).
+### Devant と : la forme simple
 
-Pour un avis négatif, le japonais met la négation dans la pensée, pas dans おもう : こないと おもいます, « je pense qu'il ne viendra pas ».
+と marque ce qui est pensé, comme des guillemets.
 
-Pour demander l'avis de quelqu'un : どう おもいますか, « qu'en pensez-vous ? ».
+| Devant と | Exemples |
+|---|---|
+| **un verbe** | ふる, ふらない, ふった |
+| **un adjectif en い** | おもしろい |
+| **un adjectif en な, avec だ** | しずか**だ** |
+| **un nom, avec だ** | がくせい**だ** |
 
-たぶん (sans doute) et きっと (sûrement) se placent en tête de la pensée et vont bien avec と おもいます : たぶん こないと おもいます, « je pense qu'il ne viendra sans doute pas ».
+### Penser que… ne… pas
 
-おなじ, « même », se place devant un nom sans な ni の : おなじ ほん, « le même livre ». En fin de phrase, il prend です : おなじです.
+Le japonais met la négation **dans la pensée**, pas dans おもう : こ**ない**と おもいます, « je pense qu'il ne viendra pas ».
 
-ちがう est un verbe et non un adjectif : ちがいます, « c'est différent, c'est faux » ; au passé, ちがいました.
+### Demander un avis
+
+どう おもいますか, « qu'en pensez-vous ? ».
+
+### Sans doute, sûrement
+
+たぶん et きっと se placent en tête de la pensée, et vont bien avec と おもいます :
+
+| Mot | Sens |
+|---|---|
+| たぶん | sans doute |
+| きっと | sûrement |
+
+たぶん こないと おもいます, « je pense qu'il ne viendra sans doute pas ».
+
+### Pareil, différent : おなじ, ちがう
+
+| Mot | Emploi | Exemple | Sens |
+|---|---|---|---|
+| おなじ | devant un nom, **sans な ni の** | おなじ ほん | le même livre |
+| おなじ | en fin de phrase, avec です | おなじです | c'est pareil |
+| ちがう | c'est un verbe, pas un adjectif | ちがいます | c'est différent, c'est faux |
+| ちがう | au passé | ちがいました | c'était différent |

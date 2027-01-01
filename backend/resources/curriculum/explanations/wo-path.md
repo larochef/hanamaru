@@ -4,12 +4,12 @@
 
 | Particule | Marque | Exemple |
 |---|---|---|
-| を | le lieu qu'on suit, qu'on traverse ou au coin duquel on tourne | かどを まがります, はしを わたります |
-| に | le côté vers lequel on tourne | みぎに まがります |
-| から | d'où l'on part | えきから |
-| まで | jusqu'où l'on va | ほんやまで |
+| を | le lieu qu'on suit, qu'on traverse ou au coin duquel on tourne | かど**を** まがります, はし**を** わたります |
+| に | le côté vers lequel on tourne | みぎ**に** まがります |
+| から | d'où l'on part | えき**から** |
+| まで | jusqu'où l'on va | ほんや**まで** |
 
-Ces particules se combinent : つぎの かどを みぎに まがってください, « au prochain coin, tournez à droite ».
+Ces particules se combinent : つぎの かど**を** みぎ**に** まがってください, « au prochain coin, tournez à droite ».
 
 ### Indiquer le chemin
 
@@ -23,7 +23,9 @@ Ces particules se combinent : つぎの かどを みぎに まがってくだ�
 | traverser le pont | はしを わたります |
 | passer devant la gare | えきの まえを とおります |
 
-Pour enchaîner les étapes, la forme en て les relie dans l'ordre, et ください à la fin demande poliment : はしを わたって、ひだりに まがってください, « traversez le pont, puis tournez à gauche ».
+### Enchaîner les étapes
+
+La forme en て les relie dans l'ordre, et ください à la fin demande poliment : はしを わたっ**て**、ひだりに まがっ**てください**, « traversez le pont, puis tournez à gauche ».
 
 ### Les magasins : 〜や
 

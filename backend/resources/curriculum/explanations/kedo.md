@@ -1,9 +1,26 @@
-けど relie deux propositions opposées, comme « mais » : たかいけど、かいます, « c'est cher, mais je l'achète ». C'est la forme parlée ; けれども est plus soignée.
+けど relie deux propositions opposées, comme « mais » : たかいけど、かいます, « c'est cher, mais je l'achète ». が dit la même chose dans un style poli.
 
-が, placé après une proposition (et non après un nom), dit la même chose dans un style poli : にほんごは むずかしいですが、おもしろいです.
+### Trois façons de dire « mais »
 
-Les deux servent aussi à introduire une demande avec douceur : すみませんが、… ; ちょっと ききたいんですけど、…
+| Mot | Style | Exemple |
+|---|---|---|
+| **けど** | parlé | たかい**けど**、かいます |
+| **けれども** | plus soigné | たかい**けれども**、かいます |
+| **が** | poli | にほんごは むずかしいです**が**、おもしろいです |
 
-En fin de phrase, けど laisse une phrase en suspens, par politesse : ちょっと よていが あるんですけど…, « c'est que j'ai un engagement… ».
+Ce が suit une proposition entière ; celui qui marque le sujet suit un nom.
 
-〜んです (forme parlée de 〜のです) donne une explication ou en demande une : ききたいんですけど, « c'est que je voudrais demander… ».
+### Introduire une demande
+
+Les deux servent aussi à demander avec douceur :
+
+- すみません**が**、えきは どこですか, « excusez-moi, où est la gare ? » ;
+- ちょっと ききたいんです**けど**…, « je voudrais vous demander quelque chose… ».
+
+### Laisser la phrase en suspens
+
+En fin de phrase, けど évite, par politesse, de tout dire : ちょっと よていが あるんですけど…, « c'est que j'ai un engagement… ».
+
+### 〜んです : expliquer
+
+〜んです, forme parlée de 〜のです, donne une explication ou en demande une : ききたい**んです**けど, « c'est que je voudrais demander… ».

@@ -1,7 +1,29 @@
-たり, sur la forme en た (たべた → たべたり), cite des actions parmi d'autres : しゅうまつは えいがを みたり、ほんを よんだり します, « le week-end, je regarde des films, je lis… ».
+たり cite des actions parmi d'autres : しゅうまつは えいがを みたり、ほんを よんだり します, « le week-end, je regarde des films, je lis… ».
 
-La liste finit par します (au temps voulu) : 〜たり〜たり しました.
+### Former 〜たり
 
-Une seule action suffit, pour dire « entre autres » : こうえんで さんぽしたり します.
+On ajoute り à la forme en た :
 
-Comparer avec la forme en て, qui enchaîne des actions dans l'ordre : たり ne dit pas d'ordre, il donne des exemples.
+| Forme en た | Avec り |
+|---|---|
+| たべ**た** | たべ**たり** |
+| み**た** | み**たり** |
+| よん**だ** | よん**だり** |
+
+### La liste finit par する
+
+する porte le temps de toute la phrase :
+
+| Temps | On dit |
+|---|---|
+| présent | えいがを みたり、ほんを よんだり **します** |
+| passé | えいがを みたり、ほんを よんだり **しました** |
+
+Une seule action suffit, pour dire « entre autres » : こうえんで さんぽしたり します, « je me promène au parc, entre autres ».
+
+### たり ou て ?
+
+| Forme | Les actions sont |
+|---|---|
+| **たり** | des exemples, sans ordre |
+| **て** | enchaînées, dans l'ordre |
